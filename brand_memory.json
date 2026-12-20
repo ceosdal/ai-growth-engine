@@ -1,0 +1,66 @@
+{
+  "brand_name": "Velrix AI",
+  "category": "Kurumsal Yapay Zeka ve İş Akışı Otomasyonu",
+  "target_audience": [
+    "Üretim ve sanayi şirketlerinde Fabrika Müdürü / Operasyon Direktörü",
+    "COO, CFO, CEO ve Genel Müdürler",
+    "Dijital Dönüşüm ve IT Yöneticileri"
+  ],
+  "core_problems_solved": [
+    "Manuel belge işleme ve veri girişi yüzünden kaybedilen mühendislik ve operasyon saatleri",
+    "Departmanlar arası dağınık bilgi ve yavaş kurum içi doküman arama",
+    "E-posta ve WhatsApp içinde kaybolan yavaş onay süreçleri"
+  ],
+  "value_proposition": "Sanayi ve kurumsal şirketlerde belge işleme, kurum içi bilgi arama ve onay akışlarını tek merkezde otomatikleştirerek hata oranını düşürür ve operasyon hızını artırır.",
+  "content_pillars": [
+    "Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler",
+    "Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar",
+    "ERP ile Excel arasında yapılan çift veri girişinin hata riski",
+    "ISO / kalite denetimi öncesinde dağınık evrak toplama paniği",
+    "WhatsApp gruplarında onay bekleyen bakım ve parça talepleri",
+    "Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması",
+    "İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı",
+    "Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk",
+    "Üst yönetime giden haftalık raporların 2 gün gecikmeli hazırlanması",
+    "Stok/hammadde kritik eşik uyarılarının geç fark edilmesi"
+  ],
+  "rss_feeds": [
+    "https://news.google.com/rss/search?q=sanayi+yapay+zeka+otomasyon&hl=tr&gl=TR&ceid=TR:tr",
+    "https://news.google.com/rss/search?q=uretim+dijital+donusum+fabrika&hl=tr&gl=TR&ceid=TR:tr",
+    "https://news.google.com/rss/search?q=AI+workflow+automation+manufacturing&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "trend_queries": [
+    "yapay zeka iş akışı otomasyonu",
+    "fabrika dijital dönüşüm yapay zeka",
+    "kurumsal otomasyon shorts",
+    "AI automation manufacturing B2B"
+  ],
+  "tone_of_voice": {
+    "style": "Doğrudan, keskin, veri/süreç odaklı, mühendislik otoritesi",
+    "avoid_words": [
+      "devrim niteliğinde",
+      "inanılmaz",
+      "çığır açan",
+      "geleceğe hazır olun",
+      "yapay zeka herkesi işsiz bırakacak",
+      "sırrını açıklıyoruz",
+      "görünmeyen maliyet",
+      "gizli maliyet"
+    ]
+  },
+  "cta_policy": {
+    "keyword": "ANALİZ",
+    "goal": "Yorumlarda ilgi gösteren yöneticileri kısa ücretsiz süreç analizine veya demoya yönlendirmek",
+    "contact_url": "https://velrixai.com"
+  },
+  "posting_schedule": {
+    "timezone": "Europe/Istanbul",
+    "candidate_hours_tr": [9, 12, 13, 17, 18, 20, 21],
+    "daily_limits": {
+      "youtube": 2,
+      "instagram": 2,
+      "facebook": 2,
+      "linkedin": 1
+    }
+  }
+}
