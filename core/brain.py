@@ -12,7 +12,7 @@ FALLBACK_MODELS = [
     "gemini-3.6-flash",
     "gemini-3.8-flash",
 ]
-RETRY_STATUSES = {429, 500, 502, 503, 504}
+RETRY_STATUSES = {500, 502, 503, 504}
 
 HOOK_GUIDE = {
     "pattern_interrupt": "Ezber bozan, doğrudan ilk saniyede durduran kısa iddia (ör. 'Bu süreci hâlâ e-postayla yönetmek yanlış.')",
