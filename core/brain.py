@@ -5,6 +5,9 @@ import time
 import requests
 
 FALLBACK_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
     "gemini-3.7-flash",
     "gemini-3.6-flash",
     "gemini-3.8-flash",
@@ -57,7 +60,7 @@ def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict:
                 if resp.status_code in RETRY_STATUSES:
                     last_error = f"{model} ({resp.status_code}): {resp.text[:200]}"
                     print(f"[AI] Geçici yoğunluk ({model}, HTTP {resp.status_code}), tekrar deneniyor...")
-                    time.sleep(3 * (attempt + 1))
+                    time.sleep(6 * (attempt + 1))
                     continue
                 if not resp.ok:
                     last_error = f"{model} ({resp.status_code}): {resp.text[:300]}"
