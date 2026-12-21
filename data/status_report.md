@@ -1,12 +1,14 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-21 22:09 TR**
+- Son çalışma: **2026-12-22 02:29 TR**
 - Aktif platformlar: **youtube, instagram, facebook**
-- Yayınlanan: **2** | Kuyrukta: **2** | Hatalı: **0** | Lead yorum: **0**
-- YouTube Viral Benchmark: **15 video** (İdeal süre: **41 sn / 33-45s**)
+- Yayınlanan: **2** | Kuyrukta: **4** | Hatalı: **0** | Lead yorum: **0**
+- YouTube Viral Benchmark: **19 video** (İdeal süre: **39 sn / 33-45s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| youtube | queued | 27s | executive_emerald | pattern_interrupt | Vardiya Devir-Tesliminde Kaybolan Arıza Notları |
+| youtube | queued | 39s | crimson_alert | myth_breaker | Haftalık Yönetim Raporlarında 2 Günlük Gecikmeyi Bitirme |
 | instagram | queued | 41s | cyber_slate | cost_comparison | ISO ve Kalite Denetiminde Belge Toplama Krizi |
 | instagram | queued | 41s | industrial_amber | pattern_interrupt | WhatsApp Gruplarında Kaybolan Bakım ve Parça Onayları |
 | youtube | published | 44s | crimson_alert | myth_breaker | ERP ve Excel Arasında Çift Veri Girişi Riskleri |
