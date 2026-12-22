@@ -412,6 +412,68 @@ class LinkedInPublisher:
             raise RuntimeError(f"LinkedIn paylaşım hatası ({resp.status_code}): {resp.text[:400]}")
         return resp.headers.get("x-restli-id", "published")
 
+    def publish_document(self, pdf_path: Path, title: str, text: str, hashtags: list[str]) -> str:
+        if not self.api_version:
+            raise RuntimeError("LINKEDIN_API_VERSION secret değeri eksik (YYYYMM formatında aktif sürüm girilmeli).")
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Content-Type": "application/json",
+            "LinkedIn-Version": self.api_version,
+            "X-Restli-Protocol-Version": "2.0.0",
+        }
+        # 1. Yükleme oturumu başlat
+        init_resp = requests.post(
+            "https://api.linkedin.com/rest/documents?action=initializeUpload",
+            headers=headers,
+            json={"initializeUploadRequest": {"owner": self.author_urn}},
+            timeout=30,
+        )
+        if not init_resp.ok:
+            raise RuntimeError(f"LinkedIn document init hatası ({init_resp.status_code}): {init_resp.text[:300]}")
+        val = init_resp.json()["value"]
+        upload_url = val["uploadUrl"]
+        doc_urn = val["document"]
+
+        # 2. PDF dosyasını yükle
+        pdf_bytes = Path(pdf_path).read_bytes()
+        put_resp = requests.put(
+            upload_url,
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/pdf"},
+            data=pdf_bytes,
+            timeout=90,
+        )
+        if not put_resp.ok:
+            raise RuntimeError(f"LinkedIn PDF upload hatası ({put_resp.status_code}): {put_resp.text[:300]}")
+
+        # 3. Carousel / Document gönderisi olarak yayınla
+        body = f"{text.strip()}\n\n{' '.join(hashtags)}".strip()
+        post_resp = requests.post(
+            "https://api.linkedin.com/rest/posts",
+            headers=headers,
+            json={
+                "author": self.author_urn,
+                "commentary": body[:2950],
+                "visibility": "PUBLIC",
+                "distribution": {
+                    "feedDistribution": "MAIN_FEED",
+                    "targetEntities": [],
+                    "thirdPartyDistributionChannels": [],
+                },
+                "content": {
+                    "media": {
+                        "title": (title or "Velrix AI Rehber")[:120],
+                        "id": doc_urn,
+                    }
+                },
+                "lifecycleState": "PUBLISHED",
+                "isReshareDisabledByAuthor": False,
+            },
+            timeout=60,
+        )
+        if not post_resp.ok:
+            raise RuntimeError(f"LinkedIn document paylaşım hatası ({post_resp.status_code}): {post_resp.text[:400]}")
+        return post_resp.headers.get("x-restli-id", "published")
+
     def fetch_metrics(self, external_id: str) -> dict:
         return {}
 
