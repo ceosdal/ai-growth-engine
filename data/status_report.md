@@ -1,14 +1,14 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-22 20:15 TR**
+- Son çalışma: **2026-12-22 20:44 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **7** | Kuyrukta: **3** | Hatalı: **0** | Lead yorum: **0**
+- Yayınlanan: **8** | Kuyrukta: **2** | Hatalı: **0** | Lead yorum: **0**
 - YouTube Viral Benchmark: **19 video** (İdeal süre: **39 sn / 33-45s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | tiktok | queued | 19s | executive_emerald | cost_comparison | Fabrika ve kurumsal operasyonlarda onay akışları ve veri işleme hızı |
-| linkedin | queued | - | industrial_amber | myth_breaker | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
+| linkedin | published | - | industrial_amber | myth_breaker | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | facebook | published | 35s | crimson_alert | before_after | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 | facebook | published | 25s | cyber_slate | diagnostic_question | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve yapay zeka ile anında erişim |
 | youtube | published | 32s | executive_emerald | pattern_interrupt | Vardiya Devir-Tesliminde Kaybolan Arıza Notları |
