@@ -16,7 +16,7 @@ from core.analytics_optimizer import (
     record_metric,
 )
 from core.brain import generate_b2b_video_package, generate_linkedin_post
-from core.comment_responder import process_comments
+from core.comment_responder import process_comments, send_telegram_alert
 from core.publishers import get_enabled_publishers
 from core.trend_analyzer import (
     fetch_rss_signals,
@@ -284,6 +284,13 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                     (new_status, retries, str(exc)[:400], row["id"]),
                 )
             print(f"[Yayın] Hata (#{row['id']} - {platform}, deneme {retries}): {exc}")
+            if new_status == "failed":
+                send_telegram_alert(
+                    f"⚠️ YAYIN HATASI ({platform.upper()})\n"
+                    f"Gönderi #{row['id']}: {row['topic']}\n"
+                    f"Deneme: {retries} (Durum: failed)\n"
+                    f"Hata: {str(exc)[:280]}"
+                )
         finally:
             if output_mp4.exists():
                 output_mp4.unlink(missing_ok=True)

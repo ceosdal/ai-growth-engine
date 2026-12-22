@@ -5,7 +5,7 @@ from core.analytics_optimizer import TZ_TR, get_conn
 from core.brain import classify_and_draft_comment_reply
 
 
-def _notify_telegram(message: str) -> None:
+def send_telegram_alert(message: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
@@ -81,11 +81,19 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
                     print(f"[Yorum] Yanıtlandı ({row['platform']} / {category}): {comment_text[:60]}")
 
                 if category == "lead":
-                    _notify_telegram(
+                    cta_kw = (brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ"
+                    dm_draft = (
+                        f"Merhaba, '{row['topic'][:45]}' gönderimize bıraktığınız yorum için teşekkürler. "
+                        f"Mevcut sürecinizde en çok zaman alan adımı kısaca paylaşırsanız, size özel ücretsiz "
+                        f"bir otomasyon değerlendirmesi çıkarabilirim."
+                    )
+                    send_telegram_alert(
                         f"🔥 YENİ LEAD ({row['platform'].upper()})\n"
-                        f"Konu: {row['topic']}\n"
-                        f"Yorum: {comment_text}\n"
-                        f"Otomatik Yanıt: {reply_text or '-'}"
+                        f"📌 Konu: {row['topic']}\n"
+                        f"💬 Yorum: {comment_text}\n"
+                        f"🤖 Otomatik Yanıt: {reply_text or '-'}\n"
+                        f"🔑 CTA: {cta_kw}\n\n"
+                        f"📩 Hazır DM Taslağı (kopyala-yapıştır):\n{dm_draft}"
                     )
 
                 with get_conn() as conn:
