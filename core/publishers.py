@@ -86,15 +86,25 @@ class YouTubePublisher:
             raise RuntimeError(f"YouTube upload başlatılamadı ({init_resp.status_code}): {init_resp.text[:400]}")
 
         upload_url = init_resp.headers["Location"]
-        with open(video_path, "rb") as f:
-            up_resp = requests.put(
-                upload_url,
-                headers={"Content-Type": "video/mp4", "Content-Length": str(file_size)},
-                data=f,
-                timeout=300,
+        video_bytes = video_path.read_bytes()
+        up_resp = None
+        for attempt in range(3):
+            up_resp = requests.post(
+                upload_uri,
+                headers={
+                    "Authorization": f"OAuth {self.token}",
+                    "offset": "0",
+                    "file_size": str(file_size),
+                    "Content-Type": "application/octet-stream",
+                },
+                data=video_bytes,
+                timeout=240,
             )
-        if not up_resp.ok:
-            raise RuntimeError(f"YouTube video yükleme hatası ({up_resp.status_code}): {up_resp.text[:400]}")
+            if up_resp.ok:
+                break
+            time.sleep(5 * (attempt + 1))
+        if not up_resp or not up_resp.ok:
+            raise RuntimeError(f"Instagram video aktarım hatası ({up_resp.status_code}): {up_resp.text[:400]}")
         return up_resp.json()["id"]
 
     def fetch_metrics(self, external_id: str) -> dict:
