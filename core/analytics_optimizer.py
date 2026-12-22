@@ -129,7 +129,7 @@ def init_db() -> None:
 
 
 def calculate_score(views: int, likes: int, comments: int, shares: int, saves: int) -> float:
-    return round(views * 0.05 + likes * 1.0 + comments * 4.0 + shares * 5.0 + saves * 5.0, 2)
+    return round(views * 0.05 + likes * 1.0 + comments * 8.0 + shares * 7.0 + saves * 7.0, 2)
 
 
 def record_metric(
@@ -278,8 +278,8 @@ def choose_strategy(brand_memory: dict, platform: str, benchmark_summary: dict) 
 
     pillar_pool = [p for p in pillars if p not in recent_pillars[:4]] or list(pillars)
     chosen_pillar = random.choice(pillar_pool) if pillar_pool else "Operasyonel süreç otomasyonu"
-    chosen_hook = _best_dimension(platform, "hook_formula", HOOK_FORMULAS, recent_hooks, epsilon=0.35)
-    chosen_theme = _best_dimension(platform, "visual_theme", VISUAL_THEMES, recent_themes, epsilon=0.35)
+    chosen_hook = _best_dimension(platform, "hook_formula", HOOK_FORMULAS, recent_hooks, epsilon=0.20)
+    chosen_theme = _best_dimension(platform, "visual_theme", VISUAL_THEMES, recent_themes, epsilon=0.20)
 
     # Süre seçimi: Önce kendi hesabında kanıtlanmış veri varsa %70 onu kullan;
     # yoksa YouTube dış viral benchmark süresine yaslan; hiçbiri yoksa rotasyonlu test et.

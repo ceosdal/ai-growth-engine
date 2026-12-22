@@ -1,9 +1,26 @@
+﻿import os
 from datetime import datetime, timedelta
+import requests
 from core.analytics_optimizer import TZ_TR, get_conn
 from core.brain import classify_and_draft_comment_reply
 
 
-def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: int = 5) -> int:
+def _notify_telegram(message: str) -> None:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": message[:3900], "disable_web_page_preview": True},
+            timeout=15,
+        )
+    except Exception as exc:
+        print(f"[Telegram] Bildirim gönderilemedi: {exc}")
+
+
+def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: int = 12) -> int:
     since = (datetime.now(TZ_TR) - timedelta(days=7)).isoformat()
     sent_count = 0
 
@@ -62,6 +79,14 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
                     pub.reply_to_comment(comment_id, reply_text)
                     sent_count += 1
                     print(f"[Yorum] Yanıtlandı ({row['platform']} / {category}): {comment_text[:60]}")
+
+                if category == "lead":
+                    _notify_telegram(
+                        f"🔥 YENİ LEAD ({row['platform'].upper()})\n"
+                        f"Konu: {row['topic']}\n"
+                        f"Yorum: {comment_text}\n"
+                        f"Otomatik Yanıt: {reply_text or '-'}"
+                    )
 
                 with get_conn() as conn:
                     conn.execute(
