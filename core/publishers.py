@@ -301,6 +301,63 @@ class InstagramPublisher:
             raise RuntimeError(f"Instagram yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
 
 
+    def _upload_temp_image(self, image_path: Path) -> str:
+        with open(image_path, "rb") as f:
+            resp = requests.post(
+                "https://litterbox.catbox.moe/resources/internals/api.php",
+                data={"reqtype": "fileupload", "time": "1h"},
+                files={"fileToUpload": (Path(image_path).name, f, "image/png")},
+                timeout=60,
+            )
+        if not resp.ok or not resp.text.strip().startswith("http"):
+            raise RuntimeError(f"Geçici görsel yükleme hatası ({resp.status_code}): {resp.text[:200]}")
+        return resp.text.strip()
+
+    def publish_carousel(self, image_paths: list[Path], caption: str, hashtags: list[str]) -> str:
+        if len(image_paths) < 2:
+            raise RuntimeError("Instagram carousel için en az 2 görsel gerekir.")
+        full_caption = f"{caption.strip()}\n\n{' '.join(hashtags)}".strip()
+
+        child_ids = []
+        for img_path in image_paths[:10]:
+            img_url = self._upload_temp_image(img_path)
+            c_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media",
+                data={
+                    "image_url": img_url,
+                    "is_carousel_item": "true",
+                    "access_token": self.token,
+                },
+                timeout=60,
+            )
+            if not c_resp.ok:
+                raise RuntimeError(f"IG carousel item hatası ({c_resp.status_code}): {c_resp.text[:300]}")
+            child_ids.append(c_resp.json()["id"])
+
+        parent_resp = requests.post(
+            f"{self.base}/{self.ig_id}/media",
+            data={
+                "media_type": "CAROUSEL",
+                "children": ",".join(child_ids),
+                "caption": full_caption[:2150],
+                "access_token": self.token,
+            },
+            timeout=60,
+        )
+        if not parent_resp.ok:
+            raise RuntimeError(f"IG carousel container hatası ({parent_resp.status_code}): {parent_resp.text[:300]}")
+        creation_id = parent_resp.json()["id"]
+
+        pub_resp = requests.post(
+            f"{self.base}/{self.ig_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": self.token},
+            timeout=60,
+        )
+        if not pub_resp.ok:
+            raise RuntimeError(f"IG carousel publish hatası ({pub_resp.status_code}): {pub_resp.text[:300]}")
+        return pub_resp.json()["id"]
+
+
 class FacebookPublisher:
     name = "facebook"
     supports_comments = True
