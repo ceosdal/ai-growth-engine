@@ -203,19 +203,58 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                 else:
                     external_id = pub.publish_text(li_text, hashtags)
             else:
-                _, actual_dur = build_video(
-                    brand_name=brand["brand_name"],
-                    scenes=payload["scenes"],
-                    output_mp4=output_mp4,
-                    work_dir=work_dir,
-                    theme_name=row["visual_theme"] or "cyber_slate",
+                use_ig_carousel = (
+                    platform == "instagram"
+                    and hasattr(pub, "publish_carousel")
+                    and (int(row["id"]) % 2 == 0)
                 )
-                external_id = pub.publish_video(
-                    video_path=output_mp4,
-                    title=payload.get("title", row["topic"]),
-                    caption=row["caption"],
-                    hashtags=hashtags,
-                )
+                external_id = None
+                if use_ig_carousel:
+                    try:
+                        scenes = payload.get("scenes", [])
+                        c_slides = []
+                        for idx, sc in enumerate(scenes[:5], start=1):
+                            if isinstance(sc, dict):
+                                head = sc.get("headline") or sc.get("title") or row["topic"][:55]
+                                body = sc.get("narration") or sc.get("text") or sc.get("subtitle") or ""
+                            else:
+                                head = row["topic"][:55]
+                                body = str(sc)
+                            c_slides.append(
+                                {
+                                    "badge": "VELRIX AI",
+                                    "headline": str(head)[:60],
+                                    "body": str(body)[:220],
+                                    "footer": "Kaydır →" if idx < len(scenes[:5]) else f"Yoruma {row['cta_keyword'] or 'ANALİZ'} yaz",
+                                }
+                            )
+                        if len(c_slides) >= 2:
+                            car_res = render_carousel(
+                                c_slides,
+                                work_dir / "ig_carousel",
+                                theme_name=row["visual_theme"] or "cyber_slate",
+                                brand_name=brand.get("brand_name", "VELRIX AI"),
+                                export_pdf=False,
+                            )
+                            external_id = pub.publish_carousel(car_res["images"], row["caption"], hashtags)
+                    except Exception as ig_exc:
+                        print(f"[Instagram Carousel] Hata, Reels olarak devam ediliyor: {ig_exc}")
+                        external_id = None
+
+                if not external_id:
+                    _, actual_dur = build_video(
+                        brand_name=brand["brand_name"],
+                        scenes=payload["scenes"],
+                        output_mp4=output_mp4,
+                        work_dir=work_dir,
+                        theme_name=row["visual_theme"] or "cyber_slate",
+                    )
+                    external_id = pub.publish_video(
+                        video_path=output_mp4,
+                        title=payload.get("title", row["topic"]),
+                        caption=row["caption"],
+                        hashtags=hashtags,
+                    )
 
             with get_conn() as conn:
                 conn.execute(
