@@ -5,6 +5,43 @@ from core.analytics_optimizer import TZ_TR, get_conn
 from core.brain import classify_and_draft_comment_reply
 
 
+def _build_dm_draft(topic: str, comment_text: str) -> tuple[str, str]:
+    """Yorumun niyetine göre (niyet_etiketi, hazır_DM_taslağı) döndürür."""
+    low = f"{topic} {comment_text}".lower()
+    short_topic = (topic or "içeriğimiz")[:45]
+
+    if any(k in low for k in ("demo", "görüşme", "toplantı", "sunum", "konuşalım", "randevu", "arama")):
+        return (
+            "DEMO / GÖRÜŞME TALEBİ",
+            f"Merhaba, '{short_topic}' gönderimize bıraktığınız yorum için teşekkürler. "
+            f"Mevcut iş akışınıza özel 15 dakikalık kısa bir canlı demo planlayabiliriz. "
+            f"Bu hafta hangi gün/saat aralığı sizin için uygun olur?",
+        )
+
+    if any(k in low for k in ("fiyat", "ücret", "maliyet", "bütçe", "teklif", "ne kadar", "paket")):
+        return (
+            "FİYAT / TEKLİF TALEBİ",
+            f"Merhaba, '{short_topic}' gönderimize ilginiz için teşekkürler. "
+            f"Otomasyon maliyeti, bağlanacak sistem ve evrak/onay hacmine göre netleşiyor. "
+            f"Kısaca kullandığınız araçları veya aylık işlem hacmini paylaşırsanız size net bir aralık ve kazanım hesabı çıkarabilirim.",
+        )
+
+    if any(k in low for k in ("evrak", "fatura", "pdf", "doküman", "onay", "rapor", "arşiv", "form")):
+        return (
+            "EVRAK / ONAY OTOMASYONU",
+            f"Merhaba, '{short_topic}' gönderimize yorumunuz için teşekkürler. "
+            f"Evrak okuma, doğrulama ve onay akışlarında şirketlerin haftalık ciddi zaman kaybını sıfırlayabiliyoruz. "
+            f"Şu an en çok manuel ilerleyen evrak veya onay adımınız hangisi?",
+        )
+
+    return (
+        "GENEL İLK TEMAS",
+        f"Merhaba, '{short_topic}' gönderimize bıraktığınız yorum için teşekkürler. "
+        f"Mevcut sürecinizde en çok zaman alan adımı kısaca paylaşırsanız, size özel ücretsiz "
+        f"bir otomasyon değerlendirmesi çıkarabilirim.",
+    )
+
+
 def send_telegram_alert(message: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -82,13 +119,9 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
 
                 if category == "lead":
                     cta_kw = (brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ"
-                    dm_draft = (
-                        f"Merhaba, '{row['topic'][:45]}' gönderimize bıraktığınız yorum için teşekkürler. "
-                        f"Mevcut sürecinizde en çok zaman alan adımı kısaca paylaşırsanız, size özel ücretsiz "
-                        f"bir otomasyon değerlendirmesi çıkarabilirim."
-                    )
+                    intent_label, dm_draft = _build_dm_draft(row["topic"], comment_text)
                     send_telegram_alert(
-                        f"🔥 YENİ LEAD ({row['platform'].upper()})\n"
+                        f"🔥 YENİ LEAD ({row['platform'].upper()}) | {intent_label}\n"
                         f"📌 Konu: {row['topic']}\n"
                         f"💬 Yorum: {comment_text}\n"
                         f"🤖 Otomatik Yanıt: {reply_text or '-'}\n"
