@@ -49,6 +49,36 @@ def _model_order() -> list[str]:
     return ordered
 
 
+def _recent_topics_block(days: int = 14, limit: int = 20) -> str:
+    """Son N gunde kullanilan konulari DB'den cekip tekrar engelleme notu uretir."""
+    try:
+        from datetime import datetime, timedelta
+        from core.analytics_optimizer import TZ_TR, get_conn
+        since = (datetime.now(TZ_TR) - timedelta(days=days)).isoformat()
+        with get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT topic FROM posts
+                WHERE topic IS NOT NULL AND TRIM(topic) != ''
+                  AND scheduled_at >= ?
+                ORDER BY scheduled_at DESC
+                LIMIT ?
+                """,
+                (since, limit),
+            ).fetchall()
+        topics = [r[0].strip() for r in rows if r[0]]
+        if not topics:
+            return ""
+        bullet = "\n".join(f"- {t}" for t in topics)
+        return (
+            "\n\nTEKRAR ENGELLEME KURALI (Son 14 günde işlenen konular):\n"
+            f"{bullet}\n"
+            "Bu konularla aynı veya çok benzer bir başlık/açı üretme; farklı bir problem veya süreç seç."
+        )
+    except Exception:
+        return ""
+
+
 def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -275,7 +305,7 @@ Kurallar:
         },
         ensure_ascii=False,
     )
-    return _call_gemini_json(system_prompt, user_prompt)
+    return _call_gemini_json(system_prompt, user_prompt + _recent_topics_block())
 
 
 def classify_and_draft_comment_reply(
@@ -307,4 +337,4 @@ Sadece JSON döndür.
         },
         ensure_ascii=False,
     )
-    return _call_gemini_json(system_prompt, user_prompt)
+    return _call_gemini_json(system_prompt, user_prompt + _recent_topics_block())
