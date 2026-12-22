@@ -18,7 +18,7 @@ from core.analytics_optimizer import (
 from core.brain import generate_b2b_video_package, generate_linkedin_post
 from core.comment_responder import process_comments, send_telegram_alert
 from core.publishers import get_enabled_publishers
-from core.weekly_digest import schedule_weekly_digest_if_due
+from core.weekly_digest import schedule_weekly_digest_if_due, send_weekly_telegram_summary_if_due
 from core.trend_analyzer import (
     fetch_rss_signals,
     get_viral_benchmark_summary,
@@ -479,6 +479,7 @@ def main() -> None:
 
     if args.mode in ("tick", "plan"):
         schedule_weekly_digest_if_due(brand, enabled)
+        send_weekly_telegram_summary_if_due()
         plan_daily_posts(brand, enabled)
     if args.mode in ("tick", "publish"):
         publish_due_posts(brand, publishers)
