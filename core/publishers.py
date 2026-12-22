@@ -92,7 +92,7 @@ class YouTubePublisher:
             up_resp = requests.post(
                 upload_url,
                 headers={
-                    "Authorization": f"OAuth {self.token}",
+                    "Authorization": f"Bearer {self._token()}",
                     "offset": "0",
                     "file_size": str(file_size),
                     "Content-Type": "application/octet-stream",
