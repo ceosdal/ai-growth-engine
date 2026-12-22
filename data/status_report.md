@@ -1,7 +1,7 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-22 21:47 TR**
+- Son çalışma: **2026-12-22 22:54 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **7** | Kuyrukta: **3** | Hatalı: **2** | Lead yorum: **0**
+- Yayınlanan: **7** | Kuyrukta: **2** | Hatalı: **3** | Lead yorum: **0**
 - YouTube Viral Benchmark: **19 video** (İdeal süre: **39 sn / 33-45s**)
 
 ## Son 10 Gönderi
@@ -14,6 +14,6 @@
 | facebook | published | 35s | crimson_alert | before_after | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 | facebook | published | 25s | cyber_slate | diagnostic_question | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve yapay zeka ile anında erişim |
 | youtube | published | 32s | executive_emerald | pattern_interrupt | Vardiya Devir-Tesliminde Kaybolan Arıza Notları |
-| youtube | queued | 39s | crimson_alert | myth_breaker | Haftalık Yönetim Raporlarında 2 Günlük Gecikmeyi Bitirme |
+| youtube | failed | 39s | crimson_alert | myth_breaker | Haftalık Yönetim Raporlarında 2 Günlük Gecikmeyi Bitirme |
 | instagram | published | 50s | cyber_slate | cost_comparison | ISO ve Kalite Denetiminde Belge Toplama Krizi |
 | instagram | published | 47s | industrial_amber | pattern_interrupt | WhatsApp Gruplarında Kaybolan Bakım ve Parça Onayları |
