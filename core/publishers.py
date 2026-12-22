@@ -406,6 +406,8 @@ class LinkedInPublisher:
         return {}
 
 
+
+
 def get_enabled_publishers() -> dict:
     publishers = {}
     if all(os.environ.get(k, "").strip() for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")):
@@ -418,4 +420,113 @@ def get_enabled_publishers() -> dict:
         publishers["facebook"] = FacebookPublisher()
     if all(os.environ.get(k, "").strip() for k in ("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_PERSON_URN", "LINKEDIN_API_VERSION")):
         publishers["linkedin"] = LinkedInPublisher()
+    if os.environ.get("TIKTOK_ACCESS_TOKEN", "").strip():
+        publishers["tiktok"] = TikTokPublisher()
     return publishers
+
+class TikTokPublisher:
+    name = "tiktok"
+    supports_comments = False
+    is_video = True
+    BASE_URL = "https://open.tiktokapis.com/v2"
+
+    def __init__(self) -> None:
+        self.client_key = os.getenv("TIKTOK_CLIENT_KEY", "").strip()
+        self.client_secret = os.getenv("TIKTOK_CLIENT_SECRET", "").strip()
+        self.access_token = os.getenv("TIKTOK_ACCESS_TOKEN", "").strip()
+        self.refresh_token = os.getenv("TIKTOK_REFRESH_TOKEN", "").strip()
+
+    def refresh_access_token(self) -> dict:
+        """Refresh token kullanarak yeni bir access_token alır."""
+        url = f"{self.BASE_URL}/oauth/token/"
+        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+        data = {
+            "client_key": self.client_key,
+            "client_secret": self.client_secret,
+            "grant_type": "refresh_token",
+            "refresh_token": self.refresh_token,
+        }
+        resp = requests.post(url, headers=headers, data=data, timeout=30)
+        resp.raise_for_status()
+        payload = resp.json()
+        self.access_token = payload.get("access_token", self.access_token)
+        self.refresh_token = payload.get("refresh_token", self.refresh_token)
+        return payload
+
+    def publish_video(self, video_path, title="", caption="", hashtags=None, **kwargs):
+        tags = " ".join(
+            f"#{t.lstrip('#')}" for t in (hashtags or [])
+        )
+        full_caption = f"{title} {caption} {tags}".strip()
+        res = self.upload_video(str(video_path), full_caption, direct_post=False)
+        return res.get("publish_id", res)
+
+    def upload_video(
+        self,
+        video_path: str,
+        title: str,
+        direct_post: bool = False,
+        privacy_level: str = "SELF_ONLY",
+    ) -> dict:
+        """
+        Yerel bir MP4 dosyasını TikTok'a yükler (FILE_UPLOAD).
+        direct_post=False -> Taslak (Inbox/Draft) olarak yükler.
+        direct_post=True  -> Doğrudan profile yayınlar (Sandbox'ta genelde SELF_ONLY önerilir).
+        """
+        if not os.path.exists(video_path):
+            raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
+
+        video_size = os.path.getsize(video_path)
+        endpoint = (
+            f"{self.BASE_URL}/post/publish/video/init/"
+            if direct_post
+            else f"{self.BASE_URL}/post/publish/inbox/video/init/"
+        )
+
+        headers = {
+            "Authorization": f"Bearer {self.access_token}",
+            "Content-Type": "application/json; charset=UTF-8",
+        }
+
+        body = {
+            "source_info": {
+                "source": "FILE_UPLOAD",
+                "video_size": video_size,
+                "chunk_size": video_size,
+                "total_chunk_count": 1,
+            }
+        }
+        if direct_post:
+            body["post_info"] = {
+                "title": title[:2200],
+                "privacy_level": privacy_level,
+                "disable_duet": False,
+                "disable_comment": False,
+                "disable_stitch": False,
+            }
+
+        init_resp = requests.post(endpoint, headers=headers, json=body, timeout=30)
+        init_resp.raise_for_status()
+        init_data = init_resp.json()
+
+        upload_url = init_data["data"]["upload_url"]
+        publish_id = init_data["data"]["publish_id"]
+
+        with open(video_path, "rb") as f:
+            video_bytes = f.read()
+
+        upload_headers = {
+            "Content-Type": "video/mp4",
+            "Content-Length": str(video_size),
+            "Content-Range": f"bytes 0-{video_size - 1}/{video_size}",
+        }
+        upload_resp = requests.put(
+            upload_url, headers=upload_headers, data=video_bytes, timeout=120
+        )
+        upload_resp.raise_for_status()
+
+        return {
+            "status": "uploaded",
+            "publish_id": publish_id,
+            "mode": "direct_post" if direct_post else "draft_inbox",
+        }
