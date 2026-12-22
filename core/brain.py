@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 import re
 import time
@@ -13,6 +13,23 @@ FALLBACK_MODELS = [
     "gemini-2.5-flash-lite",
 ]
 RETRY_STATUSES = {500, 502, 503, 504}
+
+TR_INDUSTRY_LEXICON = [
+    "vardiya amiri",
+    "bakım-onarım formu",
+    "WhatsApp onay trafiği",
+    "ERP/Excel çakışması",
+    "tedarikçi termin gecikmesi",
+    "ISO ve kalite denetimi",
+    "haftalık patron raporu",
+    "depo sayım farkı",
+    "müşteri şikayet & garanti dosyası",
+    "manuel irsaliye/fatura kontrolü",
+    "satınalma teklif onayı",
+    "makine arıza geçmişi",
+]
+
+DYNAMIC_CTA_KEYWORDS = ["ANALİZ", "CHECKLIST", "ONAY", "RAPOR", "SÜREÇ"]
 
 HOOK_GUIDE = {
     "pattern_interrupt": "Ezber bozan, doğrudan ilk saniyede durduran kısa iddia (ör. 'Bu süreci hâlâ e-postayla yönetmek yanlış.')",
@@ -76,6 +93,59 @@ def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict:
     raise RuntimeError(f"Tüm Gemini modelleri başarısız oldu. Son hata: {last_error}")
 
 
+def _score_and_refine_hook(package: dict, target_platform: str) -> dict:
+    scenes = package.get("scenes") or []
+    if not scenes or not isinstance(scenes[0], dict):
+        return package
+
+    hook_scene = scenes[0]
+    system_prompt = """
+Sen acımasız bir kısa video (Reels/Shorts/TikTok) kanca editörüsün.
+Verilen ilk sahne (hook) bir fabrika müdürünü, COO'yu veya şirket sahibini ilk 2 saniyede kaydırırken durdurur mu?
+Değerlendir:
+- Genel/klişe laflar, soyut "yapay zeka devrimi" dili veya uzun cümleler -> DÜŞÜK PUAN (1-6).
+- Somut operasyonel acı, tanıdık bir kaos, net kontrast veya nokta atışı soru -> YÜKSEK PUAN (8-10).
+Eğer puan 8'in altındaysa daha sert, kısa (max 7 kelime başlık, max 9 kelime seslendirme) bir hook yaz.
+Sadece geçerli JSON döndür.
+"""
+    user_prompt = json.dumps(
+        {
+            "platform": target_platform,
+            "topic": package.get("topic", ""),
+            "current_hook": {
+                "badge": hook_scene.get("badge", ""),
+                "headline": hook_scene.get("headline", ""),
+                "subtext": hook_scene.get("subtext", ""),
+                "voiceover": hook_scene.get("voiceover", ""),
+            },
+            "schema": {
+                "score": 8,
+                "reason": "Kısa neden",
+                "improved_headline": "Eğer score < 8 ise yeni başlık (max 7 kelime)",
+                "improved_subtext": "Eğer score < 8 ise yeni alt metin (max 11 kelime)",
+                "improved_voiceover": "Eğer score < 8 ise yeni seslendirme (max 9 kelime)",
+            },
+        },
+        ensure_ascii=False,
+    )
+    try:
+        review = _call_gemini_json(system_prompt, user_prompt)
+        score = int(review.get("score", 8))
+        if score < 8:
+            if review.get("improved_headline"):
+                hook_scene["headline"] = review["improved_headline"]
+            if review.get("improved_subtext"):
+                hook_scene["subtext"] = review["improved_subtext"]
+            if review.get("improved_voiceover"):
+                hook_scene["voiceover"] = review["improved_voiceover"]
+            print(f"[HookGate] Kanca {score}/10 idi -> güçlendirildi: {hook_scene['headline']}")
+        else:
+            print(f"[HookGate] Kanca onaylandı ({score}/10): {hook_scene.get('headline', '')}")
+    except Exception as exc:
+        print(f"[HookGate] Atlama (hata: {exc})")
+    return package
+
+
 def generate_b2b_video_package(
     brand_memory: dict,
     learning_context: dict,
@@ -103,17 +173,18 @@ def generate_b2b_video_package(
     )
 
     system_prompt = f"""
-Sen viral B2B kısa video (Reels / Shorts) yönetmeni ve kurumsal büyüme stratejistisin.
-Hedef kitle: CEO, COO, CFO, Fabrika Müdürü ve IT Yöneticileri.
+Sen viral B2B kısa video (Reels / Shorts / TikTok) yönetmeni ve kurumsal büyüme stratejistisin.
+Hedef kitle: Türkiye'deki CEO, COO, CFO, Fabrika Müdürü ve IT Yöneticileri.
 
 KESİN KURALLAR:
 1. Video tam {target_sec} saniye civarında bitecek şekilde TOPLAM ~{target_words} kelime seslendirme yaz.
 2. İlk sahne (hook) EN FAZLA 8-10 kelime seslendirme olsun; ilk 2 saniyede izleyiciyi durdursun.
-3. YASAK KLIŞELER: "Görünmeyen maliyet", "Gizli maliyet", "Mühendisler gününü...", "Devrim niteliğinde", "İnanılmaz", "Çığır açan".
-4. Asla uydurma müşteri adı, gerçekmiş gibi sunulan uydurma istatistik veya fiyat yazma. Örnek bar/karşılaştırma veriyorsan "is_example": true yap.
-5. Her sahne aşağıdaki tam layout sırasını kullansın: {layout_plan}
-6. Başlıklar kısa, keskin ve yüksek kontrastlı olsun.
-7. Sadece geçerli JSON döndür.
+3. YASAK KLİŞELER: "Görünmeyen maliyet", "Gizli maliyet", "Mühendisler gününü...", "Devrim niteliğinde", "İnanılmaz", "Çığır açan", "Yapay zeka çağı".
+4. Türkiye sanayi ve operasyon dilini doğal kullan (örnek terimler: {', '.join(TR_INDUSTRY_LEXICON[:6])}).
+5. Asla uydurma müşteri adı, gerçekmiş gibi sunulan uydurma istatistik veya fiyat yazma. Örnek bar/karşılaştırma veriyorsan "is_example": true yap.
+6. Her sahne aşağıdaki tam layout sırasını kullansın: {layout_plan}
+7. Başlıklar kısa, keskin ve yüksek kontrastlı olsun.
+8. Sadece geçerli JSON döndür.
 """
     user_prompt = json.dumps(
         {
@@ -121,12 +192,14 @@ KESİN KURALLAR:
                 "name": brand_memory["brand_name"],
                 "value_proposition": brand_memory["value_proposition"],
                 "cta_keyword": brand_memory["cta_policy"]["keyword"],
+                "dynamic_cta_options": DYNAMIC_CTA_KEYWORDS,
                 "contact_url": brand_memory["cta_policy"]["contact_url"],
             },
             "platform": platform,
             "mandatory_pillar": pillar,
             "mandatory_hook_formula": hook_formula,
             "hook_formula_instruction": HOOK_GUIDE.get(hook_formula, ""),
+            "tr_industry_lexicon": TR_INDUSTRY_LEXICON,
             "viral_title_structure_examples": viral_hooks[:4] if viral_hooks else [],
             "fresh_news_signals": market_signals[:5],
             "past_performance_learnings": learning_context,
@@ -136,7 +209,7 @@ KESİN KURALLAR:
                 "topic": "Net video konusu",
                 "hook_type": "roi_hesabi | hata_maliyeti | mimari | vaka",
                 "title": "60 karakteri geçmeyen dikkat çekici B2B başlık",
-                "caption": "Sert ilk satır + kısa çıkarım + yoruma ANALİZ CTA",
+                "caption": "Sert ilk satır + kısa çıkarım + yoruma net tek kelimelik CTA (ör. ANALİZ, CHECKLIST veya ONAY)",
                 "hashtags": ["#Ornek1", "#Ornek2", "#Ornek3", "#Ornek4", "#Ornek5"],
                 "scenes": [
                     {
@@ -163,7 +236,8 @@ KESİN KURALLAR:
         },
         ensure_ascii=False,
     )
-    return _call_gemini_json(system_prompt, user_prompt)
+    package = _call_gemini_json(system_prompt, user_prompt)
+    return _score_and_refine_hook(package, platform)
 
 
 def generate_linkedin_post(
@@ -173,13 +247,14 @@ def generate_linkedin_post(
     avoid_topics: list[str] | None = None,
     pillar: str | None = None,
 ) -> dict:
-    system_prompt = """
+    system_prompt = f"""
 Sen sanayi ve kurumsal yazılım alanında yazan bir kurucu / B2B stratejistisin.
 LinkedIn'de CEO, COO, Fabrika Müdürü ve IT direktörlerine yönelik sade, keskin, mühendislik odaklı bir Türkçe gönderi yaz.
 Kurallar:
 - Uydurma rakam, müşteri adı veya abartılı vaat kullanma.
-- İlk 2 satır sert ve tanıdık bir operasyonel gerçeği vursun.
-- Sonda yorum başlatan net bir soru ve sade bir CTA olsun.
+- Türkiye sanayi ve operasyon dilini kullan ({', '.join(TR_INDUSTRY_LEXICON[:6])}).
+- İlk 2 satır sert, tanıdık ve tartışma açan bir operasyonel gerçeği vursun.
+- Sonda yöneticileri ikiye bölen net bir soru (yorum mıknatısı) ve sade bir CTA olsun.
 - Sadece geçerli JSON döndür.
 """
     user_prompt = json.dumps(
@@ -187,6 +262,7 @@ Kurallar:
             "brand": brand_memory["brand_name"],
             "cta_policy": brand_memory["cta_policy"],
             "mandatory_pillar": pillar or "",
+            "tr_industry_lexicon": TR_INDUSTRY_LEXICON,
             "past_performance_learnings": learning_context,
             "do_not_repeat_recent_topics": avoid_topics or [],
             "recent_industry_signals": market_signals[:5],
@@ -211,7 +287,7 @@ def classify_and_draft_comment_reply(
 Sen kurumsal bir yazılım şirketinin iletişim yöneticisisin.
 Gelen yorumu analiz et:
 - "spam": küfür, reklam, alakasız bot veya trol -> action="ignore"
-- "lead": fiyat, demo, nasıl çalışır, bizim şirkete uyar mı, bilgi istiyorum, ANALİZ -> action="reply", net değer + ücretsiz analiz/iletişim yönlendirmesi
+- "lead": fiyat, demo, nasıl çalışır, bizim şirkete uyar mı, bilgi istiyorum, ANALİZ, CHECKLIST, ONAY, RAPOR, SÜREÇ -> action="reply", net değer + ücretsiz analiz/iletişim yönlendirmesi
 - "technical": mimari, entegrasyon, güvenlik, gizlilik sorusu -> action="reply", dürüst ve net cevap
 - "general": teşekkür, onay, görüş -> action="reply", kısa ve olgun karşılık
 Fiyat veya garanti taahhüdü uydurma. Türkçe, profesyonel ve kısa yanıt yaz.
