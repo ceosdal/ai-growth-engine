@@ -126,6 +126,8 @@ def plan_daily_posts(brand: dict, enabled_platforms: list[str], max_new_per_tick
     return created
 
 
+DISABLED_PLATFORMS = {x.strip().lower() for x in os.getenv('DISABLED_PLATFORMS', 'linkedin,tiktok').split(',') if x.strip()}
+
 def publish_due_posts(brand: dict, publishers: dict) -> int:
     now = datetime.now(TZ_TR)
     published_count = 0
@@ -137,6 +139,8 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
 
     for row in queued:
         platform = row["platform"]
+        if (platform or "").strip().lower() in DISABLED_PLATFORMS:
+            continue
         pub = publishers.get(platform)
         if not pub:
             continue
