@@ -23,6 +23,7 @@ from core.trend_analyzer import (
     get_viral_benchmark_summary,
     refresh_youtube_benchmarks,
 )
+from core.carousel_engine import render_carousel
 from core.video_engine import build_video
 
 
@@ -158,7 +159,49 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
         try:
             actual_dur = None
             if row["content_format"] == "text_post":
-                external_id = pub.publish_text(payload.get("text", row["caption"]), hashtags)
+                li_text = payload.get("text", row["caption"])
+                if platform == "linkedin" and hasattr(pub, "publish_document"):
+                    try:
+                        raw_lines = [ln.strip() for ln in li_text.splitlines() if ln.strip()]
+                        c_slides = [
+                            {
+                                "badge": "VELRIX AI ANALİZ",
+                                "headline": row["topic"][:60],
+                                "body": raw_lines[0][:180] if raw_lines else "Operasyonel süreçlerde zaman kaybını durdurun.",
+                                "footer": "Kaydır →",
+                            },
+                            {
+                                "badge": "GERÇEK DURUM",
+                                "headline": "Süreçte Nerede Tıkanıyor?",
+                                "body": " ".join(raw_lines[1:3])[:220] if len(raw_lines) > 1 else li_text[:200],
+                                "footer": "Kaydır →",
+                            },
+                            {
+                                "badge": "ÇÖZÜM",
+                                "headline": "Otomatik ve İzlenebilir Akış",
+                                "body": " ".join(raw_lines[3:5])[:220] if len(raw_lines) > 3 else "Onay, takip ve raporlama tek merkezde otomatik çalışır.",
+                                "footer": "Kaydır →",
+                            },
+                            {
+                                "badge": "SONRAKİ ADIM",
+                                "headline": "Sürecinizi Birlikte İnceleyelim",
+                                "body": "Hangi iş akışlarının otomatikleşebileceğini kısa bir analizle çıkaralım.",
+                                "footer": f"Yoruma {row['cta_keyword'] or 'ANALİZ'} yaz",
+                            },
+                        ]
+                        car_res = render_carousel(
+                            c_slides,
+                            work_dir / "carousel",
+                            theme_name=row["visual_theme"] or "cyber_slate",
+                            brand_name=brand.get("brand_name", "VELRIX AI"),
+                            export_pdf=True,
+                        )
+                        external_id = pub.publish_document(car_res["pdf"], row["topic"], li_text, hashtags)
+                    except Exception as car_exc:
+                        print(f"[LinkedIn Carousel] PDF hatası, metin olarak devam ediliyor: {car_exc}")
+                        external_id = pub.publish_text(li_text, hashtags)
+                else:
+                    external_id = pub.publish_text(li_text, hashtags)
             else:
                 _, actual_dur = build_video(
                     brand_name=brand["brand_name"],
