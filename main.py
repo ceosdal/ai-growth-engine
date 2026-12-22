@@ -127,7 +127,7 @@ def plan_daily_posts(brand: dict, enabled_platforms: list[str], max_new_per_tick
     return created
 
 
-DISABLED_PLATFORMS = {x.strip().lower() for x in os.getenv('DISABLED_PLATFORMS', 'linkedin,tiktok').split(',') if x.strip()}
+DISABLED_PLATFORMS = {x.strip().lower() for x in os.getenv('DISABLED_PLATFORMS', '').split(',') if x.strip()}
 
 def publish_due_posts(brand: dict, publishers: dict) -> int:
     now = datetime.now(TZ_TR)
