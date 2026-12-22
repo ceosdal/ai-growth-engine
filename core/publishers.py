@@ -90,7 +90,7 @@ class YouTubePublisher:
         up_resp = None
         for attempt in range(3):
             up_resp = requests.post(
-                upload_uri,
+                upload_url,
                 headers={
                     "Authorization": f"OAuth {self.token}",
                     "offset": "0",
