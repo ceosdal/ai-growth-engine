@@ -1,14 +1,15 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-22 12:19 TR**
-- Aktif platformlar: **youtube, instagram, facebook**
-- Yayınlanan: **2** | Kuyrukta: **6** | Hatalı: **0** | Lead yorum: **0**
+- Son çalışma: **2026-12-22 13:34 TR**
+- Aktif platformlar: **youtube, instagram, facebook, linkedin**
+- Yayınlanan: **3** | Kuyrukta: **6** | Hatalı: **0** | Lead yorum: **0**
 - YouTube Viral Benchmark: **19 video** (İdeal süre: **39 sn / 33-45s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| linkedin | queued | - | industrial_amber | myth_breaker | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | facebook | queued | 39s | crimson_alert | before_after | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
-| facebook | queued | 39s | cyber_slate | diagnostic_question | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve yapay zeka ile anında erişim |
+| facebook | published | 25s | cyber_slate | diagnostic_question | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve yapay zeka ile anında erişim |
 | youtube | queued | 27s | executive_emerald | pattern_interrupt | Vardiya Devir-Tesliminde Kaybolan Arıza Notları |
 | youtube | queued | 39s | crimson_alert | myth_breaker | Haftalık Yönetim Raporlarında 2 Günlük Gecikmeyi Bitirme |
 | instagram | queued | 41s | cyber_slate | cost_comparison | ISO ve Kalite Denetiminde Belge Toplama Krizi |
