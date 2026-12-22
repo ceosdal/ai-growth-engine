@@ -121,19 +121,12 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
                     cta_kw = (brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ"
                     intent_label, dm_draft = _build_dm_draft(row["topic"], comment_text)
                     send_telegram_alert(
-                        f"🔥 YENİ LEAD ({row['platform'].upper()}) | {intent_label}
-"
-                        f"📌 Konu: {row['topic']}
-"
-                        f"💬 Yorum: {comment_text}
-"
-                        f"🤖 Otomatik Yanıt: {reply_text or '-'}
-"
-                        f"🔑 CTA: {cta_kw}
-
-"
-                        f"📩 Hazır DM Taslağı (kopyala-yapıştır):
-{dm_draft}"
+                        f"🔥 YENİ LEAD ({row['platform'].upper()}) | {intent_label}\n"
+                        f"📌 Konu: {row['topic']}\n"
+                        f"💬 Yorum: {comment_text}\n"
+                        f"🤖 Otomatik Yanıt: {reply_text or '-'}\n"
+                        f"🔑 CTA: {cta_kw}\n\n"
+                        f"📩 Hazır DM Taslağı (kopyala-yapıştır):\n{dm_draft}"
                     )
 
                 with get_conn() as conn:
