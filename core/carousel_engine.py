@@ -27,6 +27,21 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
+def _smart_clip(s: str, max_chars: int) -> str:
+    s = " ".join((s or "").replace("\n", " ").split())
+    if len(s) <= max_chars:
+        return s
+    cut = s[:max_chars]
+    for sep in (". ", "! ", "? "):
+        idx = cut.rfind(sep)
+        if idx > max_chars * 0.55:
+            return cut[: idx + 1].strip()
+    sp = cut.rfind(" ")
+    if sp > 0:
+        cut = cut[:sp]
+    return cut.rstrip(" ,;:-") + "..."
+
+
 def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, max_width: int) -> list[str]:
     words = (text or "").split()
     lines, current = [], []
@@ -110,16 +125,20 @@ def render_carousel(
             draw.text((130, y + 10), badge, fill=theme["accent_text"], font=f_badge)
             y += 96
 
-        # Başlık
-        for line in _wrap_text(draw, slide.get("headline", ""), f_head, CAROUSEL_W - 224)[:4]:
+        # Başlık (akıllı kırpma + ferah satır aralığı)
+        head_txt = _smart_clip(slide.get("headline", ""), 95)
+        for line in _wrap_text(draw, head_txt, f_head, CAROUSEL_W - 224)[:4]:
             draw.text((112, y), line, fill=theme["text"], font=f_head)
-            y += 78
-        y += 36
+            y += 82
+        y += 32
 
-        # Gövde metni
-        for line in _wrap_text(draw, slide.get("body", ""), f_body, CAROUSEL_W - 224)[:9]:
+        # Gövde metni (akıllı kırpma + taşma koruması)
+        body_txt = _smart_clip(slide.get("body", ""), 320)
+        for line in _wrap_text(draw, body_txt, f_body, CAROUSEL_W - 224)[:9]:
+            if y > CAROUSEL_H - 210:
+                break
             draw.text((112, y), line, fill=theme["muted"], font=f_body)
-            y += 56
+            y += 60
 
         # Alt bilgi + kaydır işareti
         footer = (slide.get("footer") or ("Kaydır →" if idx < total else "Yoruma ANALİZ yaz")).strip()
