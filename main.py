@@ -562,11 +562,11 @@ def main() -> None:
     try:
         from core.analytics_optimizer import amplify_winning_posts
         amplify_winning_posts()
+    except Exception:
+        pass
     try:
         from core.comment_responder import follow_up_pending_leads
         follow_up_pending_leads()
-    except Exception:
-        pass
     except Exception:
         pass
         plan_daily_posts(brand, enabled)
