@@ -27,13 +27,23 @@
   "rss_feeds": [
     "https://news.google.com/rss/search?q=sanayi+yapay+zeka+otomasyon&hl=tr&gl=TR&ceid=TR:tr",
     "https://news.google.com/rss/search?q=uretim+dijital+donusum+fabrika&hl=tr&gl=TR&ceid=TR:tr",
-    "https://news.google.com/rss/search?q=AI+workflow+automation+manufacturing&hl=en-US&gl=US&ceid=US:en"
+    "https://news.google.com/rss/search?q=AI+workflow+automation+manufacturing&hl=en-US&gl=US&ceid=US:en",
+    "https://www.reddit.com/r/artificial/hot/.rss?limit=5",
+    "https://www.reddit.com/r/automation/hot/.rss?limit=5",
+    "https://www.reddit.com/r/Entrepreneur/hot/.rss?limit=5",
+    "https://www.reddit.com/r/manufacturing/hot/.rss?limit=5",
+    "https://hnrss.org/newest?q=AI+automation&points=20",
+    "https://trends.google.com/trending/rss?geo=TR"
   ],
   "trend_queries": [
     "yapay zeka iş akışı otomasyonu",
     "fabrika dijital dönüşüm yapay zeka",
     "kurumsal otomasyon shorts",
-    "AI automation manufacturing B2B"
+    "AI automation manufacturing B2B",
+    "yapay zeka is akisi otomasyonu",
+    "fabrika dijital donusum yapay zeka",
+    "yapay zeka ile is hizlandirma reels",
+    "B2B AI agent workflow"
   ],
   "tone_of_voice": {
     "style": "Doğrudan, keskin, veri/süreç odaklı, mühendislik otoritesi",
@@ -55,12 +65,19 @@
   },
   "posting_schedule": {
     "timezone": "Europe/Istanbul",
-    "candidate_hours_tr": [9, 12, 13, 17, 18, 20, 21],
+    "candidate_hours_tr": [
+      8,
+      12,
+      17,
+      20,
+      22
+    ],
     "daily_limits": {
-      "youtube": 2,
-      "instagram": 2,
-      "facebook": 2,
-      "linkedin": 1
+      "youtube": 5,
+      "instagram": 5,
+      "facebook": 5,
+      "tiktok": 5,
+      "linkedin": 3
     }
   }
 }
