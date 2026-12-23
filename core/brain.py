@@ -5,14 +5,15 @@ import time
 import requests
 
 FALLBACK_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
     "gemini-3-flash",
     "gemini-3.6-flash",
     "gemini-3.8-flash",
-    "gemini-2.5-flash-lite",
 ]
-RETRY_STATUSES = {500, 502, 503, 504}
+RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 TR_INDUSTRY_LEXICON = [
     "vardiya amiri",
@@ -121,12 +122,8 @@ def _live_trends_block(limit: int = 10) -> str:
             pass
 
     cta_rule = (
-        "
-
-MUSTERI KAZANIMI (CTA) KILIDI:
-"
-        "- Her videonun SON sahnesini ve gonderi aciklamasini (caption) sadece 'takip et/begen' ile BITIRME.
-"
+        "\n\nMUSTERI KAZANIMI (CTA) KILIDI:\n"
+        "- Her videonun SON sahnesini ve gonderi aciklamasini (caption) sadece 'takip et/begen' ile BITIRME.\n"
         "- Somut bir yorum/DM tetikleyicisi kullan: Ornegin \"Yoruma 'OTOMASYON' yaz, "
         "fabrikanizda veya ekibinizde belge ve onay sureclerinin kac saat kaybettigini gosteren "
         "ucretsiz 1 dakikalik surec analizini DM'den atayim.\" tarzinda net, dusuk surtunmeli bir B2B teklifle bitir."
@@ -209,7 +206,7 @@ def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict:
                 if resp.status_code in RETRY_STATUSES:
                     last_error = f"{model} ({resp.status_code}): {resp.text[:200]}"
                     print(f"[AI] Geçici yoğunluk ({model}, HTTP {resp.status_code}), tekrar deneniyor...")
-                    time.sleep(6 * (attempt + 1))
+                    time.sleep(8 * (attempt + 1))
                     continue
                 if not resp.ok:
                     last_error = f"{model} ({resp.status_code}): {resp.text[:300]}"
