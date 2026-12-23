@@ -566,14 +566,17 @@ def build_video(
                     "-i", str(mp3_path),
                     "-f", "lavfi", "-t", "0.18",
                     "-i", "anoisesrc=color=pink:r=44100:amplitude=0.12",
+                    "-f", "lavfi", "-t", f"{clip_dur:.3f}",
+                    "-i", "aevalsrc=0.18*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*2.0*t))+0.09*sin(2*PI*110*t):s=44100",
                     "-filter_complex",
                     (
                         f"[1:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur={pad}[vo];"
                         f"[2:a]bandpass=f=1100:width_type=o:w=1.2,afade=t=in:st=0:d=0.03,afade=t=out:st=0.05:d=0.13,volume=0.45,aformat=channel_layouts=stereo[fx];"
-                        f"[vo][fx]amix=inputs=2:duration=first:normalize=0[aout]"
+                        f"[3:a]lowpass=f=220,volume=0.16,afade=t=in:st=0:d=0.2,afade=t=out:st={max(0.1, clip_dur-0.25):.3f}:d=0.25,aformat=channel_layouts=stereo[bgm];"
+                        f"[vo][fx][bgm]amix=inputs=3:duration=first:normalize=0[aout]"
                     ),
                     "-map", "0:v", "-map", "[aout]",
-                    "-vf", "fps=30,format=yuv420p",
+                    "-vf", "scale=1134:2016,crop=1080:1920:'(in_w-out_w)/2+18*sin(t*0.6)':'(in_h-out_h)/2+18*cos(t*0.5)',fps=30,format=yuv420p",
                     "-t", f"{clip_dur:.3f}",
                     "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
