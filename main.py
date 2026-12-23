@@ -244,6 +244,12 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                                 export_pdf=False,
                             )
                             external_id = pub.publish_carousel(car_res["images"], row["caption"], hashtags)
+                            if hasattr(pub, "publish_story") and car_res.get("images"):
+                                try:
+                                    pub.publish_story(Path(car_res["images"][0]))
+                                    print(f"[Story] {platform} carousel kapagi Story olarak paylasildi.")
+                                except Exception as st_exc:
+                                    print(f"[Story] {platform} carousel Story hatasi (atlandi): {st_exc}")
                     except Exception as ig_exc:
                         print(f"[Instagram Carousel] Hata, Reels olarak devam ediliyor: {ig_exc}")
                         external_id = None
@@ -262,6 +268,21 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                         caption=row["caption"],
                         hashtags=hashtags,
                     )
+                    if platform in ("instagram", "facebook") and hasattr(pub, "publish_story"):
+                        try:
+                            import subprocess
+                            story_jpg = Path(output_mp4).with_name(f"story_{row['id']}.jpg")
+                            subprocess.run(
+                                ["ffmpeg", "-y", "-ss", "00:00:01", "-i", str(output_mp4), "-frames:v", "1", "-q:v", "2", str(story_jpg)],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
+                                timeout=20,
+                            )
+                            if story_jpg.exists():
+                                pub.publish_story(story_jpg)
+                                print(f"[Story] {platform} video kapagi Story olarak paylasildi.")
+                        except Exception as st_exc:
+                            print(f"[Story] {platform} video Story hatasi (atlandi): {st_exc}")
 
             with get_conn() as conn:
                 conn.execute(
