@@ -59,6 +59,53 @@ def _build_dm_draft(topic: str, comment_text: str) -> tuple[str, str]:
     )
 
 
+def record_lead_crm(comment_id: str, platform: str, topic: str, comment_text: str, intent_label: str, dm_draft: str) -> None:
+    """Yakalanan sicak lead'i hem SQLite leads tablosuna hem de data/leads.csv dosyasina kaydeder."""
+    import csv
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    try:
+        with get_conn() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS leads (
+                    comment_id TEXT PRIMARY KEY,
+                    platform TEXT NOT NULL,
+                    topic TEXT,
+                    comment_text TEXT,
+                    intent_label TEXT,
+                    dm_draft TEXT,
+                    status TEXT DEFAULT 'new',
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO leads
+                (comment_id, platform, topic, comment_text, intent_label, dm_draft, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'new', ?)
+                """,
+                (comment_id, platform, topic, comment_text, intent_label, dm_draft, now_iso),
+            )
+    except Exception as db_exc:
+        print(f"[Lead CRM] SQLite kayit hatasi: {db_exc}")
+
+    try:
+        csv_path = Path("data/leads.csv")
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        write_header = not csv_path.exists()
+        with csv_path.open("a", encoding="utf-8-sig", newline="") as f:
+            writer = csv.writer(f)
+            if write_header:
+                writer.writerow(["created_at", "platform", "intent_label", "status", "topic", "comment_text", "dm_draft", "comment_id"])
+            writer.writerow([now_iso, platform, intent_label, "new", topic, comment_text, dm_draft, comment_id])
+    except Exception as csv_exc:
+        print(f"[Lead CRM] CSV kayit hatasi: {csv_exc}")
+
+
 def send_telegram_alert(message: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -143,6 +190,14 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
                 if category == "lead":
                     cta_kw = (brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ"
                     intent_label, dm_draft = _build_dm_draft(row["topic"], comment_text)
+                    record_lead_crm(
+                        str(comment_id),
+                        str(row["platform"]),
+                        str(row["topic"]),
+                        str(comment_text),
+                        str(intent_label),
+                        str(dm_draft),
+                    )
                     send_telegram_alert(
                         f"🔥 YENİ LEAD ({row['platform'].upper()}) | {intent_label}\n"
                         f"📌 Konu: {row['topic']}\n"
