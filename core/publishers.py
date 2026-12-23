@@ -554,6 +554,9 @@ def get_enabled_publishers() -> dict:
     return publishers
 
 class TikTokPublisher:
+    def fetch_metrics(self, external_id: str) -> dict:
+        return {}
+
     name = "tiktok"
     supports_comments = False
     is_video = True

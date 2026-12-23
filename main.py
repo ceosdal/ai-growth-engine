@@ -34,7 +34,7 @@ def load_brand() -> dict:
     return json.loads(Path("brand_memory.json").read_text(encoding="utf-8"))
 
 
-def plan_daily_posts(brand: dict, enabled_platforms: list[str], max_new_per_tick: int = 2) -> int:
+def plan_daily_posts(brand: dict, enabled_platforms: list[str], max_new_per_tick: int = 20) -> int:
     schedule_cfg = brand.get("posting_schedule", {})
     candidate_hours = schedule_cfg.get("candidate_hours_tr", [9, 12, 13, 17, 18, 20, 21])
     daily_limits = schedule_cfg.get("daily_limits", {})
