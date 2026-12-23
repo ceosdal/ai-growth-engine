@@ -133,6 +133,10 @@ def _live_trends_block(limit: int = 10) -> str:
         try:
             from core.analytics_optimizer import get_winning_formula_block
             win_block = get_winning_formula_block()
+        viral_block = _competitor_viral_topics_block()
+        if viral_block:
+            lines.append('')
+            lines.append(viral_block)
             if win_block:
                 lines.append('')
                 lines.append(win_block)
@@ -440,3 +444,39 @@ Sadece JSON döndür.
         ensure_ascii=False,
     )
     return _call_gemini_json(system_prompt, user_prompt + _recent_topics_block())
+
+
+def _competitor_viral_topics_block(limit: int = 5) -> str:
+    """Sifir API key ile Google News RSS'ten B2B AI ve otomasyon alanindaki guncel viral konulari ceker."""
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    from urllib.parse import quote
+
+    queries = [
+        "yapay zeka is otomasyonu",
+        "AI agents business automation",
+    ]
+    titles = []
+    for q in queries:
+        try:
+            url = f"https://news.google.com/rss/search?q={quote(q)}&hl=tr&gl=TR&ceid=TR:tr"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = resp.read()
+            root = ET.fromstring(data)
+            for item in root.findall("./channel/item")[:4]:
+                t = (item.findtext("title") or "").strip()
+                if t and t not in titles:
+                    titles.append(t)
+        except Exception:
+            continue
+        if len(titles) >= limit:
+            break
+
+    if not titles:
+        return ""
+    lines = ["PIYASADA YUKSELEN VIRAL KONULAR (Rakiplerden once kendi bakis acimizla uret):"]
+    for t in titles[:limit]:
+        lines.append(f"- {t}")
+    return chr(10).join(lines)
+
