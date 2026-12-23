@@ -294,7 +294,7 @@ def generate_b2b_video_package(
     viral_hooks: list[str] | None = None,
 ) -> dict:
     strat = strategy or {}
-    target_sec = int(strat.get("target_duration_sec", 28))
+    target_sec = min(20, int(strat.get("target_duration_sec", 17)))
     hook_formula = strat.get("hook_formula", "pattern_interrupt")
     pillar = strat.get("pillar", "Operasyonel onay ve belge süreçleri")
     target_words = max(42, int(target_sec * 2.55))
