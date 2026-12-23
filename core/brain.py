@@ -131,13 +131,13 @@ def _live_trends_block(limit: int = 10) -> str:
 
     if not titles:
         try:
-        from core.analytics_optimizer import get_winning_formula_block
-        win_block = get_winning_formula_block()
-        if win_block:
-            lines.append("")
-            lines.append(win_block)
-    except Exception:
-        pass
+            from core.analytics_optimizer import get_winning_formula_block
+            win_block = get_winning_formula_block()
+            if win_block:
+                lines.append('')
+                lines.append(win_block)
+        except Exception:
+            pass
     return cta_rule
 
     bullet = chr(10).join(f"- {t}" for t in titles[:limit])
