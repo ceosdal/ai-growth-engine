@@ -33,6 +33,8 @@ TR_INDUSTRY_LEXICON = [
 DYNAMIC_CTA_KEYWORDS = ["ANALİZ", "CHECKLIST", "ONAY", "RAPOR", "SÜREÇ"]
 
 HOOK_GUIDE = {
+    "curiosity_gap": "Ilk 1.2 saniyede merak boslugu acan tek cumle (or. 'Fabrikada kimsenin fark etmedigi o 17 dakikalik kayip...').",
+    "contrarian_take": "Alisilmis bilgiye meydan okuyan sert acilis (or. 'Daha cok eleman almak uretimi hizlandirmiyor, aksine yavaslatiyor.').",
     "pattern_interrupt": "Duolingo tarz? hafif abs?rt, enerjik ve ilk 1.2 saniyede kayd?rmay? durduran ?ok c?mle (?r. 'Excel dosyan?z az ?nce a?layarak kapand?.').",
     "cost_comparison": "Hi? bu i?i yapmayan birinin bile merak edece?i ?arp?c? zaman/para fark?yla a? (?r. '3 g?nl?k i? 8 saniyede biterse ne olur?').",
     "before_after": "Kaotik, stresli insan s?reci ile tek t?kta akan yapay zeka aras?ndaki komik/keskin kontrastla a?.",

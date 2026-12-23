@@ -140,7 +140,7 @@ def _audio_duration(path: Path) -> float:
     return float(out)
 
 
-async def _tts_with_timings(text: str, output_mp3: Path, voice: str = "tr-TR-AhmetNeural", rate: str = "+10%") -> list[dict]:
+async def _tts_with_timings(text: str, output_mp3: Path, voice: str = "tr-TR-AhmetNeural", rate: str = "+22%") -> list[dict]:
     try:
         comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, boundary="WordBoundary")
     except TypeError:
