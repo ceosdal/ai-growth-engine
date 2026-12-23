@@ -455,7 +455,7 @@ def build_video(
     theme = THEMES.get(theme_name, THEMES["cyber_slate"])
     work_dir.mkdir(parents=True, exist_ok=True)
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
-    pad = 0.24
+    pad = 0.12
 
     # 1. Aşama: Tüm sahnelerin seslendirmelerini ve kelime zamanlamalarını üret
     scene_audio_info = []
@@ -463,7 +463,7 @@ def build_video(
     for idx, scene in enumerate(scenes):
         vo_text = str(scene.get("voiceover") or "").strip() or str(scene.get("headline") or brand_name)
         mp3_path = work_dir / f"voice_{idx}.mp3"
-        rate = "+13%" if idx == 0 else "+10%"
+        rate = "+17%" if idx == 0 else "+14%"
         timings = asyncio.run(_tts_with_timings(vo_text, mp3_path, rate=rate))
         audio_dur = _audio_duration(mp3_path)
         if not timings:
@@ -561,12 +561,40 @@ def build_video(
 
     concat_file = work_dir / "concat.txt"
     concat_file.write_text("\n".join(f"file '{p.name}'" for p in clip_paths), encoding="utf-8")
+    raw_mp4 = work_dir / "raw_concat.mp4"
     _run_cmd(
         [
             "ffmpeg", "-y",
             "-f", "concat", "-safe", "0", "-i", str(concat_file),
             "-c", "copy",
-            str(output_mp4),
+            str(raw_mp4),
         ]
     )
+    music_dir = Path("assets/music")
+    tracks = list(music_dir.glob("*.mp3")) if music_dir.exists() else []
+    if tracks:
+        bgm = random.choice(tracks)
+        try:
+            fade_st = max(0.5, total_video_dur - 0.8)
+            _run_cmd(
+                [
+                    "ffmpeg", "-y",
+                    "-i", str(raw_mp4),
+                    "-stream_loop", "-1", "-i", str(bgm),
+                    "-filter_complex",
+                    (
+                        "[1:a]volume=0.14,aformat=channel_layouts=stereo[bgm];"
+                        "[bgm][0:a]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=250[ducked];"
+                        f"[0:a][ducked]amix=inputs=2:duration=first:normalize=0,afade=t=out:st={fade_st:.2f}:d=0.8[aout]"
+                    ),
+                    "-map", "0:v", "-map", "[aout]",
+                    "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "128k", "-shortest",
+                    str(output_mp4),
+                ]
+            )
+        except RuntimeError:
+            raw_mp4.replace(output_mp4)
+    else:
+        raw_mp4.replace(output_mp4)
     return output_mp4, round(total_video_dur, 1)
