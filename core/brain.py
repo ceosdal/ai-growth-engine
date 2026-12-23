@@ -49,6 +49,44 @@ def _model_order() -> list[str]:
     return ordered
 
 
+
+def _live_trends_block(limit: int = 8) -> str:
+    """Sifir API key ile Google Trends TR ve sektor haber RSS'lerinden gunluk canli trendleri ceker."""
+    import urllib.request
+    import xml.etree.ElementTree as ET
+
+    feeds = [
+        "https://trends.google.com/trending/rss?geo=TR",
+        "https://news.google.com/rss/search?q=yapay+zeka+OR+sanayi+OR+uretim+OR+otomasyon&hl=tr&gl=TR&ceid=TR:tr",
+    ]
+    titles = []
+    for url in feeds:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                root = ET.fromstring(resp.read())
+            for item in root.findall(".//item/title"):
+                txt = (item.text or "").strip()
+                if txt and txt not in titles:
+                    titles.append(txt)
+                if len(titles) >= limit:
+                    break
+        except Exception:
+            continue
+        if len(titles) >= limit:
+            break
+
+    if not titles:
+        return ""
+    bullet = "\n".join(f"- {t}" for t in titles[:limit])
+    return (
+        "\n\nCANLI TREND RADARI (Bug?n T?rkiye'de ve sekt?rde konu?ulanlar):\n"
+        f"{bullet}\n"
+        "E?er uygunsa ilk c?mledeki kancan? veya ?rne?ini bu canl? g?ndemlerden biriyle zekice ba?la; "
+        "alakal? de?ilse sadece bu g?ncel ve enerjik tonu koru."
+    )
+
+
 def _recent_topics_block(days: int = 14, limit: int = 20) -> str:
     """Son N gunde kullanilan konulari DB'den cekip tekrar engelleme notu uretir."""
     try:
@@ -84,9 +122,11 @@ def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict:
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY tanımlı değil.")
 
+    _trend_note = _live_trends_block()
+    _final_user_prompt = user_prompt + _trend_note if _trend_note else user_prompt
     payload = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "contents": [{"role": "user", "parts": [{"text": _final_user_prompt}]}],
         "generationConfig": {
             "temperature": 0.9,
             "responseMimeType": "application/json",
