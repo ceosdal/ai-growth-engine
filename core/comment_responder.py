@@ -34,11 +34,28 @@ def _build_dm_draft(topic: str, comment_text: str) -> tuple[str, str]:
             f"Şu an en çok manuel ilerleyen evrak veya onay adımınız hangisi?",
         )
 
+    if any(k in low for k in ("otomasyon", "analiz", "demo", "bilgi", "detay", "nas?l")):
+        return (
+            "SICAK LEAD (DEMO / ANAL?Z)",
+            f"Selamlar, '{short_topic}' g?nderisine b?rakt???n?z yorumu g?rd?m. "
+            f"Ekibinizin belge, onay ve raporlama taraf?nda haftada ka? saat kaybetti?ini g?steren "
+            f"?cretsiz 1 dakikal?k s?re? analizini hemen ??karabiliriz. "
+            f"Hangi s?re? ?u an en ?ok manuel ilerliyor?",
+        )
+
+    if any(k in low for k in ("fiyat", "?cret", "maliyet", "teklif", "b?t?e", "paket")):
+        return (
+            "SATI? / F?YAT TALEB?",
+            f"Merhaba, ilginiz i?in te?ekk?rler. Velrix AI'da sabit paket yerine do?rudan "
+            f"kurumunuzun i? y?k?ne g?re net bir maliyet/kazan? hesab? ??kar?yoruz. "
+            f"10 dakikal?k k?sa bir g?r??me i?in bu hafta hangi g?n uygun olur?",
+        )
+
     return (
-        "GENEL İLK TEMAS",
-        f"Merhaba, '{short_topic}' gönderimize bıraktığınız yorum için teşekkürler. "
-        f"Mevcut sürecinizde en çok zaman alan adımı kısaca paylaşırsanız, size özel ücretsiz "
-        f"bir otomasyon değerlendirmesi çıkarabilirim.",
+        "GENEL ?LK TEMAS",
+        f"Merhaba, '{short_topic}' g?nderimize b?rakt???n?z yorum i?in te?ekk?rler. "
+        f"Mevcut s?recinizde en ?ok zaman alan ad?m? k?saca payla??rsan?z, size ?zel ?cretsiz "
+        f"bir otomasyon de?erlendirmesi ??karabilirim.",
     )
 
 
@@ -112,10 +129,16 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
                 category = decision.get("category", "spam")
                 reply_text = (decision.get("reply") or "").strip()
 
+                low_c = comment_text.lower()
+                if (not reply_text) and any(k in low_c for k in ("otomasyon", "analiz", "demo", "bilgi", "fiyat", "teklif")):
+                    action = "reply"
+                    category = "lead"
+                    reply_text = "?lginiz i?in te?ekk?rler, ?cretsiz s?re? analizi detaylar?n? DM'den payla??yorum. ??"
+
                 if action == "reply" and reply_text:
                     pub.reply_to_comment(comment_id, reply_text)
                     sent_count += 1
-                    print(f"[Yorum] Yanıtlandı ({row['platform']} / {category}): {comment_text[:60]}")
+                    print(f"[Yorum] Yan?tland? ({row['platform']} / {category}): {comment_text[:60]}")
 
                 if category == "lead":
                     cta_kw = (brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ"
