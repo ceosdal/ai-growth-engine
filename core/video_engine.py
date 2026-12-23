@@ -442,6 +442,30 @@ def _draw_dynamic_frame(base: Image.Image, theme: dict, progress: float, chunk: 
     return frame
 
 
+
+def _fetch_ai_background(scene: dict, width: int, height: int):
+    """Sifir API key ile sahneye ozel dikey AI arka plan gorseli indirir (hata olursa None doner)."""
+    try:
+        import urllib.parse
+        import urllib.request
+        from io import BytesIO
+        from PIL import Image, ImageEnhance
+
+        prompt_src = str(scene.get("headline") or scene.get("voiceover") or "modern factory automation")
+        prompt = f"minimalist cinematic vertical background, {prompt_src}, futuristic dark slate aesthetic, no text, no letters, high contrast, 4k"
+        encoded = urllib.parse.quote(prompt)
+        url = f"https://image.pollinations.ai/prompt/{encoded}?width={width}&height={height}&nologo=true&seed={abs(hash(prompt_src)) % 99999}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            raw = resp.read()
+        img = Image.open(BytesIO(raw)).convert("RGBA").resize((width, height))
+        # Yazilarin net okunmasi icin hafif karartma katmani
+        img = ImageEnhance.Brightness(img).enhance(0.55)
+        return img
+    except Exception:
+        return None
+
+
 def build_video(
     brand_name: str,
     scenes: list[dict],
@@ -481,6 +505,15 @@ def build_video(
     elapsed = 0.0
     for idx, (scene, (mp3_path, audio_dur, clip_dur, timings)) in enumerate(zip(scenes, scene_audio_info)):
         base = _render_scene_base(brand_name, scene, theme, idx, len(scenes))
+        try:
+            ai_bg = _fetch_ai_background(scene, base.width, base.height)
+            if ai_bg is not None:
+                from PIL import Image
+                overlay = base.convert("RGBA")
+                # Ustteki mevcut koyu zemini yari saydam yapip AI gorselini altina koy
+                base = Image.blend(ai_bg, overlay, alpha=0.48).convert(base.mode)
+        except Exception:
+            pass
         chunks = _chunk_timings(timings, max_words=3, max_chars=20)
         timeline: list[tuple[float, list[dict] | None, int, float]] = []
 
