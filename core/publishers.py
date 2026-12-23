@@ -358,6 +358,32 @@ class InstagramPublisher:
         return pub_resp.json()["id"]
 
 
+    def publish_story(self, image_path: Path) -> str:
+        """9:16 dikey gorseli Instagram Story olarak paylasir."""
+        img_url = self._upload_temp_image(image_path)
+        c_resp = requests.post(
+            f"{self.base}/{self.ig_id}/media",
+            data={
+                "image_url": img_url,
+                "media_type": "STORIES",
+                "access_token": self.token,
+            },
+            timeout=60,
+        )
+        if not c_resp.ok:
+            raise RuntimeError(f"IG story container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
+        creation_id = c_resp.json()["id"]
+
+        pub_resp = requests.post(
+            f"{self.base}/{self.ig_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": self.token},
+            timeout=60,
+        )
+        if not pub_resp.ok:
+            raise RuntimeError(f"IG story publish hatasi ({pub_resp.status_code}): {pub_resp.text[:300]}")
+        return pub_resp.json()["id"]
+
+
 class FacebookPublisher:
     name = "facebook"
     supports_comments = True
@@ -427,6 +453,29 @@ class FacebookPublisher:
         )
         if not resp.ok:
             raise RuntimeError(f"Facebook yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
+
+
+    def publish_story(self, image_path: Path) -> str:
+        """9:16 dikey gorseli Facebook Page Story olarak paylasir."""
+        with open(image_path, "rb") as f:
+            up_resp = requests.post(
+                f"{self.base}/{self.page_id}/photos",
+                data={"published": "false", "access_token": self.token},
+                files={"source": (image_path.name, f, "image/jpeg")},
+                timeout=60,
+            )
+        if not up_resp.ok:
+            raise RuntimeError(f"FB story photo upload hatasi ({up_resp.status_code}): {up_resp.text[:300]}")
+        photo_id = up_resp.json()["id"]
+
+        st_resp = requests.post(
+            f"{self.base}/{self.page_id}/photo_stories",
+            data={"photo_id": photo_id, "access_token": self.token},
+            timeout=60,
+        )
+        if not st_resp.ok:
+            raise RuntimeError(f"FB story publish hatasi ({st_resp.status_code}): {st_resp.text[:300]}")
+        return st_resp.json().get("post_id") or st_resp.json().get("id") or photo_id
 
 
 class LinkedInPublisher:
