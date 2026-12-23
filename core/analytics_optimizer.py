@@ -411,6 +411,5 @@ def get_winning_formula_block(limit: int = 3) -> str:
         lines.append(f"- En iyi gorsel tema: {theme_row['visual_theme']}")
     if dur_row and dur_row["ideal_dur"]:
         lines.append(f"- Ideal ortalama video suresi: {int(round(dur_row['ideal_dur']))} sn")
-    return "
-".join(lines)
+    return chr(10).join(lines)
 
