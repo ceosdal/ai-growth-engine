@@ -572,6 +572,25 @@ def build_video(
     )
     music_dir = Path("assets/music")
     tracks = list(music_dir.glob("*.mp3")) if music_dir.exists() else []
+    if not tracks:
+        # Telifsiz, hafif ritimli arka plan muzigini FFmpeg ile otomatik uret
+        auto_bgm = work_dir / "auto_bgm.mp3"
+        try:
+            _run_cmd(
+                [
+                    "ffmpeg", "-y",
+                    "-f", "lavfi",
+                    "-i", "aevalsrc='0.18*sin(2*PI*110*t)*exp(-4*mod(t,0.5))+0.12*sin(2*PI*220*t)*exp(-6*mod(t,0.25))+0.08*sin(2*PI*55*t)':s=44100:d=" + f"{total_video_dur + 1:.2f}",
+                    "-af", "lowpass=f=900,aecho=0.8:0.7:120:0.3",
+                    "-c:a", "libmp3lame", "-b:a", "96k",
+                    str(auto_bgm),
+                ]
+            )
+            if auto_bgm.exists():
+                tracks = [auto_bgm]
+        except RuntimeError:
+            pass
+
     if tracks:
         bgm = random.choice(tracks)
         try:
