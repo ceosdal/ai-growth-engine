@@ -570,3 +570,29 @@ def pick_ab_cta_comment(post_id: int, cta_kw: str = "OTOMASYON") -> tuple[str, s
 
     return chosen_key, variants[chosen_key]
 
+
+def get_best_post_hour(platform: str, default_hour: int = 18) -> int:
+    """Platforma ozel en yuksek etkilesim/izlenme getiren yayin saatini (UTC) dondurur."""
+    try:
+        with get_conn() as conn:
+            row = conn.execute(
+                """
+                SELECT CAST(strftime('%H', p.scheduled_at) AS INTEGER) AS hr,
+                       AVG(COALESCE(m.engagement_score, 0) + COALESCE(m.views, 0) * 0.05) AS avg_perf,
+                       COUNT(DISTINCT p.id) AS cnt
+                FROM posts p
+                JOIN metrics m ON m.post_id = p.id
+                WHERE p.platform = ? AND p.status = 'published' AND p.scheduled_at IS NOT NULL
+                GROUP BY hr
+                HAVING cnt >= 1
+                ORDER BY avg_perf DESC
+                LIMIT 1
+                """,
+                (platform,),
+            ).fetchone()
+            if row and row["hr"] is not None:
+                return int(row["hr"])
+    except Exception as exc:
+        print(f"[Best Hour] Hesaplama hatasi ({platform}): {exc}")
+    return default_hour
+
