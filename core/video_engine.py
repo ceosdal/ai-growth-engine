@@ -451,6 +451,7 @@ def build_video(
 ) -> tuple[Path, float]:
     if not scenes:
         raise ValueError("Boş sahne listesi döndü.")
+    scenes = scenes[:4]
 
     theme = THEMES.get(theme_name, THEMES["cyber_slate"])
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -462,6 +463,9 @@ def build_video(
     total_video_dur = 0.0
     for idx, scene in enumerate(scenes):
         vo_text = str(scene.get("voiceover") or "").strip() or str(scene.get("headline") or brand_name)
+        _words = vo_text.split()
+        if len(_words) > 14:
+            vo_text = " ".join(_words[:14]).rstrip(",;:") + "."
         mp3_path = work_dir / f"voice_{idx}.mp3"
         rate = "+17%" if idx == 0 else "+14%"
         timings = asyncio.run(_tts_with_timings(vo_text, mp3_path, rate=rate))
