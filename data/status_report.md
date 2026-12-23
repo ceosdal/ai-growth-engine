@@ -1,13 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-23 20:16 TR**
+- Son çalışma: **2026-12-23 20:50 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **15** | Kuyrukta: **1** | Hatalı: **4** | Lead yorum: **0**
+- Yayınlanan: **15** | Kuyrukta: **0** | Hatalı: **5** | Lead yorum: **0**
 - YouTube Viral Benchmark: **20 video** (İdeal süre: **39 sn / 33-45s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| tiktok | queued | 39s | industrial_amber | diagnostic_question | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
+| tiktok | failed | 39s | industrial_amber | diagnostic_question | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 | facebook | failed | 39s | executive_emerald | before_after | Vardiya devir-teslim sürecinde kaybolan kritik arıza notları |
 | instagram | failed | 50s | cyber_slate | pattern_interrupt | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | youtube | failed | 39s | crimson_alert | myth_breaker | ISO ve kalite denetimi öncesi belge toplama kaosu |
