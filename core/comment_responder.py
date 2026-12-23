@@ -227,3 +227,67 @@ def process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: 
                 print(f"[Yorum] İşleme hatası ({row['platform']} / {comment_id}): {exc}")
 
     return sent_count
+
+
+def follow_up_pending_leads(hours: int = 24, limit: int = 3) -> int:
+    """24 saattir 'new' durumunda bekleyen sicak leadler icin Telegram takip hatirlatmasi ve hazir DM metni gonderir."""
+    from datetime import datetime, timedelta, timezone
+
+    sent = 0
+    try:
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+        with get_conn() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS leads (
+                    comment_id TEXT PRIMARY KEY,
+                    platform TEXT NOT NULL,
+                    topic TEXT,
+                    comment_text TEXT,
+                    intent_label TEXT,
+                    dm_draft TEXT,
+                    status TEXT DEFAULT 'new',
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            rows = conn.execute(
+                """
+                SELECT comment_id, platform, topic, comment_text, intent_label, dm_draft, created_at
+                FROM leads
+                WHERE status = 'new' AND created_at <= ?
+                ORDER BY created_at ASC
+                LIMIT ?
+                """,
+                (cutoff, limit),
+            ).fetchall()
+
+            for r in rows:
+                short_topic = (r["topic"] or "surec otomasyonu")[:60]
+                follow_dm = (
+                    f"Selamlar, dun '{short_topic}' konusundaki yorumunuz uzerine yazmistim. "
+                    f"Ekibinizde en cok zaman alan manuel isi 10 dakikalik kisa bir gorusmede "
+                    f"netlestirip size ozel bir otomasyon plani cikarabiliriz. Uygun oldugunuz bir saat var mi?"
+                )
+                msg = (
+                    f"? LEAD TAKIP HATIRLATMASI ({str(r['platform']).upper()})" + chr(10)
+                    + f"?? Konu: {r['topic']}" + chr(10)
+                    + f"?? Yorum: {r['comment_text']}" + chr(10)
+                    + f"??? Niyet: {r['intent_label']}" + chr(10) + chr(10)
+                    + f"?? Hazir Takip DM:" + chr(10)
+                    + follow_dm
+                )
+                try:
+                    send_telegram_alert(msg)
+                except Exception:
+                    pass
+                conn.execute(
+                    "UPDATE leads SET status = 'followed_up_1' WHERE comment_id = ?",
+                    (r["comment_id"],),
+                )
+                sent += 1
+                print(f"[Lead Follow-Up] {r['platform']} lead ({r['comment_id']}) takip hatirlatmasi gonderildi.")
+    except Exception as exc:
+        print(f"[Lead Follow-Up] Hata: {exc}")
+    return sent
+
