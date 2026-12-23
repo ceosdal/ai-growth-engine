@@ -133,10 +133,10 @@ def _live_trends_block(limit: int = 10) -> str:
         try:
             from core.analytics_optimizer import get_winning_formula_block
             win_block = get_winning_formula_block()
-        viral_block = _competitor_viral_topics_block()
-        if viral_block:
-            lines.append('')
-            lines.append(viral_block)
+            viral_block = _competitor_viral_topics_block()
+            if viral_block:
+                lines.append('')
+                lines.append(viral_block)
             if win_block:
                 lines.append('')
                 lines.append(win_block)
