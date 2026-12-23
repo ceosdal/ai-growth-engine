@@ -480,6 +480,45 @@ def run_dry_run(brand: dict) -> None:
     print(f"\n[Dry-Run] Video hazır ({actual_dur} sn): {out}")
 
 
+
+
+def recover_failed_posts(max_total_retries: int = 4, limit: int = 2) -> int:
+    """Gecici API/ag hatasindan failed olan gonderileri otomatik tekrar queued yapar."""
+    recovered = 0
+    now_iso = datetime.now(TZ_TR).isoformat()
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, platform, topic, retry_count, error_message
+            FROM posts
+            WHERE status = 'failed' AND COALESCE(retry_count, 0) < ?
+            ORDER BY scheduled_at ASC
+            LIMIT ?
+            """,
+            (max_total_retries, limit),
+        ).fetchall()
+        for r in rows:
+            conn.execute(
+                """
+                UPDATE posts
+                SET status = 'queued', scheduled_at = ?, error_message = NULL
+                WHERE id = ?
+                """,
+                (now_iso, r["id"]),
+            )
+            recovered += 1
+            print(f"[Kurtarma] #{r['id']} ({r['platform']}) tekrar kuyruga alindi (onceki deneme: {r['retry_count']}).")
+            try:
+                send_telegram_alert(
+                    f"?? OTO-KURTARMA ({str(r['platform']).upper()})" + chr(10)
+                    + f"G?nderi #{r['id']}: {r['topic']}" + chr(10)
+                    + f"Durum: failed -> queued (tekrar denenecek)"
+                )
+            except Exception:
+                pass
+    return recovered
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -508,6 +547,7 @@ def main() -> None:
         schedule_weekly_digest_if_due(brand, enabled)
         send_weekly_telegram_summary_if_due()
         write_status_dashboard()
+        recover_failed_posts()
         plan_daily_posts(brand, enabled)
     if args.mode in ("tick", "publish"):
         publish_due_posts(brand, publishers)
