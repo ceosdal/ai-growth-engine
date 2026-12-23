@@ -413,3 +413,101 @@ def get_winning_formula_block(limit: int = 3) -> str:
         lines.append(f"- Ideal ortalama video suresi: {int(round(dur_row['ideal_dur']))} sn")
     return chr(10).join(lines)
 
+
+def amplify_winning_posts(multiplier: float = 1.6, max_per_run: int = 1) -> int:
+    """Ortalamanin ustunde performans gosteren (tutan) gonderileri otomatik olarak farkli format/aciyla tekrar kuyruga alir."""
+    from datetime import datetime, timedelta, timezone
+    import json
+
+    amplified = 0
+    try:
+        with get_conn() as conn:
+            # Duplicate engellemek icin log tablosu
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS amplified_posts (
+                    source_post_id INTEGER PRIMARY KEY,
+                    new_post_id INTEGER,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+
+            avg_row = conn.execute(
+                """
+                SELECT AVG(COALESCE(m.engagement_score, 0)) AS avg_eng,
+                       AVG(COALESCE(m.views, 0)) AS avg_views,
+                       COUNT(DISTINCT p.id) AS cnt
+                FROM posts p
+                JOIN metrics m ON m.post_id = p.id
+                WHERE p.status = 'published'
+                """
+            ).fetchone()
+
+            if not avg_row or (avg_row["cnt"] or 0) < 3:
+                return 0
+
+            avg_eng = float(avg_row["avg_eng"] or 0)
+            avg_views = float(avg_row["avg_views"] or 0)
+            if avg_eng <= 0 and avg_views <= 0:
+                return 0
+
+            winners = conn.execute(
+                """
+                SELECT p.id, p.platform, p.topic, p.hook_type, p.visual_theme,
+                       p.cta_keyword, MAX(COALESCE(m.engagement_score, 0)) AS max_eng,
+                       MAX(COALESCE(m.views, 0)) AS max_views
+                FROM posts p
+                JOIN metrics m ON m.post_id = p.id
+                LEFT JOIN amplified_posts a ON a.source_post_id = p.id
+                WHERE p.status = 'published' AND a.source_post_id IS NULL
+                GROUP BY p.id
+                HAVING max_eng >= ? OR max_views >= ?
+                ORDER BY max_eng DESC, max_views DESC
+                LIMIT ?
+                """,
+                (max(avg_eng * multiplier, 5.0), max(avg_views * multiplier, 50.0), max_per_run),
+            ).fetchall()
+
+            now = datetime.now(timezone.utc)
+            next_slot = (now + timedelta(hours=3)).isoformat()
+            now_iso = now.isoformat()
+
+            for w in winners:
+                # Ayni konuyu baska bir platform/aciyla yeniden paketle
+                alt_platform = "instagram" if w["platform"] == "youtube" else "youtube"
+                new_topic = f"{w['topic']} (Farkli Aci / Vaka Analizi)"
+                cur = conn.execute(
+                    """
+                    INSERT INTO posts (platform, topic, scheduled_at, status, hook_type, visual_theme, cta_keyword, retry_count)
+                    VALUES (?, ?, ?, 'queued', ?, ?, ?, 0)
+                    """,
+                    (
+                        alt_platform,
+                        new_topic,
+                        next_slot,
+                        w["hook_type"] or "curiosity",
+                        w["visual_theme"] or "dark_modern",
+                        w["cta_keyword"] or "OTOMASYON",
+                    ),
+                )
+                new_id = cur.lastrowid
+                conn.execute(
+                    "INSERT OR IGNORE INTO amplified_posts (source_post_id, new_post_id, created_at) VALUES (?, ?, ?)",
+                    (w["id"], new_id, now_iso),
+                )
+                amplified += 1
+                print(f"[Winner Amplifier] #{w['id']} ({w['platform']}) tuttu -> #{new_id} ({alt_platform}) olarak cogaltildi!")
+                try:
+                    from core.comment_responder import send_telegram_alert
+                    send_telegram_alert(
+                        f"?? WINNER AMPLIFIER" + chr(10)
+                        + f"Tutan gonderi #{w['id']} ({w['platform']}): {w['topic']}" + chr(10)
+                        + f"Yeni uretim #{new_id} ({alt_platform}) otomatik kuyruga alindi!"
+                    )
+                except Exception:
+                    pass
+    except Exception as exc:
+        print(f"[Winner Amplifier] Hata: {exc}")
+    return amplified
+

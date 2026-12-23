@@ -559,6 +559,11 @@ def main() -> None:
         send_weekly_telegram_summary_if_due()
         write_status_dashboard()
         recover_failed_posts()
+    try:
+        from core.analytics_optimizer import amplify_winning_posts
+        amplify_winning_posts()
+    except Exception:
+        pass
         plan_daily_posts(brand, enabled)
     if args.mode in ("tick", "publish"):
         publish_due_posts(brand, publishers)
