@@ -302,6 +302,17 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                     ),
                 )
             published_count += 1
+            if hasattr(pub, "post_first_comment") and external_id:
+                try:
+                    cta_kw = row["cta_keyword"] or "OTOMASYON"
+                    first_comment = (
+                        f"Sizin surecinizde en cok zaman alan manuel adim hangisi? "
+                        f"Yoruma '{cta_kw}' yazin, ucretsiz 1 dakikalik surec analizini DM'den paylasalim."
+                    )
+                    pub.post_first_comment(str(external_id), first_comment)
+                    print(f"[Ilk Yorum] {platform} -> {external_id} altina CTA yorumu birakildi.")
+                except Exception as fc_exc:
+                    print(f"[Ilk Yorum] {platform} hatasi (atlandi): {fc_exc}")
             print(f"[Yayın] Başarılı (#{row['id']} - {platform}) -> ID: {external_id}")
         except Exception as exc:
             retries = int(row["retry_count"] or 0) + 1

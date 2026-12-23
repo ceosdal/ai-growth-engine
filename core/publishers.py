@@ -159,6 +159,24 @@ class YouTubePublisher:
         if not resp.ok:
             raise RuntimeError(f"YouTube yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
 
+    def post_first_comment(self, external_id: str, text: str) -> str:
+        """YouTube videosunun altina ilk yorumu (CTA/link) birakir."""
+        resp = requests.post(
+            "https://www.googleapis.com/youtube/v3/commentThreads",
+            params={"part": "snippet"},
+            headers={**self._headers(), "Content-Type": "application/json"},
+            json={
+                "snippet": {
+                    "videoId": external_id,
+                    "topLevelComment": {"snippet": {"textOriginal": text}},
+                }
+            },
+            timeout=30,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"YouTube ilk yorum hatasi ({resp.status_code}): {resp.text[:300]}")
+        return resp.json().get("id", "")
+
 
 class InstagramPublisher:
     name = "instagram"
@@ -299,6 +317,17 @@ class InstagramPublisher:
         )
         if not resp.ok:
             raise RuntimeError(f"Instagram yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
+
+    def post_first_comment(self, external_id: str, text: str) -> str:
+        """Instagram gonderisinin altina ilk yorumu (CTA/hashtag) birakir."""
+        resp = requests.post(
+            f"{self.base}/{external_id}/comments",
+            data={"message": text, "access_token": self.token},
+            timeout=30,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"Instagram ilk yorum hatasi ({resp.status_code}): {resp.text[:300]}")
+        return resp.json().get("id", "")
 
 
     def _upload_temp_image(self, image_path: Path) -> str:
@@ -453,6 +482,17 @@ class FacebookPublisher:
         )
         if not resp.ok:
             raise RuntimeError(f"Facebook yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
+
+    def post_first_comment(self, external_id: str, text: str) -> str:
+        """Facebook gonderisinin altina ilk yorumu (CTA/link) birakir."""
+        resp = requests.post(
+            f"{self.base}/{external_id}/comments",
+            data={"message": text, "access_token": self.token},
+            timeout=30,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"Facebook ilk yorum hatasi ({resp.status_code}): {resp.text[:300]}")
+        return resp.json().get("id", "")
 
 
     def publish_story(self, image_path: Path) -> str:
