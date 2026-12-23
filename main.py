@@ -305,10 +305,12 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
             if hasattr(pub, "post_first_comment") and external_id:
                 try:
                     cta_kw = row["cta_keyword"] or "OTOMASYON"
-                    first_comment = (
-                        f"Sizin surecinizde en cok zaman alan manuel adim hangisi? "
-                        f"Yoruma '{cta_kw}' yazin, ucretsiz 1 dakikalik surec analizini DM'den paylasalim."
-                    )
+                    try:
+                        from core.analytics_optimizer import pick_ab_cta_comment
+                        ab_var, first_comment = pick_ab_cta_comment(row["id"], cta_kw)
+                        print(f"[A/B CTA] Post #{row['id']} -> varyasyon {ab_var} secildi.")
+                    except Exception:
+                        first_comment = f"Sizin surecinizde en cok zaman alan manuel adim hangisi? Yoruma '{cta_kw}' yazin, ucretsiz 1 dakikalik surec analizini DM'den paylasalim."
                     pub.post_first_comment(str(external_id), first_comment)
                     print(f"[Ilk Yorum] {platform} -> {external_id} altina CTA yorumu birakildi.")
                 except Exception as fc_exc:

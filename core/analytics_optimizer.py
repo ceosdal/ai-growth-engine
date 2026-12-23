@@ -511,3 +511,62 @@ def amplify_winning_posts(multiplier: float = 1.6, max_per_run: int = 1) -> int:
         print(f"[Winner Amplifier] Hata: {exc}")
     return amplified
 
+
+def pick_ab_cta_comment(post_id: int, cta_kw: str = "OTOMASYON") -> tuple[str, str]:
+    """A/B/C ilk yorum (CTA) varyasyonlarindan en yuksek performansli olani epsilon-greedy ile secer."""
+    import random
+    from datetime import datetime, timezone
+
+    variants = {
+        "A_pain": (
+            f"Sizin surecinizde en cok zaman alan manuel adim hangisi? "
+            f"Yoruma '{cta_kw}' yazin, ucretsiz 1 dakikalik surec analizini DM'den paylasalim."
+        ),
+        "B_quick_1": (
+            f"Haftada en az 5 saat kazandiracak ornek otomasyon akisini gormek ister misiniz? "
+            f"Sadece '1' yazin, hemen DM'den atalim."
+        ),
+        "C_audit": (
+            f"Bu adimi manuel yapmayi birakmak isteyenler icin kisa bir kontrol listesi hazirladik. "
+            f"Yoruma '{cta_kw}' yazin, dogrudan gonderelim."
+        ),
+    }
+
+    chosen_key = random.choice(list(variants.keys()))
+    try:
+        with get_conn() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS cta_ab_tests (
+                    post_id INTEGER PRIMARY KEY,
+                    variant TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            stats = conn.execute(
+                """
+                SELECT a.variant,
+                       COUNT(DISTINCT a.post_id) AS cnt,
+                       AVG(COALESCE(m.comments, 0) + COALESCE(m.engagement_score, 0)) AS avg_score
+                FROM cta_ab_tests a
+                LEFT JOIN metrics m ON m.post_id = a.post_id
+                GROUP BY a.variant
+                ORDER BY avg_score DESC
+                """
+            ).fetchall()
+
+            if stats and len(stats) >= 2 and random.random() < 0.70:
+                best = stats[0]["variant"]
+                if best in variants:
+                    chosen_key = best
+
+            conn.execute(
+                "INSERT OR REPLACE INTO cta_ab_tests (post_id, variant, created_at) VALUES (?, ?, ?)",
+                (int(post_id), chosen_key, datetime.now(timezone.utc).isoformat()),
+            )
+    except Exception as exc:
+        print(f"[A/B CTA] Secim hatasi (varsayilan kullaniliyor): {exc}")
+
+    return chosen_key, variants[chosen_key]
+
