@@ -50,17 +50,20 @@ def _model_order() -> list[str]:
 
 
 
-def _live_trends_block(limit: int = 8) -> str:
-    """Sifir API key ile Google Trends TR ve sektor haber RSS'lerinden gunluk canli trendleri ceker."""
+def _live_trends_block(limit: int = 10) -> str:
+    """Sifir API key ile Google Trends TR, Google News, Reddit ve Hacker News trendlerini ceker."""
+    import json
     import urllib.request
     import xml.etree.ElementTree as ET
 
-    feeds = [
+    titles = []
+
+    # 1. Google Trends TR & Google News RSS
+    rss_feeds = [
         "https://trends.google.com/trending/rss?geo=TR",
         "https://news.google.com/rss/search?q=yapay+zeka+OR+sanayi+OR+uretim+OR+otomasyon&hl=tr&gl=TR&ceid=TR:tr",
     ]
-    titles = []
-    for url in feeds:
+    for url in rss_feeds:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=8) as resp:
@@ -68,24 +71,83 @@ def _live_trends_block(limit: int = 8) -> str:
             for item in root.findall(".//item/title"):
                 txt = (item.text or "").strip()
                 if txt and txt not in titles:
-                    titles.append(txt)
+                    titles.append(f"[G?ndem] {txt}")
                 if len(titles) >= limit:
                     break
         except Exception:
             continue
+
+    # 2. Reddit (acik JSON API - sifir key)
+    subreddits = ["artificial", "automation", "manufacturing", "Turkey"]
+    for sub in subreddits:
         if len(titles) >= limit:
             break
+        try:
+            url = f"https://www.reddit.com/r/{sub}/hot.json?limit=3"
+            req = urllib.request.Request(url, headers={"User-Agent": "velrix-growth-bot/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for child in data.get("data", {}).get("children", []):
+                t = (child.get("data", {}).get("title") or "").strip()
+                if t and f"[r/{sub}] {t}" not in titles:
+                    titles.append(f"[r/{sub}] {t}")
+                if len(titles) >= limit:
+                    break
+        except Exception:
+            continue
 
-    if not titles:
-        return ""
-    bullet = "\n".join(f"- {t}" for t in titles[:limit])
-    return (
-        "\n\nCANLI TREND RADARI (Bug?n T?rkiye'de ve sekt?rde konu?ulanlar):\n"
-        f"{bullet}\n"
-        "E?er uygunsa ilk c?mledeki kancan? veya ?rne?ini bu canl? g?ndemlerden biriyle zekice ba?la; "
-        "alakal? de?ilse sadece bu g?ncel ve enerjik tonu koru."
+    # 3. Hacker News (acik API - sifir key)
+    if len(titles) < limit:
+        try:
+            req = urllib.request.Request(
+                "https://hacker-news.firebaseio.com/v0/topstories.json",
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                ids = json.loads(resp.read().decode("utf-8"))[:3]
+            for hid in ids:
+                if len(titles) >= limit:
+                    break
+                ireq = urllib.request.Request(
+                    f"https://hacker-news.firebaseio.com/v0/item/{hid}.json",
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+                with urllib.request.urlopen(ireq, timeout=6) as iresp:
+                    item = json.loads(iresp.read().decode("utf-8"))
+                t = (item.get("title") or "").strip()
+                if t:
+                    titles.append(f"[HN] {t}")
+        except Exception:
+            pass
+
+    cta_rule = (
+        "
+
+MUSTERI KAZANIMI (CTA) KILIDI:
+"
+        "- Her videonun SON sahnesini ve gonderi aciklamasini (caption) sadece 'takip et/begen' ile BITIRME.
+"
+        "- Somut bir yorum/DM tetikleyicisi kullan: Ornegin \"Yoruma 'OTOMASYON' yaz, "
+        "fabrikanizda veya ekibinizde belge ve onay sureclerinin kac saat kaybettigini gosteren "
+        "ucretsiz 1 dakikalik surec analizini DM'den atayim.\" tarzinda net, dusuk surtunmeli bir B2B teklifle bitir."
     )
 
+    if not titles:
+        return cta_rule
+
+    bullet = "
+".join(f"- {t}" for t in titles[:limit])
+    return (
+        "
+
+COK KANALLI CANLI TREND RADARI (Google Trends TR, Haberler, Reddit, Hacker News):
+"
+        f"{bullet}
+"
+        "Eger uygunsa ilk cumledeki kancani veya ornegini bu canli gundemlerden biriyle zekice bagla; "
+        "alakali degilse sadece bu guncel ve enerjik tonu koru."
+        + cta_rule
+    )
 
 def _recent_topics_block(days: int = 14, limit: int = 20) -> str:
     """Son N gunde kullanilan konulari DB'den cekip tekrar engelleme notu uretir."""
