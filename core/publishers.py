@@ -331,16 +331,59 @@ class InstagramPublisher:
 
 
     def _upload_temp_image(self, image_path: Path) -> str:
-        with open(image_path, "rb") as f:
-            resp = requests.post(
-                "https://litterbox.catbox.moe/resources/internals/api.php",
-                data={"reqtype": "fileupload", "time": "1h"},
-                files={"fileToUpload": (Path(image_path).name, f, "image/png")},
-                timeout=60,
-            )
-        if not resp.ok or not resp.text.strip().startswith("http"):
-            raise RuntimeError(f"Geçici görsel yükleme hatası ({resp.status_code}): {resp.text[:200]}")
-        return resp.text.strip()
+        p = Path(image_path)
+        errors = []
+        # 1) litterbox.catbox.moe
+        try:
+            with open(p, "rb") as f:
+                resp = requests.post(
+                    "https://litterbox.catbox.moe/resources/internals/api.php",
+                    data={"reqtype": "fileupload", "time": "1h"},
+                    files={"fileToUpload": (p.name, f, "image/png")},
+                    headers={"User-Agent": "Mozilla/5.0"},
+                    timeout=60,
+                )
+            if resp.ok and resp.text.strip().startswith("http"):
+                return resp.text.strip()
+            errors.append(f"litterbox({resp.status_code})")
+        except Exception as e:
+            errors.append(f"litterbox({e})")
+
+        # 2) catbox.moe (fallback)
+        try:
+            with open(p, "rb") as f:
+                resp = requests.post(
+                    "https://catbox.moe/user/api.php",
+                    data={"reqtype": "fileupload"},
+                    files={"fileToUpload": (p.name, f, "image/png")},
+                    headers={"User-Agent": "Mozilla/5.0"},
+                    timeout=60,
+                )
+            if resp.ok and resp.text.strip().startswith("http"):
+                return resp.text.strip()
+            errors.append(f"catbox({resp.status_code})")
+        except Exception as e:
+            errors.append(f"catbox({e})")
+
+        # 3) tmpfiles.org (fallback)
+        try:
+            with open(p, "rb") as f:
+                resp = requests.post(
+                    "https://tmpfiles.org/api/v1/upload",
+                    files={"file": (p.name, f, "image/png")},
+                    headers={"User-Agent": "Mozilla/5.0"},
+                    timeout=60,
+                )
+            if resp.ok:
+                url = resp.json().get("data", {}).get("url", "")
+                if url.startswith("http"):
+                    return url.replace("https://tmpfiles.org/", "https://tmpfiles.org/dl/", 1)
+            errors.append(f"tmpfiles({resp.status_code})")
+        except Exception as e:
+            errors.append(f"tmpfiles({e})")
+
+        raise RuntimeError("Gecici gorsel yukleme hatasi: " + ", ".join(errors))
+
 
     def publish_carousel(self, image_paths: list[Path], caption: str, hashtags: list[str]) -> str:
         if len(image_paths) < 2:
