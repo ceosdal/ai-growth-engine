@@ -132,17 +132,12 @@ def _live_trends_block(limit: int = 10) -> str:
     if not titles:
         return cta_rule
 
-    bullet = "
-".join(f"- {t}" for t in titles[:limit])
+    bullet = chr(10).join(f"- {t}" for t in titles[:limit])
     return (
-        "
-
-COK KANALLI CANLI TREND RADARI (Google Trends TR, Haberler, Reddit, Hacker News):
-"
-        f"{bullet}
-"
-        "Eger uygunsa ilk cumledeki kancani veya ornegini bu canli gundemlerden biriyle zekice bagla; "
-        "alakali degilse sadece bu guncel ve enerjik tonu koru."
+        chr(10) + chr(10) + "COK KANALLI CANLI TREND RADARI (Google Trends TR, Haberler, Reddit, Hacker News):" + chr(10)
+        + bullet + chr(10)
+        + "Eger uygunsa ilk cumledeki kancani veya ornegini bu canli gundemlerden biriyle zekice bagla; "
+        + "alakali degilse sadece bu guncel ve enerjik tonu koru."
         + cta_rule
     )
 
