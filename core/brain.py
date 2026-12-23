@@ -32,11 +32,11 @@ TR_INDUSTRY_LEXICON = [
 DYNAMIC_CTA_KEYWORDS = ["ANALİZ", "CHECKLIST", "ONAY", "RAPOR", "SÜREÇ"]
 
 HOOK_GUIDE = {
-    "pattern_interrupt": "Ezber bozan, doğrudan ilk saniyede durduran kısa iddia (ör. 'Bu süreci hâlâ e-postayla yönetmek yanlış.')",
-    "cost_comparison": "İki net yaklaşımın zaman/hata farkını hemen ilk cümlede yüzleştir (rakam veriyorsan 'örnek senaryo' belirt).",
-    "before_after": "Önceki kaotik durum ile otomatik akış arasındaki keskin kontrastla aç.",
-    "myth_breaker": "Yöneticilerin doğru sandığı yaygın bir yanlışı sakin ama sert bir dille kır.",
-    "diagnostic_question": "Fabrika müdürü veya CEO'nun 'evet bu bizde oluyor' diyeceği nokta atışı tek bir soru sor.",
+    "pattern_interrupt": "Duolingo tarz? hafif abs?rt, enerjik ve ilk 1.2 saniyede kayd?rmay? durduran ?ok c?mle (?r. 'Excel dosyan?z az ?nce a?layarak kapand?.').",
+    "cost_comparison": "Hi? bu i?i yapmayan birinin bile merak edece?i ?arp?c? zaman/para fark?yla a? (?r. '3 g?nl?k i? 8 saniyede biterse ne olur?').",
+    "before_after": "Kaotik, stresli insan s?reci ile tek t?kta akan yapay zeka aras?ndaki komik/keskin kontrastla a?.",
+    "myth_breaker": "Herkesin normal sand??? ama asl?nda komik/pahal? bir i? al??kanl???n? zeki bir espriyle k?r.",
+    "diagnostic_question": "Hem ?al??anlar?n hem patronlar?n 'vallahi bizde de b?yle' diye g?l?p yorum yapaca?? tek c?mlelik soru sor.",
 }
 
 
@@ -88,7 +88,7 @@ def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict:
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": {
-            "temperature": 0.8,
+            "temperature": 0.9,
             "responseMimeType": "application/json",
         },
     }
