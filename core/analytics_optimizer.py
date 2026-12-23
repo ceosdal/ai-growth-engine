@@ -354,3 +354,63 @@ def build_learning_context(platform: str) -> dict:
         "top_duration_buckets": [dict(r) for r in best_durations],
         "top_topics": [dict(r) for r in top_topics],
     }
+
+
+def get_winning_formula_block(limit: int = 3) -> str:
+    """En yuksek engagement/views alan kanca tiplerini, temalari ve sureleri ozetler."""
+    try:
+        with get_conn() as conn:
+            hook_rows = conn.execute(
+                """
+                SELECT p.hook_type, COUNT(DISTINCT p.id) AS cnt,
+                       AVG(COALESCE(m.engagement_score, 0)) AS avg_eng,
+                       AVG(COALESCE(m.views, 0)) AS avg_views
+                FROM posts p
+                JOIN metrics m ON m.post_id = p.id
+                WHERE p.status = 'published' AND p.hook_type IS NOT NULL
+                GROUP BY p.hook_type
+                ORDER BY avg_eng DESC, avg_views DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+
+            theme_row = conn.execute(
+                """
+                SELECT p.visual_theme, AVG(COALESCE(m.engagement_score, 0)) AS avg_eng
+                FROM posts p
+                JOIN metrics m ON m.post_id = p.id
+                WHERE p.status = 'published' AND p.visual_theme IS NOT NULL
+                GROUP BY p.visual_theme
+                ORDER BY avg_eng DESC
+                LIMIT 1
+                """
+            ).fetchone()
+
+            dur_row = conn.execute(
+                """
+                SELECT AVG(p.duration_sec) AS ideal_dur
+                FROM posts p
+                JOIN metrics m ON m.post_id = p.id
+                WHERE p.status = 'published' AND p.duration_sec IS NOT NULL AND m.engagement_score > 0
+                """
+            ).fetchone()
+    except Exception:
+        return ""
+
+    if not hook_rows:
+        return ""
+
+    lines = ["PERFORMANS OGRENME (Kendi hesabinda en cok tutan formuller - bunlara agirlik ver):"]
+    top_hooks = ", ".join(
+        f"{r['hook_type']} (ort. skor {r['avg_eng']:.1f}, {int(r['avg_views'])} izlenme)"
+        for r in hook_rows
+    )
+    lines.append(f"- En iyi kanca tipleri: {top_hooks}")
+    if theme_row and theme_row["visual_theme"]:
+        lines.append(f"- En iyi gorsel tema: {theme_row['visual_theme']}")
+    if dur_row and dur_row["ideal_dur"]:
+        lines.append(f"- Ideal ortalama video suresi: {int(round(dur_row['ideal_dur']))} sn")
+    return "
+".join(lines)
+
