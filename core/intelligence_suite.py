@@ -292,7 +292,7 @@ def score_content_package(package: dict[str, Any], platform: str) -> dict[str, A
         if not any(k in caption.lower() for k in ["yoruma", "dm", "analiz", "checklist", "onay", "rapor"]):
             score -= 2
             flags.append("weak_cta")
-        if not any(k in str(scene).lower() for scene in scenes if isinstance(scene, dict)):
+        if not any(any(token in str(scene).lower() for token in ["metric", "bar", "comparison", "önce", "sonra", "kayıp", "fark"]) for scene in scenes if isinstance(scene, dict)):
             score -= 1
             flags.append("no_metric_or_comparison")
         if not any(token in caption.lower() for token in ["?", "sorun", "kayb", "süre", "maliyet"]):
@@ -425,7 +425,6 @@ def apply_quality_gate(
     else:
         out = _improve_video_package(out, brand_memory, radar)
 
-    # Final guardrail summary.
     out["quality_gate"] = {
         "score": score_content_package(out, platform)["score"],
         "platform": platform,
