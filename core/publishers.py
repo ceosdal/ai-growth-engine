@@ -1,7 +1,27 @@
 import os
 import time
 from pathlib import Path
+
 import requests
+
+
+def _env(name: str, default: str = "") -> str:
+    return (os.getenv(name, default) or "").strip()
+
+
+def _has_all(*names: str) -> bool:
+    return all(_env(name) for name in names)
+
+
+def _join_text(*parts: str) -> str:
+    return "\n\n".join(part.strip() for part in parts if part and part.strip()).strip()
+
+
+def _safe_json(resp: requests.Response) -> dict:
+    try:
+        return resp.json() if resp.content else {}
+    except Exception:
+        return {}
 
 
 class YouTubePublisher:
@@ -10,16 +30,17 @@ class YouTubePublisher:
     is_video = True
 
     def __init__(self) -> None:
-        self.client_id = os.environ["YOUTUBE_CLIENT_ID"].strip()
-        self.client_secret = os.environ["YOUTUBE_CLIENT_SECRET"].strip()
-        self.refresh_token = os.environ["YOUTUBE_REFRESH_TOKEN"].strip()
-        self.privacy_status = os.environ.get("YOUTUBE_PRIVACY_STATUS", "public").strip() or "public"
+        self.client_id = _env("YOUTUBE_CLIENT_ID")
+        self.client_secret = _env("YOUTUBE_CLIENT_SECRET")
+        self.refresh_token = _env("YOUTUBE_REFRESH_TOKEN")
+        self.privacy_status = _env("YOUTUBE_PRIVACY_STATUS", "public") or "public"
         self._access_token: str | None = None
         self._channel_id: str | None = None
 
     def _token(self) -> str:
         if self._access_token:
             return self._access_token
+
         resp = requests.post(
             "https://oauth2.googleapis.com/token",
             data={
@@ -39,25 +60,33 @@ class YouTubePublisher:
         return {"Authorization": f"Bearer {self._token()}"}
 
     def _own_channel_id(self) -> str:
-        if self._channel_id:
+        if self._channel_id is not None:
             return self._channel_id
+
         resp = requests.get(
             "https://www.googleapis.com/youtube/v3/channels",
             params={"part": "id", "mine": "true"},
             headers=self._headers(),
             timeout=30,
         )
-        if resp.ok and resp.json().get("items"):
-            self._channel_id = resp.json()["items"][0]["id"]
+        if resp.ok:
+            items = resp.json().get("items") or []
+            self._channel_id = items[0]["id"] if items else ""
         else:
             self._channel_id = ""
         return self._channel_id
 
     def publish_video(self, video_path: Path, title: str, caption: str, hashtags: list[str]) -> str:
+        video_path = Path(video_path)
+        if not video_path.exists():
+            raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
+
         file_size = video_path.stat().st_size
-        tags_text = " ".join(hashtags)
+        if file_size <= 0:
+            raise RuntimeError(f"Video dosyası boş: {video_path}")
+
         full_title = (title.strip()[:88] + " #Shorts").strip()
-        full_desc = f"{caption.strip()}\n\n{tags_text} #Shorts".strip()
+        full_desc = _join_text(caption, " ".join(hashtags), "#Shorts")
 
         init_resp = requests.post(
             "https://www.googleapis.com/upload/youtube/v3/videos",
@@ -85,27 +114,41 @@ class YouTubePublisher:
         if not init_resp.ok:
             raise RuntimeError(f"YouTube upload başlatılamadı ({init_resp.status_code}): {init_resp.text[:400]}")
 
-        upload_url = init_resp.headers["Location"]
+        upload_url = init_resp.headers.get("Location") or _safe_json(init_resp).get("uploadUrl")
+        if not upload_url:
+            raise RuntimeError("YouTube upload oturumu başlatıldı ama upload URL alınamadı.")
+
         video_bytes = video_path.read_bytes()
-        up_resp = None
+        end_byte = max(0, file_size - 1)
+        last_error: str | None = None
+
         for attempt in range(3):
-            up_resp = requests.post(
+            up_resp = requests.put(
                 upload_url,
                 headers={
                     "Authorization": f"Bearer {self._token()}",
-                    "offset": "0",
-                    "file_size": str(file_size),
-                    "Content-Type": "application/octet-stream",
+                    "Content-Type": "video/mp4",
+                    "Content-Length": str(file_size),
+                    "Content-Range": f"bytes 0-{end_byte}/{file_size}",
                 },
                 data=video_bytes,
                 timeout=240,
             )
             if up_resp.ok:
-                break
-            time.sleep(5 * (attempt + 1))
-        if not up_resp or not up_resp.ok:
-            raise RuntimeError(f"Instagram video aktarım hatası ({up_resp.status_code}): {up_resp.text[:400]}")
-        return up_resp.json()["id"]
+                payload = _safe_json(up_resp)
+                video_id = (
+                    payload.get("id")
+                    or payload.get("videoId")
+                    or payload.get("snippet", {}).get("resourceId", {}).get("videoId")
+                )
+                if video_id:
+                    return video_id
+                raise RuntimeError(f"YouTube yükleme başarılı ama video ID dönmedi: {payload}")
+
+            last_error = f"{up_resp.status_code}: {up_resp.text[:400]}"
+            time.sleep(4 * (attempt + 1))
+
+        raise RuntimeError(f"YouTube video yükleme hatası: {last_error or 'bilinmeyen hata'}")
 
     def fetch_metrics(self, external_id: str) -> dict:
         resp = requests.get(
@@ -114,9 +157,12 @@ class YouTubePublisher:
             headers=self._headers(),
             timeout=30,
         )
-        if not resp.ok or not resp.json().get("items"):
+        if not resp.ok:
             return {}
-        stats = resp.json()["items"][0].get("statistics", {})
+        items = resp.json().get("items") or []
+        if not items:
+            return {}
+        stats = items[0].get("statistics", {})
         return {
             "views": int(stats.get("viewCount", 0)),
             "likes": int(stats.get("likeCount", 0)),
@@ -134,17 +180,20 @@ class YouTubePublisher:
         )
         if not resp.ok:
             return []
+
         my_channel = self._own_channel_id()
-        items = []
+        items: list[dict] = []
         for row in resp.json().get("items", []):
             top = row.get("snippet", {}).get("topLevelComment", {})
             snip = top.get("snippet", {})
             author_channel = (snip.get("authorChannelId") or {}).get("value", "")
             reply_count = int(row.get("snippet", {}).get("totalReplyCount", 0))
+
             if my_channel and author_channel == my_channel:
                 continue
             if reply_count > 0:
                 continue
+
             items.append({"id": top["id"], "text": snip.get("textOriginal", "")})
         return items
 
@@ -160,7 +209,6 @@ class YouTubePublisher:
             raise RuntimeError(f"YouTube yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
 
     def post_first_comment(self, external_id: str, text: str) -> str:
-        """YouTube videosunun altina ilk yorumu (CTA/link) birakir."""
         resp = requests.post(
             "https://www.googleapis.com/youtube/v3/commentThreads",
             params={"part": "snippet"},
@@ -174,7 +222,7 @@ class YouTubePublisher:
             timeout=30,
         )
         if not resp.ok:
-            raise RuntimeError(f"YouTube ilk yorum hatasi ({resp.status_code}): {resp.text[:300]}")
+            raise RuntimeError(f"YouTube ilk yorum hatası ({resp.status_code}): {resp.text[:300]}")
         return resp.json().get("id", "")
 
 
@@ -184,9 +232,9 @@ class InstagramPublisher:
     is_video = True
 
     def __init__(self) -> None:
-        self.token = os.environ["META_ACCESS_TOKEN"].strip()
-        self.ig_id = os.environ["IG_BUSINESS_ID"].strip()
-        self.version = os.environ.get("META_GRAPH_VERSION", "v22.0").strip() or "v22.0"
+        self.token = _env("META_ACCESS_TOKEN")
+        self.ig_id = _env("IG_BUSINESS_ID")
+        self.version = _env("META_GRAPH_VERSION", "v22.0") or "v22.0"
         self.base = f"https://graph.facebook.com/{self.version}"
         self._username: str | None = None
 
@@ -202,10 +250,13 @@ class InstagramPublisher:
         return self._username
 
     def publish_video(self, video_path: Path, title: str, caption: str, hashtags: list[str]) -> str:
-        full_caption = f"{caption.strip()}\n\n{' '.join(hashtags)}".strip()
+        video_path = Path(video_path)
+        if not video_path.exists():
+            raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
+
+        full_caption = _join_text(caption, " ".join(hashtags))
         file_size = video_path.stat().st_size
 
-        # Meta resumable upload — harici hosting gerektirmez, repo Private kalır.
         create_resp = requests.post(
             f"{self.base}/{self.ig_id}/media",
             data={
@@ -221,8 +272,10 @@ class InstagramPublisher:
             raise RuntimeError(f"Instagram container hatası ({create_resp.status_code}): {create_resp.text[:400]}")
 
         container = create_resp.json()
-        creation_id = container["id"]
-        upload_uri = container["uri"]
+        creation_id = container.get("id")
+        upload_uri = container.get("uri")
+        if not creation_id or not upload_uri:
+            raise RuntimeError(f"Instagram container cevabı eksik: {container}")
 
         with open(video_path, "rb") as f:
             up_resp = requests.post(
@@ -238,7 +291,6 @@ class InstagramPublisher:
         if not up_resp.ok:
             raise RuntimeError(f"Instagram video aktarım hatası ({up_resp.status_code}): {up_resp.text[:400]}")
 
-        # İşlenme durumunu bekle
         for _ in range(18):
             status_resp = requests.get(
                 f"{self.base}/{creation_id}",
@@ -264,6 +316,7 @@ class InstagramPublisher:
 
     def fetch_metrics(self, external_id: str) -> dict:
         data = {"views": 0, "likes": 0, "comments": 0, "shares": 0, "saves": 0}
+
         basic = requests.get(
             f"{self.base}/{external_id}",
             params={"fields": "like_count,comments_count", "access_token": self.token},
@@ -299,8 +352,9 @@ class InstagramPublisher:
         )
         if not resp.ok:
             return []
+
         me = self._own_username()
-        items = []
+        items: list[dict] = []
         for c in resp.json().get("data", []):
             if me and c.get("username") == me:
                 continue
@@ -319,78 +373,70 @@ class InstagramPublisher:
             raise RuntimeError(f"Instagram yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
 
     def post_first_comment(self, external_id: str, text: str) -> str:
-        """Instagram gonderisinin altina ilk yorumu (CTA/hashtag) birakir."""
         resp = requests.post(
             f"{self.base}/{external_id}/comments",
             data={"message": text, "access_token": self.token},
             timeout=30,
         )
         if not resp.ok:
-            raise RuntimeError(f"Instagram ilk yorum hatasi ({resp.status_code}): {resp.text[:300]}")
+            raise RuntimeError(f"Instagram ilk yorum hatası ({resp.status_code}): {resp.text[:300]}")
         return resp.json().get("id", "")
-
 
     def _upload_temp_image(self, image_path: Path) -> str:
         p = Path(image_path)
-        errors = []
-        # 1) litterbox.catbox.moe
-        try:
-            with open(p, "rb") as f:
-                resp = requests.post(
-                    "https://litterbox.catbox.moe/resources/internals/api.php",
-                    data={"reqtype": "fileupload", "time": "1h"},
-                    files={"fileToUpload": (p.name, f, "image/png")},
-                    headers={"User-Agent": "Mozilla/5.0"},
-                    timeout=60,
-                )
-            if resp.ok and resp.text.strip().startswith("http"):
-                return resp.text.strip()
-            errors.append(f"litterbox({resp.status_code})")
-        except Exception as e:
-            errors.append(f"litterbox({e})")
+        errors: list[str] = []
+        uploaders = [
+            ("litterbox", "https://litterbox.catbox.moe/resources/internals/api.php", {"reqtype": "fileupload", "time": "1h"}),
+            ("catbox", "https://catbox.moe/user/api.php", {"reqtype": "fileupload"}),
+            ("tmpfiles", "https://tmpfiles.org/api/v1/upload", None),
+        ]
 
-        # 2) catbox.moe (fallback)
-        try:
-            with open(p, "rb") as f:
-                resp = requests.post(
-                    "https://catbox.moe/user/api.php",
-                    data={"reqtype": "fileupload"},
-                    files={"fileToUpload": (p.name, f, "image/png")},
-                    headers={"User-Agent": "Mozilla/5.0"},
-                    timeout=60,
-                )
-            if resp.ok and resp.text.strip().startswith("http"):
-                return resp.text.strip()
-            errors.append(f"catbox({resp.status_code})")
-        except Exception as e:
-            errors.append(f"catbox({e})")
+        for name, url, data in uploaders:
+            try:
+                with open(p, "rb") as f:
+                    if name == "tmpfiles":
+                        resp = requests.post(
+                            url,
+                            files={"file": (p.name, f, "image/png")},
+                            headers={"User-Agent": "Mozilla/5.0"},
+                            timeout=60,
+                        )
+                    else:
+                        resp = requests.post(
+                            url,
+                            data=data,
+                            files={"fileToUpload": (p.name, f, "image/png")},
+                            headers={"User-Agent": "Mozilla/5.0"},
+                            timeout=60,
+                        )
 
-        # 3) tmpfiles.org (fallback)
-        try:
-            with open(p, "rb") as f:
-                resp = requests.post(
-                    "https://tmpfiles.org/api/v1/upload",
-                    files={"file": (p.name, f, "image/png")},
-                    headers={"User-Agent": "Mozilla/5.0"},
-                    timeout=60,
-                )
-            if resp.ok:
-                url = resp.json().get("data", {}).get("url", "")
-                if url.startswith("http"):
-                    return url.replace("https://tmpfiles.org/", "https://tmpfiles.org/dl/", 1)
-            errors.append(f"tmpfiles({resp.status_code})")
-        except Exception as e:
-            errors.append(f"tmpfiles({e})")
+                if not resp.ok:
+                    errors.append(f"{name}({resp.status_code})")
+                    continue
+
+                text = resp.text.strip()
+                if name == "tmpfiles":
+                    payload = _safe_json(resp)
+                    text = payload.get("data", {}).get("url", "").strip()
+                    if text.startswith("https://tmpfiles.org/"):
+                        text = text.replace("https://tmpfiles.org/", "https://tmpfiles.org/dl/", 1)
+
+                if text.startswith("http"):
+                    return text
+
+                errors.append(f"{name}(invalid-response)")
+            except Exception as exc:
+                errors.append(f"{name}({exc})")
 
         raise RuntimeError("Gecici gorsel yukleme hatasi: " + ", ".join(errors))
-
 
     def publish_carousel(self, image_paths: list[Path], caption: str, hashtags: list[str]) -> str:
         if len(image_paths) < 2:
             raise RuntimeError("Instagram carousel için en az 2 görsel gerekir.")
-        full_caption = f"{caption.strip()}\n\n{' '.join(hashtags)}".strip()
 
-        child_ids = []
+        full_caption = _join_text(caption, " ".join(hashtags))
+        child_ids: list[str] = []
+
         for img_path in image_paths[:10]:
             img_url = self._upload_temp_image(img_path)
             c_resp = requests.post(
@@ -429,9 +475,7 @@ class InstagramPublisher:
             raise RuntimeError(f"IG carousel publish hatası ({pub_resp.status_code}): {pub_resp.text[:300]}")
         return pub_resp.json()["id"]
 
-
     def publish_story(self, image_path: Path) -> str:
-        """9:16 dikey gorseli Instagram Story olarak paylasir."""
         img_url = self._upload_temp_image(image_path)
         c_resp = requests.post(
             f"{self.base}/{self.ig_id}/media",
@@ -443,7 +487,7 @@ class InstagramPublisher:
             timeout=60,
         )
         if not c_resp.ok:
-            raise RuntimeError(f"IG story container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
+            raise RuntimeError(f"IG story container hatası ({c_resp.status_code}): {c_resp.text[:300]}")
         creation_id = c_resp.json()["id"]
 
         pub_resp = requests.post(
@@ -452,7 +496,7 @@ class InstagramPublisher:
             timeout=60,
         )
         if not pub_resp.ok:
-            raise RuntimeError(f"IG story publish hatasi ({pub_resp.status_code}): {pub_resp.text[:300]}")
+            raise RuntimeError(f"IG story publish hatası ({pub_resp.status_code}): {pub_resp.text[:300]}")
         return pub_resp.json()["id"]
 
 
@@ -462,13 +506,17 @@ class FacebookPublisher:
     is_video = True
 
     def __init__(self) -> None:
-        self.token = (os.environ.get("FB_PAGE_ACCESS_TOKEN") or os.environ["META_ACCESS_TOKEN"]).strip()
-        self.page_id = os.environ["FB_PAGE_ID"].strip()
-        self.version = os.environ.get("META_GRAPH_VERSION", "v22.0").strip() or "v22.0"
+        self.token = _env("FB_PAGE_ACCESS_TOKEN") or _env("META_ACCESS_TOKEN")
+        self.page_id = _env("FB_PAGE_ID")
+        self.version = _env("META_GRAPH_VERSION", "v22.0") or "v22.0"
         self.base = f"https://graph.facebook.com/{self.version}"
 
     def publish_video(self, video_path: Path, title: str, caption: str, hashtags: list[str]) -> str:
-        full_desc = f"{caption.strip()}\n\n{' '.join(hashtags)}".strip()
+        video_path = Path(video_path)
+        if not video_path.exists():
+            raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
+
+        full_desc = _join_text(caption, " ".join(hashtags))
         with open(video_path, "rb") as f:
             resp = requests.post(
                 f"https://graph-video.facebook.com/{self.version}/{self.page_id}/videos",
@@ -508,7 +556,8 @@ class FacebookPublisher:
         )
         if not resp.ok:
             return []
-        items = []
+
+        items: list[dict] = []
         for c in resp.json().get("data", []):
             if (c.get("from") or {}).get("id") == self.page_id:
                 continue
@@ -527,19 +576,16 @@ class FacebookPublisher:
             raise RuntimeError(f"Facebook yorum yanıtı hatası ({resp.status_code}): {resp.text[:300]}")
 
     def post_first_comment(self, external_id: str, text: str) -> str:
-        """Facebook gonderisinin altina ilk yorumu (CTA/link) birakir."""
         resp = requests.post(
             f"{self.base}/{external_id}/comments",
             data={"message": text, "access_token": self.token},
             timeout=30,
         )
         if not resp.ok:
-            raise RuntimeError(f"Facebook ilk yorum hatasi ({resp.status_code}): {resp.text[:300]}")
+            raise RuntimeError(f"Facebook ilk yorum hatası ({resp.status_code}): {resp.text[:300]}")
         return resp.json().get("id", "")
 
-
     def publish_story(self, image_path: Path) -> str:
-        """9:16 dikey gorseli Facebook Page Story olarak paylasir."""
         with open(image_path, "rb") as f:
             up_resp = requests.post(
                 f"{self.base}/{self.page_id}/photos",
@@ -548,7 +594,7 @@ class FacebookPublisher:
                 timeout=60,
             )
         if not up_resp.ok:
-            raise RuntimeError(f"FB story photo upload hatasi ({up_resp.status_code}): {up_resp.text[:300]}")
+            raise RuntimeError(f"FB story photo upload hatası ({up_resp.status_code}): {up_resp.text[:300]}")
         photo_id = up_resp.json()["id"]
 
         st_resp = requests.post(
@@ -557,7 +603,7 @@ class FacebookPublisher:
             timeout=60,
         )
         if not st_resp.ok:
-            raise RuntimeError(f"FB story publish hatasi ({st_resp.status_code}): {st_resp.text[:300]}")
+            raise RuntimeError(f"FB story publish hatası ({st_resp.status_code}): {st_resp.text[:300]}")
         return st_resp.json().get("post_id") or st_resp.json().get("id") or photo_id
 
 
@@ -567,22 +613,25 @@ class LinkedInPublisher:
     is_video = False
 
     def __init__(self) -> None:
-        self.token = os.environ["LINKEDIN_ACCESS_TOKEN"].strip()
-        self.author_urn = os.environ["LINKEDIN_PERSON_URN"].strip()
-        self.api_version = os.environ.get("LINKEDIN_API_VERSION", "").strip()
+        self.token = _env("LINKEDIN_ACCESS_TOKEN")
+        self.author_urn = _env("LINKEDIN_PERSON_URN")
+        self.api_version = _env("LINKEDIN_API_VERSION")
 
-    def publish_text(self, text: str, hashtags: list[str]) -> str:
+    def _headers(self) -> dict:
         if not self.api_version:
             raise RuntimeError("LINKEDIN_API_VERSION secret değeri eksik (YYYYMM formatında aktif sürüm girilmeli).")
-        body = f"{text.strip()}\n\n{' '.join(hashtags)}".strip()
+        return {
+            "Authorization": f"Bearer {self.token}",
+            "Content-Type": "application/json",
+            "LinkedIn-Version": self.api_version,
+            "X-Restli-Protocol-Version": "2.0.0",
+        }
+
+    def publish_text(self, text: str, hashtags: list[str]) -> str:
+        body = _join_text(text, " ".join(hashtags))
         resp = requests.post(
             "https://api.linkedin.com/rest/posts",
-            headers={
-                "Authorization": f"Bearer {self.token}",
-                "Content-Type": "application/json",
-                "LinkedIn-Version": self.api_version,
-                "X-Restli-Protocol-Version": "2.0.0",
-            },
+            headers=self._headers(),
             json={
                 "author": self.author_urn,
                 "commentary": body[:2950],
@@ -602,15 +651,8 @@ class LinkedInPublisher:
         return resp.headers.get("x-restli-id", "published")
 
     def publish_document(self, pdf_path: Path, title: str, text: str, hashtags: list[str]) -> str:
-        if not self.api_version:
-            raise RuntimeError("LINKEDIN_API_VERSION secret değeri eksik (YYYYMM formatında aktif sürüm girilmeli).")
-        headers = {
-            "Authorization": f"Bearer {self.token}",
-            "Content-Type": "application/json",
-            "LinkedIn-Version": self.api_version,
-            "X-Restli-Protocol-Version": "2.0.0",
-        }
-        # 1. Yükleme oturumu başlat
+        headers = self._headers()
+
         init_resp = requests.post(
             "https://api.linkedin.com/rest/documents?action=initializeUpload",
             headers=headers,
@@ -619,11 +661,13 @@ class LinkedInPublisher:
         )
         if not init_resp.ok:
             raise RuntimeError(f"LinkedIn document init hatası ({init_resp.status_code}): {init_resp.text[:300]}")
-        val = init_resp.json()["value"]
-        upload_url = val["uploadUrl"]
-        doc_urn = val["document"]
 
-        # 2. PDF dosyasını yükle
+        val = init_resp.json().get("value") or {}
+        upload_url = val.get("uploadUrl")
+        doc_urn = val.get("document")
+        if not upload_url or not doc_urn:
+            raise RuntimeError(f"LinkedIn document init cevabı eksik: {init_resp.text[:300]}")
+
         pdf_bytes = Path(pdf_path).read_bytes()
         put_resp = requests.put(
             upload_url,
@@ -634,8 +678,7 @@ class LinkedInPublisher:
         if not put_resp.ok:
             raise RuntimeError(f"LinkedIn PDF upload hatası ({put_resp.status_code}): {put_resp.text[:300]}")
 
-        # 3. Carousel / Document gönderisi olarak yayınla
-        body = f"{text.strip()}\n\n{' '.join(hashtags)}".strip()
+        body = _join_text(text, " ".join(hashtags))
         post_resp = requests.post(
             "https://api.linkedin.com/rest/posts",
             headers=headers,
@@ -667,41 +710,22 @@ class LinkedInPublisher:
         return {}
 
 
-
-
-def get_enabled_publishers() -> dict:
-    publishers = {}
-    if all(os.environ.get(k, "").strip() for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")):
-        publishers["youtube"] = YouTubePublisher()
-    if all(os.environ.get(k, "").strip() for k in ("META_ACCESS_TOKEN", "IG_BUSINESS_ID")):
-        publishers["instagram"] = InstagramPublisher()
-    if os.environ.get("FB_PAGE_ID", "").strip() and (
-        os.environ.get("FB_PAGE_ACCESS_TOKEN", "").strip() or os.environ.get("META_ACCESS_TOKEN", "").strip()
-    ):
-        publishers["facebook"] = FacebookPublisher()
-    if all(os.environ.get(k, "").strip() for k in ("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_PERSON_URN", "LINKEDIN_API_VERSION")):
-        publishers["linkedin"] = LinkedInPublisher()
-    if os.environ.get("TIKTOK_ACCESS_TOKEN", "").strip():
-        publishers["tiktok"] = TikTokPublisher()
-    return publishers
-
 class TikTokPublisher:
-    def fetch_metrics(self, external_id: str) -> dict:
-        return {}
-
     name = "tiktok"
     supports_comments = False
     is_video = True
     BASE_URL = "https://open.tiktokapis.com/v2"
 
     def __init__(self) -> None:
-        self.client_key = os.getenv("TIKTOK_CLIENT_KEY", "").strip()
-        self.client_secret = os.getenv("TIKTOK_CLIENT_SECRET", "").strip()
-        self.access_token = os.getenv("TIKTOK_ACCESS_TOKEN", "").strip()
-        self.refresh_token = os.getenv("TIKTOK_REFRESH_TOKEN", "").strip()
+        self.client_key = _env("TIKTOK_CLIENT_KEY")
+        self.client_secret = _env("TIKTOK_CLIENT_SECRET")
+        self.access_token = _env("TIKTOK_ACCESS_TOKEN")
+        self.refresh_token = _env("TIKTOK_REFRESH_TOKEN")
+
+    def fetch_metrics(self, external_id: str) -> dict:
+        return {}
 
     def refresh_access_token(self) -> dict:
-        """Refresh token kullanarak yeni bir access_token alır."""
         url = f"{self.BASE_URL}/oauth/token/"
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
         data = {
@@ -718,10 +742,8 @@ class TikTokPublisher:
         return payload
 
     def publish_video(self, video_path, title="", caption="", hashtags=None, **kwargs):
-        tags = " ".join(
-            f"#{t.lstrip('#')}" for t in (hashtags or [])
-        )
-        full_caption = f"{title} {caption} {tags}".strip()
+        tags = " ".join(f"#{t.lstrip('#')}" for t in (hashtags or []))
+        full_caption = _join_text(title, caption, tags)
         res = self.upload_video(str(video_path), full_caption, direct_post=False)
         return res.get("publish_id", res)
 
@@ -732,11 +754,6 @@ class TikTokPublisher:
         direct_post: bool = False,
         privacy_level: str = "SELF_ONLY",
     ) -> dict:
-        """
-        Yerel bir MP4 dosyasını TikTok'a yükler (FILE_UPLOAD).
-        direct_post=False -> Taslak (Inbox/Draft) olarak yükler.
-        direct_post=True  -> Doğrudan profile yayınlar (Sandbox'ta genelde SELF_ONLY önerilir).
-        """
         if not os.path.exists(video_path):
             raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
 
@@ -773,8 +790,11 @@ class TikTokPublisher:
         init_resp.raise_for_status()
         init_data = init_resp.json()
 
-        upload_url = init_data["data"]["upload_url"]
-        publish_id = init_data["data"]["publish_id"]
+        data = init_data.get("data") or {}
+        upload_url = data.get("upload_url")
+        publish_id = data.get("publish_id")
+        if not upload_url or not publish_id:
+            raise RuntimeError(f"TikTok init cevabı eksik: {init_data}")
 
         with open(video_path, "rb") as f:
             video_bytes = f.read()
@@ -784,13 +804,60 @@ class TikTokPublisher:
             "Content-Length": str(video_size),
             "Content-Range": f"bytes 0-{video_size - 1}/{video_size}",
         }
-        upload_resp = requests.put(
-            upload_url, headers=upload_headers, data=video_bytes, timeout=120
-        )
+        upload_resp = requests.put(upload_url, headers=upload_headers, data=video_bytes, timeout=120)
         upload_resp.raise_for_status()
 
-        return {
-            "status": "uploaded",
-            "publish_id": publish_id,
-            "mode": "direct_post" if direct_post else "draft_inbox",
-        }
+        return {"status": "uploaded", "publish_id": publish_id, "mode": "direct_post" if direct_post else "draft_inbox"}
+
+    def post_first_comment(self, external_id: str, text: str) -> str:
+        return ""
+
+    def reply_to_comment(self, comment_id: str, reply_text: str) -> None:
+        return None
+
+
+def get_enabled_publishers() -> dict:
+    publishers = {}
+
+    if _has_all("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"):
+        publishers["youtube"] = YouTubePublisher()
+
+    if _has_all("META_ACCESS_TOKEN", "IG_BUSINESS_ID"):
+        publishers["instagram"] = InstagramPublisher()
+
+    if _env("FB_PAGE_ID") and (_env("FB_PAGE_ACCESS_TOKEN") or _env("META_ACCESS_TOKEN")):
+        publishers["facebook"] = FacebookPublisher()
+
+    if _has_all("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_PERSON_URN", "LINKEDIN_API_VERSION"):
+        publishers["linkedin"] = LinkedInPublisher()
+
+    if _env("TIKTOK_ACCESS_TOKEN"):
+        publishers["tiktok"] = TikTokPublisher()
+
+    return publishers
+
+
+def get_publisher_health() -> dict:
+    return {
+        "youtube": {
+            "ready": _has_all("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"),
+            "missing": [k for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN") if not _env(k)],
+        },
+        "instagram": {
+            "ready": _has_all("META_ACCESS_TOKEN", "IG_BUSINESS_ID"),
+            "missing": [k for k in ("META_ACCESS_TOKEN", "IG_BUSINESS_ID") if not _env(k)],
+        },
+        "facebook": {
+            "ready": bool(_env("FB_PAGE_ID") and (_env("FB_PAGE_ACCESS_TOKEN") or _env("META_ACCESS_TOKEN"))),
+            "missing": [k for k in ("FB_PAGE_ID",) if not _env(k)]
+            + [k for k in ("FB_PAGE_ACCESS_TOKEN", "META_ACCESS_TOKEN") if not (_env("FB_PAGE_ACCESS_TOKEN") or _env("META_ACCESS_TOKEN"))],
+        },
+        "linkedin": {
+            "ready": _has_all("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_PERSON_URN", "LINKEDIN_API_VERSION"),
+            "missing": [k for k in ("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_PERSON_URN", "LINKEDIN_API_VERSION") if not _env(k)],
+        },
+        "tiktok": {
+            "ready": bool(_env("TIKTOK_ACCESS_TOKEN")),
+            "missing": [k for k in ("TIKTOK_ACCESS_TOKEN",) if not _env(k)],
+        },
+    }
