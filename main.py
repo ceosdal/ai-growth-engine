@@ -571,7 +571,7 @@ def main() -> None:
         follow_up_pending_leads()
     except Exception:
         pass
-        plan_daily_posts(brand, enabled)
+    plan_daily_posts(brand, enabled)
     if args.mode in ("tick", "publish"):
         publish_due_posts(brand, publishers)
     if args.mode in ("tick", "stats"):
