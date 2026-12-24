@@ -1,16 +1,16 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-24 21:01 TR
+**Son Güncelleme:** 2026-12-24 21:16 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 714
-- **Toplam Etkileşim:** 7 (❤️ 0 | 💬 7 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 719
+- **Toplam Etkileşim:** 8 (❤️ 0 | 💬 8 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 4 | 0 | 8 | 100% |
+| FACEBOOK | 5 | 0 | 7 | 100% |
 | INSTAGRAM | 5 | 0 | 7 | 100% |
 | LINKEDIN | 4 | 0 | 3 | 100% |
 | TIKTOK | 1 | 0 | 1 | 100% |
@@ -19,7 +19,6 @@
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-24 20:53 | FACEBOOK | short_video | WhatsApp onay trafiğinin otomasyona bağlanması |
 | 2026-12-24 22:16 | LINKEDIN | text_post | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması |
 | 2026-12-24 22:17 | INSTAGRAM | short_video | Üst yönetime giden haftalık raporların 2 gün gecikmeli hazırlanması |
 | 2026-12-24 22:37 | TIKTOK | short_video | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
@@ -29,3 +28,4 @@
 | 2026-12-25 08:17 | INSTAGRAM | short_video | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | 2026-12-25 08:21 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
 | 2026-12-25 08:34 | FACEBOOK | short_video | ERP ve Excel arasında yapılan çift veri girişinin hata riski ve Velrix AI ile otomatik senkronizasyon |
+| 2026-12-25 08:52 | YOUTUBE | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
