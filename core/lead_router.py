@@ -113,19 +113,14 @@ def draft_reply(brand_memory: dict[str, Any], post_topic: str, comment_text: str
     return {"action": "reply", "category": "general", "reply": reply}
 
 
-def triage_latest_comments(
+def triage_comments(
     brand_memory: dict[str, Any],
     publishers: dict[str, Any],
     *,
     max_posts_per_platform: int = 4,
     max_comments_per_post: int = 15,
 ) -> dict[str, int]:
-    """Fetches recent comments from published posts and writes a lead queue snapshot.
-
-    This is intentionally non-destructive: it classifies and stores comments, but it
-    does not post replies. Existing reply engines can continue to handle the actual
-    response flow.
-    """
+    """Fetch recent comments for published posts, classify them and queue leads."""
     queue = _safe_json_load(LEAD_FILE, [])
     if not isinstance(queue, list):
         queue = []
@@ -186,3 +181,19 @@ def triage_latest_comments(
 
     _safe_json_write(LEAD_FILE, queue[-300:])
     return counts
+
+
+# Backward-compatible name used by the autopilot.
+def triage_latest_comments(
+    brand_memory: dict[str, Any],
+    publishers: dict[str, Any],
+    *,
+    max_posts_per_platform: int = 4,
+    max_comments_per_post: int = 15,
+) -> dict[str, int]:
+    return triage_comments(
+        brand_memory,
+        publishers,
+        max_posts_per_platform=max_posts_per_platform,
+        max_comments_per_post=max_comments_per_post,
+    )
