@@ -6,7 +6,7 @@ from typing import Iterable
 
 import main as main_module
 
-from core.analytics_optimizer import amplify_winning_posts, init_db
+from core.analytics_optimizer import init_db
 from core.comment_responder import follow_up_pending_leads, process_comments
 from core.content_factory import enhance_linkedin_post, enhance_video_package
 from core.content_ops import (
@@ -195,11 +195,6 @@ def run_cycle() -> None:
     send_weekly_telegram_summary_if_due()
     write_status_dashboard()
     recover_failed_posts()
-
-    try:
-        amplify_winning_posts()
-    except Exception as exc:
-        print(f"[Autopilot] Winner amplifier atlandı: {exc}")
 
     try:
         follow_up_pending_leads()
