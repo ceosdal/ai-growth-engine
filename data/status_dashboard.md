@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-24 23:46 TR
+**Son Güncelleme:** 2026-12-25 00:01 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 786
-- **Toplam Etkileşim:** 8 (❤️ 0 | 💬 8 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 793
+- **Toplam Etkileşim:** 10 (❤️ 0 | 💬 10 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
@@ -13,7 +13,7 @@
 | FACEBOOK | 6 | 0 | 6 | 100% |
 | INSTAGRAM | 6 | 0 | 6 | 100% |
 | LINKEDIN | 5 | 0 | 2 | 100% |
-| TIKTOK | 1 | 1 | 0 | 50% |
+| TIKTOK | 1 | 1 | 1 | 50% |
 | YOUTUBE | 8 | 0 | 6 | 100% |
 
 ## Sıradaki Planlı Gönderiler
