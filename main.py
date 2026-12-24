@@ -1,6 +1,10 @@
-import os
+from __future__ import annotations
+
 import argparse
 import json
+import os
+import random
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -17,71 +21,253 @@ from core.analytics_optimizer import (
     record_metric,
 )
 from core.brain import generate_b2b_video_package, generate_linkedin_post
+from core.carousel_engine import render_carousel
 from core.comment_responder import process_comments, send_telegram_alert
 from core.publishers import get_enabled_publishers
 from core.status_dashboard import write_status_dashboard
-from core.weekly_digest import schedule_weekly_digest_if_due, send_weekly_telegram_summary_if_due
-from core.trend_analyzer import (
-    fetch_rss_signals,
-    get_viral_benchmark_summary,
-    refresh_youtube_benchmarks,
-)
-from core.carousel_engine import render_carousel
+from core.trend_analyzer import fetch_rss_signals, get_viral_benchmark_summary, refresh_youtube_benchmarks
 from core.video_engine import build_video
+from core.weekly_digest import schedule_weekly_digest_if_due, send_weekly_telegram_summary_if_due
+
+DAILY_VIDEO_TARGET = 4
+DAILY_LINKEDIN_TARGET = 1
+VIDEO_PLATFORM_ORDER = ["instagram", "youtube", "facebook", "tiktok"]
+BANNED_PHRASES = [
+    "devrim niteliğinde",
+    "inanılmaz",
+    "çığır açan",
+    "görünmeyen maliyet",
+    "gizli maliyet",
+    "yapay zeka çağı",
+    "mühendisler gününü",
+]
 
 
 def load_brand() -> dict:
     return json.loads(Path("brand_memory.json").read_text(encoding="utf-8"))
 
 
-def plan_daily_posts(brand: dict, enabled_platforms: list[str], max_new_per_tick: int = 20) -> int:
-    schedule_cfg = brand.get("posting_schedule", {})
-    candidate_hours = schedule_cfg.get("candidate_hours_tr", [9, 12, 13, 17, 18, 20, 21])
-    daily_limits = schedule_cfg.get("daily_limits", {})
+def _ensure_dirs() -> None:
+    Path("cikti").mkdir(exist_ok=True)
+    Path("data").mkdir(exist_ok=True)
+
+
+def _shorten_words(text: str, max_words: int) -> str:
+    words = [w for w in re.split(r"\s+", (text or "").strip()) if w]
+    return " ".join(words[:max_words]).strip()
+
+
+def _contains_banned(text: str) -> bool:
+    low = (text or "").lower()
+    return any(p in low for p in BANNED_PHRASES)
+
+
+def _hook_bank(formula: str, topic: str) -> tuple[str, str, str]:
+    topic_short = _shorten_words(topic or "operasyon kaybı", 8)
+    bank = {
+        "pattern_interrupt": ("Excel yine işi bozdu", "İnsan eliyle uzayan süreç", "Bugün bunu kırıyoruz."),
+        "cost_comparison": ("1 onay = 17 dakika", "Manuel akış çok pahalı", "Dakikalar birikiyor."),
+        "before_after": ("Önce kaos, sonra akış", "Eski hal yoruyor", "Yeni akış rahatlatır."),
+        "myth_breaker": ("Daha çok eleman çözüm değil", "Sorun kapasite değil", "Sorun akış."),
+        "diagnostic_question": ("Sizde de WhatsApp'ta mı?", "Karar dağınık ilerliyor", "Bunu tek yerde toplayın."),
+        "contrarian_take": ("Toplantı değil, süreç çözülür", "Asıl darboğaz başka yerde", "Orayı keselim."),
+        "curiosity_gap": ("Kimsenin fark etmediği kayıp", topic_short, "Bugün görünür oluyor."),
+    }
+    return bank.get(formula, (topic_short, "Günlük operasyon kaosu", "Bunu netleştirelim."))
+
+
+def _sanitize_scene(scene: dict, *, is_hook: bool, is_final: bool, cta_kw: str, formula: str, topic: str) -> dict:
+    safe = dict(scene or {})
+    safe.setdefault("badge", "VELRIX AI")
+    safe.setdefault("headline", "")
+    safe.setdefault("subtext", "")
+    safe.setdefault("voiceover", "")
+    safe.setdefault("metric", "")
+    safe.setdefault("cta_keyword", cta_kw)
+
+    if is_hook:
+        headline, subtext, voiceover = _hook_bank(formula, topic)
+        safe["headline"] = headline
+        safe["subtext"] = subtext
+        safe["voiceover"] = voiceover
+        safe["metric"] = safe.get("metric") or "DURAKLAT"
+    elif is_final:
+        safe["badge"] = "SON ADIM"
+        safe["headline"] = f"Yoruma {cta_kw} yaz"
+        safe["subtext"] = "1 dakikalık süreç analizi al"
+        safe["voiceover"] = f"Yoruma {cta_kw} yaz, birlikte bakalım."
+        safe["metric"] = ""
+    else:
+        safe["headline"] = _shorten_words(safe.get("headline") or topic, 8)
+        safe["subtext"] = _shorten_words(safe.get("subtext") or safe.get("voiceover") or "", 12)
+        safe["voiceover"] = _shorten_words(safe.get("voiceover") or safe["subtext"] or "", 12)
+        safe["metric"] = _shorten_words(safe.get("metric") or "", 4)
+
+    if _contains_banned(safe["headline"]):
+        safe["headline"] = _shorten_words(topic, 7) or "Operasyon kaybı"
+    if _contains_banned(safe["subtext"]):
+        safe["subtext"] = "Süreç daha hızlı ilerleyebilir."
+    if _contains_banned(safe["voiceover"]):
+        safe["voiceover"] = "Bunu birlikte netleştirelim."
+    return safe
+
+
+def _refine_video_package(pkg: dict, brand: dict, platform: str, strategy: dict) -> dict:
+    refined = dict(pkg)
+    cta_kw = (brand.get("cta_policy") or {}).get("keyword") or "ANALİZ"
+    topic = refined.get("topic") or strategy.get("pillar") or brand.get("brand_name", "Velrix AI")
+    formula = strategy.get("hook_formula", "pattern_interrupt")
+
+    scenes = refined.get("scenes") or []
+    if isinstance(scenes, list) and scenes:
+        cleaned = []
+        for idx, scene in enumerate(scenes):
+            if not isinstance(scene, dict):
+                scene = {"headline": str(scene)}
+            cleaned.append(
+                _sanitize_scene(
+                    scene,
+                    is_hook=idx == 0,
+                    is_final=idx == len(scenes) - 1,
+                    cta_kw=cta_kw,
+                    formula=formula,
+                    topic=topic,
+                )
+            )
+        refined["scenes"] = cleaned
+
+    title = _shorten_words(refined.get("title") or topic, 10)
+    if _contains_banned(title):
+        title = _shorten_words(topic, 10)
+    refined["title"] = title[:88]
+
+    caption_lines = []
+    caption_lines.append(_shorten_words(refined.get("caption") or "", 18))
+    if not caption_lines[0]:
+        caption_lines[0] = _shorten_words(topic, 16)
+    caption_lines.append(f"Yoruma {cta_kw} yaz.")
+    contact_url = (brand.get("cta_policy") or {}).get("contact_url", "").strip()
+    if contact_url:
+        caption_lines.append(contact_url)
+    refined["caption"] = "\n".join(line for line in caption_lines if line)
+
+    hashtags = []
+    for h in refined.get("hashtags") or []:
+        tag = str(h).strip()
+        if not tag:
+            continue
+        if not tag.startswith("#"):
+            tag = f"#{tag.lstrip('#')}"
+        if tag not in hashtags:
+            hashtags.append(tag)
+    if len(hashtags) < 4:
+        hashtags.extend(["#VelrixAI", "#Sanayi", "#Otomasyon", "#Verimlilik"])
+    refined["hashtags"] = hashtags[:5]
+
+    refined["hook_type"] = refined.get("hook_type") or strategy.get("hook_formula") or "mimari"
+    refined["content_pillar"] = strategy.get("pillar") or refined.get("content_pillar") or "Operasyonel süreç otomasyonu"
+    refined["topic"] = topic
+
+    return refined
+
+
+def _refine_linkedin_post(pkg: dict, brand: dict, strategy: dict) -> dict:
+    refined = dict(pkg)
+    cta_kw = (brand.get("cta_policy") or {}).get("keyword") or "ANALİZ"
+    text = refined.get("text") or refined.get("caption") or ""
+    text = text.replace("görünmeyen maliyet", "operasyon kaybı")
+    text = _shorten_words(text, 180)
+    if cta_kw.lower() not in text.lower():
+        text = f"{text}\n\nYoruma {cta_kw} yaz."
+    refined["text"] = text
+    refined["topic"] = _shorten_words(refined.get("topic") or strategy.get("pillar") or "Operasyon konusu", 10)
+    hashtags = []
+    for h in refined.get("hashtags") or []:
+        tag = str(h).strip()
+        if tag and not tag.startswith("#"):
+            tag = f"#{tag.lstrip('#')}"
+        if tag and tag not in hashtags:
+            hashtags.append(tag)
+    refined["hashtags"] = hashtags[:4] or ["#VelrixAI", "#Sanayi", "#Otomasyon"]
+    return refined
+
+
+def _already_scheduled_today(platform: str) -> int:
     today_prefix = datetime.now(TZ_TR).strftime("%Y-%m-%d")
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT COUNT(*) AS cnt
+            FROM posts
+            WHERE platform = ? AND scheduled_at LIKE ? AND status NOT IN ('failed', 'expired', 'dry_run')
+            """,
+            (platform, f"{today_prefix}%"),
+        ).fetchone()
+    return int(row["cnt"] or 0)
+
+
+def _insert_post(platform: str, content_format: str, pkg: dict, strategy: dict, scheduled_at: str, publish_hour_tr: int) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO posts
+            (platform, content_format, hook_type, topic, caption, hashtags, cta_keyword,
+             scheduled_at, publish_hour_tr, status, payload_json,
+             duration_sec, duration_bucket, visual_theme, hook_formula, content_pillar)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                platform,
+                content_format,
+                pkg.get("hook_type", "mimari"),
+                pkg.get("topic", strategy.get("pillar", "Operasyonel süreç otomasyonu")),
+                pkg.get("caption", pkg.get("text", "")),
+                json.dumps(pkg.get("hashtags", []), ensure_ascii=False),
+                (pkg.get("cta_keyword") or "ANALİZ"),
+                scheduled_at,
+                publish_hour_tr,
+                json.dumps(pkg, ensure_ascii=False),
+                strategy.get("target_duration_sec") if content_format == "short_video" else None,
+                strategy.get("duration_bucket") if content_format == "short_video" else None,
+                strategy.get("visual_theme"),
+                strategy.get("hook_formula"),
+                strategy.get("pillar"),
+            ),
+        )
+
+
+def plan_daily_posts(brand: dict, publishers: dict, max_new_per_tick: int = 20) -> int:
+    schedule_cfg = brand.get("posting_schedule", {})
+    candidate_hours = schedule_cfg.get("candidate_hours_tr", [8, 11, 13, 17, 19, 21])
+    created = 0
+    used_hours: set[int] = set()
 
     refresh_youtube_benchmarks(brand)
     bench = get_viral_benchmark_summary()
     signals = fetch_rss_signals(brand) or brand.get("content_pillars", [])
-    created = 0
+    avoid = get_recent_topics(20)
 
-    for platform in enabled_platforms:
-        limit = int(daily_limits.get(platform, 1))
-        with get_conn() as conn:
-            rows = conn.execute(
-                """
-                SELECT publish_hour_tr FROM posts
-                WHERE platform = ? AND scheduled_at LIKE ? AND status NOT IN ('failed', 'expired', 'dry_run')
-                """,
-                (platform, f"{today_prefix}%"),
-            ).fetchall()
-
-        used_hours = {int(r["publish_hour_tr"]) for r in rows}
-        missing = max(0, limit - len(rows))
-        for _ in range(missing):
+    video_platforms = [p for p in VIDEO_PLATFORM_ORDER if p in publishers]
+    if video_platforms:
+        for slot in range(DAILY_VIDEO_TARGET):
             if created >= max_new_per_tick:
-                return created
+                break
+            platform = video_platforms[slot % len(video_platforms)]
+            if _already_scheduled_today(platform) >= 1 and len(video_platforms) >= DAILY_VIDEO_TARGET:
+                continue
+
             learnings = build_learning_context(platform)
-            avoid = get_recent_topics(15)
             strategy = choose_strategy(brand, platform, bench)
-
-            if platform == "linkedin":
-                pkg = generate_linkedin_post(brand, learnings, signals, avoid, pillar=strategy["pillar"])
-                content_format = "text_post"
-                caption = pkg["text"]
-            else:
-                pkg = generate_b2b_video_package(
-                    brand_memory=brand,
-                    learning_context=learnings,
-                    market_signals=signals,
-                    platform=platform,
-                    avoid_topics=avoid,
-                    strategy=strategy,
-                    viral_hooks=bench.get("top_viral_titles", []),
-                )
-                content_format = "short_video"
-                caption = pkg["caption"]
-
+            pkg = generate_b2b_video_package(
+                brand_memory=brand,
+                learning_context=learnings,
+                market_signals=signals,
+                platform=platform,
+                avoid_topics=avoid,
+                strategy=strategy,
+                viral_hooks=bench.get("top_viral_titles", []),
+            )
+            pkg = _refine_video_package(pkg, brand, platform, strategy)
             sched_dt, hour_tr = choose_optimal_slot(
                 platform=platform,
                 candidate_hours=candidate_hours,
@@ -89,45 +275,103 @@ def plan_daily_posts(brand: dict, enabled_platforms: list[str], max_new_per_tick
                 exclude_hours=used_hours,
             )
             used_hours.add(hour_tr)
-
-            with get_conn() as conn:
-                conn.execute(
-                    """
-                    INSERT INTO posts
-                    (platform, content_format, hook_type, topic, caption, hashtags, cta_keyword,
-                     scheduled_at, publish_hour_tr, status, payload_json,
-                     duration_sec, duration_bucket, visual_theme, hook_formula, content_pillar)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        platform,
-                        content_format,
-                        pkg.get("hook_type", "mimari"),
-                        pkg.get("topic", strategy["pillar"]),
-                        caption,
-                        json.dumps(pkg.get("hashtags", []), ensure_ascii=False),
-                        brand.get("cta_policy", {}).get("keyword", ""),
-                        sched_dt.isoformat(),
-                        hour_tr,
-                        json.dumps(pkg, ensure_ascii=False),
-                        strategy["target_duration_sec"] if content_format == "short_video" else None,
-                        strategy["duration_bucket"] if content_format == "short_video" else None,
-                        strategy["visual_theme"],
-                        strategy["hook_formula"],
-                        strategy["pillar"],
-                    ),
-                )
+            _insert_post(platform, "short_video", pkg, strategy, sched_dt.isoformat(), hour_tr)
             created += 1
-            print(
-                f"[Plan] {platform} -> {sched_dt.strftime('%Y-%m-%d %H:%M')} TR | "
-                f"Tema: {strategy['visual_theme']} | Kanca: {strategy['hook_formula']} | "
-                f"Hedef: {strategy['target_duration_sec']}s ({strategy['duration_source']}) | "
-                f"Konu: {pkg.get('topic')}"
-            )
+            print(f"[Plan] {platform} -> {sched_dt.strftime('%Y-%m-%d %H:%M')} TR | {pkg.get('title')}")
+
+    if "linkedin" in publishers and created < max_new_per_tick and _already_scheduled_today("linkedin") < DAILY_LINKEDIN_TARGET:
+        learnings = build_learning_context("linkedin")
+        strategy = choose_strategy(brand, "linkedin", bench)
+        pkg = generate_linkedin_post(
+            brand_memory=brand,
+            learning_context=learnings,
+            market_signals=signals,
+            avoid_topics=avoid,
+            pillar=strategy.get("pillar"),
+        )
+        pkg = _refine_linkedin_post(pkg, brand, strategy)
+        sched_dt, hour_tr = choose_optimal_slot(
+            platform="linkedin",
+            candidate_hours=candidate_hours,
+            day_offset=0,
+        )
+        _insert_post("linkedin", "text_post", pkg, strategy, sched_dt.isoformat(), hour_tr)
+        created += 1
+        print(f"[Plan] linkedin -> {sched_dt.strftime('%Y-%m-%d %H:%M')} TR | {pkg.get('topic')}")
+
     return created
 
 
-DISABLED_PLATFORMS = {x.strip().lower() for x in os.getenv('DISABLED_PLATFORMS', '').split(',') if x.strip()}
+DISABLED_PLATFORMS = {x.strip().lower() for x in os.getenv("DISABLED_PLATFORMS", "").split(",") if x.strip()}
+
+
+def _render_linkedin_document(pub, brand: dict, row: dict, text: str, hashtags: list[str], work_dir: Path) -> str:
+    raw_lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    slides = [
+        {
+            "badge": "VELRIX AI ANALİZ",
+            "headline": row["topic"][:60],
+            "body": raw_lines[0][:180] if raw_lines else "Operasyonel süreçlerde zaman kaybını durdurun.",
+            "footer": "Kaydır →",
+        },
+        {
+            "badge": "GERÇEK DURUM",
+            "headline": "Süreçte nerede tıkanıyor?",
+            "body": " ".join(raw_lines[1:3])[:220] if len(raw_lines) > 1 else text[:200],
+            "footer": "Kaydır →",
+        },
+        {
+            "badge": "ÇÖZÜM",
+            "headline": "Tek merkezde izlenebilir akış",
+            "body": " ".join(raw_lines[3:5])[:220] if len(raw_lines) > 3 else "Onay, takip ve raporlama tek merkezde otomatik çalışır.",
+            "footer": "Kaydır →",
+        },
+        {
+            "badge": "SONRAKİ ADIM",
+            "headline": "Sürecinizi birlikte inceleyelim",
+            "body": "Hangi akışların otomatikleşebileceğini kısa bir analizle çıkaralım.",
+            "footer": f"Yoruma {row['cta_keyword'] or 'ANALİZ'} yaz",
+        },
+    ]
+    car_res = render_carousel(
+        slides,
+        work_dir / "carousel",
+        theme_name=row["visual_theme"] or "cyber_slate",
+        brand_name=brand.get("brand_name", "VELRIX AI"),
+        export_pdf=True,
+    )
+    return pub.publish_document(car_res["pdf"], row["topic"], text, hashtags)
+
+
+def _render_instagram_carousel(pub, brand: dict, row: dict, payload: dict, hashtags: list[str], work_dir: Path) -> str:
+    scenes = payload.get("scenes", [])
+    slides = []
+    for idx, sc in enumerate((scenes or [])[:5], start=1):
+        if isinstance(sc, dict):
+            head = sc.get("headline") or sc.get("title") or row["topic"][:55]
+            body = sc.get("narration") or sc.get("text") or sc.get("subtext") or ""
+        else:
+            head = row["topic"][:55]
+            body = str(sc)
+        slides.append(
+            {
+                "badge": "VELRIX AI",
+                "headline": str(head)[:60],
+                "body": str(body)[:220],
+                "footer": "Kaydır →" if idx < len((scenes or [])[:5]) else f"Yoruma {row['cta_keyword'] or 'ANALİZ'} yaz",
+            }
+        )
+    if len(slides) < 2:
+        raise RuntimeError("Instagram carousel için yeterli sahne yok.")
+    car_res = render_carousel(
+        slides,
+        work_dir / "ig_carousel",
+        theme_name=row["visual_theme"] or "cyber_slate",
+        brand_name=brand.get("brand_name", "VELRIX AI"),
+        export_pdf=False,
+    )
+    return pub.publish_carousel(car_res["images"], row["caption"], hashtags)
+
 
 def publish_due_posts(brand: dict, publishers: dict) -> int:
     now = datetime.now(TZ_TR)
@@ -140,7 +384,7 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
 
     for row in queued:
         platform = row["platform"]
-        if (platform or "").strip().lower() in DISABLED_PLATFORMS:
+        if platform.lower() in DISABLED_PLATFORMS:
             continue
         pub = publishers.get(platform)
         if not pub:
@@ -165,45 +409,13 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
 
         try:
             actual_dur = None
+            external_id = None
+
             if row["content_format"] == "text_post":
                 li_text = payload.get("text", row["caption"])
                 if platform == "linkedin" and hasattr(pub, "publish_document"):
                     try:
-                        raw_lines = [ln.strip() for ln in li_text.splitlines() if ln.strip()]
-                        c_slides = [
-                            {
-                                "badge": "VELRIX AI ANALİZ",
-                                "headline": row["topic"][:60],
-                                "body": raw_lines[0][:180] if raw_lines else "Operasyonel süreçlerde zaman kaybını durdurun.",
-                                "footer": "Kaydır →",
-                            },
-                            {
-                                "badge": "GERÇEK DURUM",
-                                "headline": "Süreçte Nerede Tıkanıyor?",
-                                "body": " ".join(raw_lines[1:3])[:220] if len(raw_lines) > 1 else li_text[:200],
-                                "footer": "Kaydır →",
-                            },
-                            {
-                                "badge": "ÇÖZÜM",
-                                "headline": "Otomatik ve İzlenebilir Akış",
-                                "body": " ".join(raw_lines[3:5])[:220] if len(raw_lines) > 3 else "Onay, takip ve raporlama tek merkezde otomatik çalışır.",
-                                "footer": "Kaydır →",
-                            },
-                            {
-                                "badge": "SONRAKİ ADIM",
-                                "headline": "Sürecinizi Birlikte İnceleyelim",
-                                "body": "Hangi iş akışlarının otomatikleşebileceğini kısa bir analizle çıkaralım.",
-                                "footer": f"Yoruma {row['cta_keyword'] or 'ANALİZ'} yaz",
-                            },
-                        ]
-                        car_res = render_carousel(
-                            c_slides,
-                            work_dir / "carousel",
-                            theme_name=row["visual_theme"] or "cyber_slate",
-                            brand_name=brand.get("brand_name", "VELRIX AI"),
-                            export_pdf=True,
-                        )
-                        external_id = pub.publish_document(car_res["pdf"], row["topic"], li_text, hashtags)
+                        external_id = _render_linkedin_document(pub, brand, row, li_text, hashtags, work_dir)
                     except Exception as car_exc:
                         print(f"[LinkedIn Carousel] PDF hatası, metin olarak devam ediliyor: {car_exc}")
                         external_id = pub.publish_text(li_text, hashtags)
@@ -213,46 +425,14 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                 use_ig_carousel = (
                     platform == "instagram"
                     and hasattr(pub, "publish_carousel")
-                    and (int(row["id"]) % 2 == 0)
+                    and len(payload.get("scenes", [])) >= 2
+                    and int(row["id"]) % 3 == 0
                 )
-                external_id = None
                 if use_ig_carousel:
                     try:
-                        scenes = payload.get("scenes", [])
-                        c_slides = []
-                        for idx, sc in enumerate(scenes[:5], start=1):
-                            if isinstance(sc, dict):
-                                head = sc.get("headline") or sc.get("title") or row["topic"][:55]
-                                body = sc.get("narration") or sc.get("text") or sc.get("subtitle") or ""
-                            else:
-                                head = row["topic"][:55]
-                                body = str(sc)
-                            c_slides.append(
-                                {
-                                    "badge": "VELRIX AI",
-                                    "headline": str(head)[:60],
-                                    "body": str(body)[:220],
-                                    "footer": "Kaydır →" if idx < len(scenes[:5]) else f"Yoruma {row['cta_keyword'] or 'ANALİZ'} yaz",
-                                }
-                            )
-                        if len(c_slides) >= 2:
-                            car_res = render_carousel(
-                                c_slides,
-                                work_dir / "ig_carousel",
-                                theme_name=row["visual_theme"] or "cyber_slate",
-                                brand_name=brand.get("brand_name", "VELRIX AI"),
-                                export_pdf=False,
-                            )
-                            external_id = pub.publish_carousel(car_res["images"], row["caption"], hashtags)
-                            if hasattr(pub, "publish_story") and car_res.get("images"):
-                                try:
-                                    pub.publish_story(Path(car_res["images"][0]))
-                                    print(f"[Story] {platform} carousel kapagi Story olarak paylasildi.")
-                                except Exception as st_exc:
-                                    print(f"[Story] {platform} carousel Story hatasi (atlandi): {st_exc}")
+                        external_id = _render_instagram_carousel(pub, brand, row, payload, hashtags, work_dir)
                     except Exception as ig_exc:
                         print(f"[Instagram Carousel] Hata, Reels olarak devam ediliyor: {ig_exc}")
-                        external_id = None
 
                 if not external_id:
                     _, actual_dur = build_video(
@@ -271,6 +451,7 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                     if platform in ("instagram", "facebook") and hasattr(pub, "publish_story"):
                         try:
                             import subprocess
+
                             story_jpg = Path(output_mp4).with_name(f"story_{row['id']}.jpg")
                             subprocess.run(
                                 ["ffmpeg", "-y", "-ss", "00:00:01", "-i", str(output_mp4), "-frames:v", "1", "-q:v", "2", str(story_jpg)],
@@ -302,20 +483,18 @@ def publish_due_posts(brand: dict, publishers: dict) -> int:
                     ),
                 )
             published_count += 1
+
             if hasattr(pub, "post_first_comment") and external_id:
                 try:
-                    cta_kw = row["cta_keyword"] or "OTOMASYON"
-                    try:
-                        from core.analytics_optimizer import pick_ab_cta_comment
-                        ab_var, first_comment = pick_ab_cta_comment(row["id"], cta_kw)
-                        print(f"[A/B CTA] Post #{row['id']} -> varyasyon {ab_var} secildi.")
-                    except Exception:
-                        first_comment = f"Sizin surecinizde en cok zaman alan manuel adim hangisi? Yoruma '{cta_kw}' yazin, ucretsiz 1 dakikalik surec analizini DM'den paylasalim."
+                    cta_kw = row["cta_keyword"] or "ANALİZ"
+                    first_comment = f"Sizin sürecinizde en çok zaman alan manuel adım hangisi? Yoruma '{cta_kw}' yazın, kısa analiz paylaşayım."
                     pub.post_first_comment(str(external_id), first_comment)
-                    print(f"[Ilk Yorum] {platform} -> {external_id} altina CTA yorumu birakildi.")
+                    print(f"[İlk Yorum] {platform} -> {external_id} altına CTA yorumu bırakıldı.")
                 except Exception as fc_exc:
-                    print(f"[Ilk Yorum] {platform} hatasi (atlandi): {fc_exc}")
+                    print(f"[İlk Yorum] {platform} hatası (atlandı): {fc_exc}")
+
             print(f"[Yayın] Başarılı (#{row['id']} - {platform}) -> ID: {external_id}")
+
         except Exception as exc:
             retries = int(row["retry_count"] or 0) + 1
             new_status = "failed" if retries >= 2 else "queued"
@@ -389,6 +568,34 @@ def collect_stats(publishers: dict) -> int:
     return updated
 
 
+def recover_failed_posts(max_total_retries: int = 4, limit: int = 2) -> int:
+    recovered = 0
+    now_iso = datetime.now(TZ_TR).isoformat()
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, platform, topic, retry_count, error_message
+            FROM posts
+            WHERE status = 'failed' AND COALESCE(retry_count, 0) < ?
+            ORDER BY scheduled_at ASC
+            LIMIT ?
+            """,
+            (max_total_retries, limit),
+        ).fetchall()
+        for r in rows:
+            conn.execute(
+                """
+                UPDATE posts
+                SET status = 'queued', scheduled_at = ?, error_message = NULL
+                WHERE id = ?
+                """,
+                (now_iso, r["id"]),
+            )
+            recovered += 1
+            print(f"[Kurtarma] #{r['id']} ({r['platform']}) tekrar kuyruga alindi (önceki deneme: {r['retry_count']}).")
+    return recovered
+
+
 def write_status_report(enabled_platforms: list[str]) -> None:
     now_str = datetime.now(TZ_TR).strftime("%Y-%m-%d %H:%M TR")
     bench = get_viral_benchmark_summary()
@@ -416,36 +623,39 @@ def write_status_report(enabled_platforms: list[str]) -> None:
     for r in latest:
         dur_txt = f"{r['duration_sec']:.0f}s" if r["duration_sec"] else "-"
         lines.append(f"| {r['platform']} | {r['status']} | {dur_txt} | {r['visual_theme'] or '-'} | {r['hook_formula'] or '-'} | {r['topic']} |")
-
     Path("data/status_report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def run_dry_run(brand: dict) -> None:
+def run_tick(brand: dict, publishers: dict) -> None:
+    schedule_weekly_digest_if_due(brand, list(publishers.keys()))
+    send_weekly_telegram_summary_if_due()
+    write_status_dashboard()
+    recover_failed_posts()
+    plan_daily_posts(brand, publishers)
+    publish_due_posts(brand, publishers)
+    collect_stats(publishers)
+    process_comments(brand, publishers)
+    write_status_report(list(publishers.keys()))
+
+
+def run_dry_run(brand: dict, publishers: dict) -> None:
     refresh_youtube_benchmarks(brand)
     bench = get_viral_benchmark_summary()
     signals = fetch_rss_signals(brand) or brand.get("content_pillars", [])
-    strategy = choose_strategy(brand, "instagram", bench)
+    platform = "instagram" if "instagram" in publishers else (next(iter(publishers.keys())) if publishers else "instagram")
+    strategy = choose_strategy(brand, platform, bench)
+    learnings = build_learning_context(platform)
     avoid = get_recent_topics(15)
-
-    print(
-        f"[Strateji] Hedef: {strategy['target_duration_sec']}s ({strategy['duration_source']}) | "
-        f"Tema: {strategy['visual_theme']} | Kanca: {strategy['hook_formula']}"
-    )
-    print(f"[Sütun] {strategy['pillar']}")
-    if bench["sample_count"]:
-        print(f"[Benchmark] {bench['sample_count']} viral video analiz edildi -> İdeal süre: {bench['optimal_duration_sec']}s")
-    else:
-        print("[Benchmark] YOUTUBE_API_KEY tanımlı değil -> Süre keşif/test modunda seçildi.")
-
     pkg = generate_b2b_video_package(
         brand_memory=brand,
-        learning_context=build_learning_context("instagram"),
+        learning_context=learnings,
         market_signals=signals,
-        platform="instagram",
+        platform=platform,
         avoid_topics=avoid,
         strategy=strategy,
         viral_hooks=bench.get("top_viral_titles", []),
     )
+    pkg = _refine_video_package(pkg, brand, platform, strategy)
     print("Başlık:", pkg["title"])
     print("Konu:", pkg["topic"])
     print("Hashtagler:", " ".join(pkg.get("hashtags", [])))
@@ -461,125 +671,40 @@ def run_dry_run(brand: dict) -> None:
         theme_name=strategy["visual_theme"],
     )
     shutil.rmtree(work_dir, ignore_errors=True)
-
-    with get_conn() as conn:
-        conn.execute(
-            """
-            INSERT INTO posts
-            (platform, content_format, hook_type, topic, caption, hashtags, cta_keyword,
-             scheduled_at, publish_hour_tr, status, payload_json,
-             duration_sec, duration_bucket, visual_theme, hook_formula, content_pillar)
-            VALUES (?, 'short_video', ?, ?, ?, ?, ?, ?, ?, 'dry_run', ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                "instagram",
-                pkg.get("hook_type", "mimari"),
-                pkg.get("topic", strategy["pillar"]),
-                pkg.get("caption", ""),
-                json.dumps(pkg.get("hashtags", []), ensure_ascii=False),
-                brand.get("cta_policy", {}).get("keyword", ""),
-                datetime.now(TZ_TR).isoformat(),
-                datetime.now(TZ_TR).hour,
-                json.dumps(pkg, ensure_ascii=False),
-                actual_dur,
-                get_duration_bucket(actual_dur),
-                strategy["visual_theme"],
-                strategy["hook_formula"],
-                strategy["pillar"],
-            ),
-        )
-
-    write_status_report([])
     print(f"\n[Dry-Run] Video hazır ({actual_dur} sn): {out}")
-
-
-
-
-def recover_failed_posts(max_total_retries: int = 4, limit: int = 2) -> int:
-    """Gecici API/ag hatasindan failed olan gonderileri otomatik tekrar queued yapar."""
-    recovered = 0
-    now_iso = datetime.now(TZ_TR).isoformat()
-    with get_conn() as conn:
-        rows = conn.execute(
-            """
-            SELECT id, platform, topic, retry_count, error_message
-            FROM posts
-            WHERE status = 'failed' AND COALESCE(retry_count, 0) < ?
-            ORDER BY scheduled_at ASC
-            LIMIT ?
-            """,
-            (max_total_retries, limit),
-        ).fetchall()
-        for r in rows:
-            conn.execute(
-                """
-                UPDATE posts
-                SET status = 'queued', scheduled_at = ?, error_message = NULL
-                WHERE id = ?
-                """,
-                (now_iso, r["id"]),
-            )
-            recovered += 1
-            print(f"[Kurtarma] #{r['id']} ({r['platform']}) tekrar kuyruga alindi (onceki deneme: {r['retry_count']}).")
-            try:
-                send_telegram_alert(
-                    f"?? OTO-KURTARMA ({str(r['platform']).upper()})" + chr(10)
-                    + f"G?nderi #{r['id']}: {r['topic']}" + chr(10)
-                    + f"Durum: failed -> queued (tekrar denenecek)"
-                )
-            except Exception:
-                pass
-    return recovered
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--mode",
-        choices=["tick", "dry-run", "plan", "publish", "stats", "comments"],
-        default="tick",
-    )
+    parser.add_argument("--mode", choices=["tick", "dry-run", "plan", "publish", "stats", "comments"], default="tick")
     args = parser.parse_args()
 
+    _ensure_dirs()
     init_db()
     brand = load_brand()
-
-    if args.mode == "dry-run":
-        run_dry_run(brand)
-        return
 
     publishers = get_enabled_publishers()
     enabled = list(publishers.keys())
     print(f"[Otopilot] Aktif platformlar: {enabled or 'Hiçbiri (önce GitHub Secrets eklenmeli)'}")
+
+    if args.mode == "dry-run":
+        run_dry_run(brand, publishers)
+        return
 
     if not enabled:
         write_status_report(enabled)
         return
 
     if args.mode in ("tick", "plan"):
-        schedule_weekly_digest_if_due(brand, enabled)
-        send_weekly_telegram_summary_if_due()
-        write_status_dashboard()
-        recover_failed_posts()
-    try:
-        from core.analytics_optimizer import amplify_winning_posts
-        amplify_winning_posts()
-    except Exception:
-        pass
-    try:
-        from core.comment_responder import follow_up_pending_leads
-        follow_up_pending_leads()
-    except Exception:
-        pass
-    plan_daily_posts(brand, enabled)
-    if args.mode in ("tick", "publish"):
+        run_tick(brand, publishers)
+    elif args.mode == "publish":
         publish_due_posts(brand, publishers)
-    if args.mode in ("tick", "stats"):
+    elif args.mode == "stats":
         collect_stats(publishers)
-    if args.mode in ("tick", "comments"):
+        write_status_report(enabled)
+    elif args.mode == "comments":
         process_comments(brand, publishers)
-
-    write_status_report(enabled)
+        write_status_report(enabled)
 
 
 if __name__ == "__main__":
