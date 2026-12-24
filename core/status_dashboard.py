@@ -1,9 +1,9 @@
-﻿from datetime import datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from core.analytics_optimizer import TZ_TR, get_conn
 
 
-def write_status_dashboard(output_path: str = "data/status_report.md") -> Path:
+def write_status_dashboard(output_path: str = "data/status_dashboard.md") -> Path:
     now = datetime.now(TZ_TR)
     since = (now - timedelta(days=7)).isoformat()
 
