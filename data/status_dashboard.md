@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-24 22:16 TR
+**Son Güncelleme:** 2026-12-24 22:31 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 724
@@ -12,14 +12,13 @@
 | :--- | :---: | :---: | :---: | :---: |
 | FACEBOOK | 5 | 0 | 7 | 100% |
 | INSTAGRAM | 5 | 0 | 7 | 100% |
-| LINKEDIN | 4 | 0 | 3 | 100% |
+| LINKEDIN | 5 | 0 | 2 | 100% |
 | TIKTOK | 1 | 0 | 1 | 100% |
 | YOUTUBE | 7 | 0 | 7 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-24 22:16 | LINKEDIN | text_post | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması |
 | 2026-12-24 22:17 | INSTAGRAM | short_video | Üst yönetime giden haftalık raporların 2 gün gecikmeli hazırlanması |
 | 2026-12-24 22:37 | TIKTOK | short_video | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
 | 2026-12-24 22:47 | FACEBOOK | short_video | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve yapay zeka ile anında erişim |
@@ -29,3 +28,4 @@
 | 2026-12-25 08:21 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
 | 2026-12-25 08:34 | FACEBOOK | short_video | ERP ve Excel arasında yapılan çift veri girişinin hata riski ve Velrix AI ile otomatik senkronizasyon |
 | 2026-12-25 08:52 | YOUTUBE | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
+| 2026-12-25 08:52 | FACEBOOK | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının Velrix AI ile otomasyonu |
