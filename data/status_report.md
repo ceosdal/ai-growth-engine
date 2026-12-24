@@ -1,13 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-24 22:46 TR**
+- Son çalışma: **2026-12-24 23:03 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **24** | Kuyrukta: **23** | Hatalı: **0** | Lead yorum: **0**
+- Yayınlanan: **26** | Kuyrukta: **20** | Hatalı: **1** | Lead yorum: **0**
 - YouTube Viral Benchmark: **23 video** (İdeal süre: **46 sn / 46-58s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| tiktok | queued | 19s | cyber_slate | diagnostic_question | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
+| tiktok | failed | 19s | cyber_slate | diagnostic_question | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
 | linkedin | queued | - | executive_emerald | pattern_interrupt | ISO ve kalite denetimi öncesi evrak toplama paniği |
 | facebook | queued | 38s | crimson_alert | cost_comparison | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | facebook | queued | 46s | cyber_slate | diagnostic_question | Stok ve hammadde kritik eşik uyarılarının manuel takibi |
