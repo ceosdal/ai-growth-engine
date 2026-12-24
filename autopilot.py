@@ -9,8 +9,12 @@ import main as main_module
 from core.analytics_optimizer import amplify_winning_posts, init_db
 from core.comment_responder import follow_up_pending_leads, process_comments
 from core.content_factory import enhance_linkedin_post, enhance_video_package
+from core.content_ops import (
+    collect_winner_topics,
+    enrich_content_package,
+    refresh_memory_snapshot,
+)
 from core.intelligence_suite import (
-    apply_quality_gate,
     build_content_mix,
     build_radar_bundle,
     recent_winner_topics,
@@ -44,6 +48,9 @@ PLATFORM_SECRET_REQUIREMENTS: dict[str, list[str]] = {
 }
 
 _CURRENT_RADAR: dict = {}
+_CURRENT_WINNERS: list[str] = []
+_CURRENT_CONTENT_MIX: dict = {}
+_PATCHED = False
 
 
 def _clone_brand(brand: dict) -> dict:
@@ -102,7 +109,8 @@ def _print_health(enabled: list[str]) -> None:
 
 
 def _patch_generation_helpers() -> None:
-    if getattr(main_module.generate_b2b_video_package, "_velrix_patched", False):
+    global _PATCHED
+    if _PATCHED:
         return
 
     original_video = main_module.generate_b2b_video_package
@@ -113,44 +121,75 @@ def _patch_generation_helpers() -> None:
         brand = kwargs.get("brand_memory") or (args[0] if args else {})
         platform = kwargs.get("platform") or (args[3] if len(args) > 3 else "instagram")
         package = enhance_video_package(package, platform=platform, brand_memory=brand)
-        return apply_quality_gate(package, platform=platform, brand_memory=brand, radar=_CURRENT_RADAR)
+        package = enrich_content_package(
+            package,
+            platform=platform,
+            brand_memory=brand,
+            radar=_CURRENT_RADAR,
+            winner_topics=_CURRENT_WINNERS,
+        )
+        return package
 
     def wrapped_linkedin(*args, **kwargs):
         package = original_linkedin(*args, **kwargs)
         brand = kwargs.get("brand_memory") or (args[0] if args else {})
         package = enhance_linkedin_post(package, brand_memory=brand)
-        return apply_quality_gate(package, platform="linkedin", brand_memory=brand, radar=_CURRENT_RADAR)
+        package = enrich_content_package(
+            package,
+            platform="linkedin",
+            brand_memory=brand,
+            radar=_CURRENT_RADAR,
+            winner_topics=_CURRENT_WINNERS,
+        )
+        return package
 
     wrapped_video._velrix_patched = True  # type: ignore[attr-defined]
     wrapped_linkedin._velrix_patched = True  # type: ignore[attr-defined]
     main_module.generate_b2b_video_package = wrapped_video
     main_module.generate_linkedin_post = wrapped_linkedin
+    _PATCHED = True
+
+
+def _build_cycle_radar(brand: dict, enabled: list[str]) -> None:
+    global _CURRENT_RADAR, _CURRENT_WINNERS, _CURRENT_CONTENT_MIX
+    _CURRENT_CONTENT_MIX = build_content_mix(enabled)
+    _CURRENT_WINNERS = collect_winner_topics(limit=12) or recent_winner_topics(limit=10)
+    _CURRENT_RADAR = build_radar_bundle(brand, enabled)
+    _CURRENT_RADAR["content_mix"] = _CURRENT_CONTENT_MIX
+    _CURRENT_RADAR["winner_topics"] = _CURRENT_WINNERS
+    _CURRENT_RADAR["content_policy"] = {
+        "daily_video_cap": DAILY_VIDEO_CAP,
+        "daily_linkedin_cap": DAILY_LINKEDIN_CAP,
+        "story_after_video": True,
+        "carousel_after_video": True,
+        "retention_focus": ["first_2s", "midpoint", "completion", "cta"],
+    }
+    store_memory(
+        {
+            "brand_name": brand.get("brand_name", ""),
+            "enabled_platforms": enabled,
+            "radar": _CURRENT_RADAR,
+            "content_mix": _CURRENT_CONTENT_MIX,
+            "winner_topics": _CURRENT_WINNERS,
+            "updated_at": _CURRENT_RADAR.get("timestamp"),
+        }
+    )
 
 
 def run_cycle() -> None:
-    global _CURRENT_RADAR
-
     init_db()
-    _patch_generation_helpers()
-
     brand = load_brand()
     publishers = get_enabled_publishers()
     enabled = _normalize_enabled(publishers.keys())
 
-    _CURRENT_RADAR = build_radar_bundle(brand, enabled)
-    store_memory(
-        {
-            "radar": _CURRENT_RADAR,
-            "content_mix": build_content_mix(enabled),
-        }
-    )
-
     print(f"[Autopilot] Aktif platformlar: {enabled or 'Hiçbiri (önce GitHub Secrets eklenmeli)'}")
-    print(f"[Radar] Trend sinyali: {len(_CURRENT_RADAR.get('trend_signals', []))} | Rakip sinyali: {len(_CURRENT_RADAR.get('competitor_signals', []))}")
     _print_health(enabled)
     if not enabled:
         write_status_report([])
         return
+
+    _build_cycle_radar(brand, enabled)
+    _patch_generation_helpers()
 
     schedule_weekly_digest_if_due(brand, enabled)
     send_weekly_telegram_summary_if_due()
@@ -167,12 +206,11 @@ def run_cycle() -> None:
     except Exception as exc:
         print(f"[Autopilot] Lead follow-up atlandı: {exc}")
 
-    video_platforms = _CURRENT_RADAR.get("video_platforms") or [platform for platform in VIDEO_PLATFORMS if platform in enabled]
-    text_platforms = _CURRENT_RADAR.get("text_platforms") or [platform for platform in TEXT_PLATFORMS if platform in enabled]
-    content_mix = build_content_mix(enabled)
+    video_platforms = [platform for platform in VIDEO_PLATFORMS if platform in enabled]
+    text_platforms = [platform for platform in TEXT_PLATFORMS if platform in enabled]
 
     if video_platforms:
-        video_limits = _split_quota(video_platforms, int(content_mix.get("video_daily_cap", DAILY_VIDEO_CAP)))
+        video_limits = _split_quota(video_platforms, DAILY_VIDEO_CAP)
         video_brand = _apply_daily_limits(brand, video_limits)
         plan_daily_posts(
             video_brand,
@@ -181,32 +219,37 @@ def run_cycle() -> None:
         )
 
     if text_platforms:
-        text_limits = {"linkedin": int(content_mix.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP))}
+        text_limits = {"linkedin": DAILY_LINKEDIN_CAP}
         text_brand = _apply_daily_limits(brand, text_limits)
         plan_daily_posts(
             text_brand,
             text_platforms,
-            max_new_per_tick=int(content_mix.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP)),
+            max_new_per_tick=DAILY_LINKEDIN_CAP,
         )
 
     publish_due_posts(brand, publishers)
     collect_stats(publishers)
 
     try:
-        triage_counts = triage_latest_comments(brand, publishers)
-        print(f"[LeadRouter] Lead={triage_counts.get('lead', 0)} | Teknik={triage_counts.get('technical', 0)} | Genel={triage_counts.get('general', 0)} | Spam={triage_counts.get('spam', 0)}")
+        triage_latest_comments(brand, publishers)
     except Exception as exc:
-        print(f"[LeadRouter] Atlandı: {exc}")
+        print(f"[Autopilot] Lead triage atlandı: {exc}")
 
-    process_comments(brand, publishers)
+    try:
+        process_comments(brand, publishers)
+    except Exception as exc:
+        print(f"[Autopilot] Comment processing atlandı: {exc}")
 
-    store_memory(
-        {
-            "radar": _CURRENT_RADAR,
-            "content_mix": content_mix,
-            "winner_topics": recent_winner_topics(),
-        }
-    )
+    try:
+        refresh_memory_snapshot(
+            brand,
+            _CURRENT_RADAR,
+            enabled_platforms=enabled,
+            winner_topics=_CURRENT_WINNERS,
+            content_mix=_CURRENT_CONTENT_MIX,
+        )
+    except Exception as exc:
+        print(f"[Autopilot] Memory refresh atlandı: {exc}")
 
     write_status_report(enabled)
 
