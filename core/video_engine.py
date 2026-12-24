@@ -445,26 +445,36 @@ def _draw_dynamic_frame(base: Image.Image, theme: dict, progress: float, chunk: 
 
 
 def _fetch_ai_background(scene: dict, width: int, height: int):
-    """Sifir API key ile sahneye ozel dikey AI arka plan gorseli indirir (hata olursa None doner)."""
-    try:
-        import urllib.parse
-        import urllib.request
-        from io import BytesIO
-        from PIL import Image, ImageEnhance
+    """Sifir API key ile sahneye ozel dikey sinematik AI arka plan gorseli indirir."""
+    import random as _rnd
+    import urllib.parse
+    import urllib.request
+    from io import BytesIO
+    from PIL import Image, ImageEnhance
 
-        prompt_src = str(scene.get("headline") or scene.get("voiceover") or "modern factory automation")
-        prompt = f"minimalist cinematic vertical background, {prompt_src}, futuristic dark slate aesthetic, no text, no letters, high contrast, 4k"
-        encoded = urllib.parse.quote(prompt)
-        url = f"https://image.pollinations.ai/prompt/{encoded}?width={width}&height={height}&nologo=true&seed={abs(hash(prompt_src)) % 99999}"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=18) as resp:
-            raw = resp.read()
-        img = Image.open(BytesIO(raw)).convert("RGBA").resize((width, height))
-        # Yazilarin net okunmasi icin hafif karartma katmani
-        img = ImageEnhance.Brightness(img).enhance(0.55)
-        return img
-    except Exception:
-        return None
+    styles = [
+        "futuristic dark automated smart factory robotics, neon cyan lighting, cinematic 9:16 vertical, shallow depth of field, no text, 4k",
+        "modern corporate executive glass office at night, dramatic moody lighting, data screens glowing, vertical photography, no text, 4k",
+        "high-tech AI server room corridor, glowing fiber optics, dark slate and amber contrast, photorealistic vertical shot, no text, 4k",
+        "industrial engineer tablet hologram workflow close-up, moody dark cinema aesthetic, vertical 9:16, ultra detailed, no text, 4k",
+        "minimalist dark abstract 3d glass waves and light trails, luxury tech keynote aesthetic, vertical wallpaper, no text, 4k",
+    ]
+    prompt = _rnd.choice(styles)
+    encoded = urllib.parse.quote(prompt)
+
+    for attempt in range(2):
+        try:
+            seed = _rnd.randint(1000, 999999)
+            url = f"https://image.pollinations.ai/prompt/{encoded}?width={width}&height={height}&nologo=true&seed={seed}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+            img = Image.open(BytesIO(raw)).convert("RGBA").resize((width, height))
+            # Yazilarin net okunmasi icin kontrollu karartma
+            return ImageEnhance.Brightness(img).enhance(0.58)
+        except Exception as e:
+            print(f"[BG-WARN] Deneme {attempt + 1} basarisiz: {e}")
+    return None
 
 
 def build_video(
