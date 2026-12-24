@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-24 20:46 TR
+**Son Güncelleme:** 2026-12-24 21:01 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 714
@@ -12,14 +12,13 @@
 | :--- | :---: | :---: | :---: | :---: |
 | FACEBOOK | 4 | 0 | 8 | 100% |
 | INSTAGRAM | 5 | 0 | 7 | 100% |
-| LINKEDIN | 3 | 0 | 4 | 100% |
+| LINKEDIN | 4 | 0 | 3 | 100% |
 | TIKTOK | 1 | 0 | 1 | 100% |
 | YOUTUBE | 7 | 0 | 7 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-24 20:37 | LINKEDIN | text_post | Satınalma teklif onayında yaşanan operasyonel tıkanıklıklar |
 | 2026-12-24 20:53 | FACEBOOK | short_video | WhatsApp onay trafiğinin otomasyona bağlanması |
 | 2026-12-24 22:16 | LINKEDIN | text_post | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması |
 | 2026-12-24 22:17 | INSTAGRAM | short_video | Üst yönetime giden haftalık raporların 2 gün gecikmeli hazırlanması |
@@ -29,3 +28,4 @@
 | 2026-12-25 08:07 | YOUTUBE | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | 2026-12-25 08:17 | INSTAGRAM | short_video | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | 2026-12-25 08:21 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
+| 2026-12-25 08:34 | FACEBOOK | short_video | ERP ve Excel arasında yapılan çift veri girişinin hata riski ve Velrix AI ile otomatik senkronizasyon |
