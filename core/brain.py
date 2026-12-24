@@ -300,15 +300,19 @@ def generate_b2b_video_package(
     target_words = max(42, int(target_sec * 2.55))
     scene_count = 4 if target_sec <= 23 else (5 if target_sec <= 36 else 6)
 
-    layout_plan = (
-        ["hook", "comparison", "metric_bar", "cta"]
-        if scene_count == 4
-        else (
-            ["hook", "comparison", "steps", "metric_bar", "cta"]
-            if scene_count == 5
-            else ["hook", "comparison", "metric_bar", "steps", "comparison", "cta"]
-        )
-    )
+    import random as _rnd
+    _plans_4 = [
+        ["hook", "steps", "metric_bar", "cta"],
+        ["hook", "metric_bar", "comparison", "cta"],
+        ["hook", "comparison", "steps", "cta"],
+        ["hook", "steps", "comparison", "cta"],
+    ]
+    _plans_5 = [
+        ["hook", "steps", "metric_bar", "comparison", "cta"],
+        ["hook", "metric_bar", "steps", "comparison", "cta"],
+        ["hook", "comparison", "metric_bar", "steps", "cta"],
+    ]
+    layout_plan = _rnd.choice(_plans_4 if scene_count <= 4 else _plans_5)
 
     system_prompt = f"""
 Sen viral B2B kısa video (Reels / Shorts / TikTok) yönetmeni ve kurumsal büyüme stratejistisin.
