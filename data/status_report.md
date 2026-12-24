@@ -1,12 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-24 23:31 TR**
+- Son çalışma: **2026-12-24 23:46 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **26** | Kuyrukta: **20** | Hatalı: **1** | Lead yorum: **0**
+- Yayınlanan: **26** | Kuyrukta: **21** | Hatalı: **1** | Lead yorum: **0**
 - YouTube Viral Benchmark: **23 video** (İdeal süre: **46 sn / 46-58s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| tiktok | queued | 27s | industrial_amber | cost_comparison | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon |
 | tiktok | failed | 19s | cyber_slate | diagnostic_question | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
 | linkedin | queued | - | executive_emerald | pattern_interrupt | ISO ve kalite denetimi öncesi evrak toplama paniği |
 | facebook | queued | 38s | crimson_alert | cost_comparison | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
@@ -16,4 +17,3 @@
 | instagram | queued | 46s | executive_emerald | pattern_interrupt | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | instagram | queued | 50s | industrial_amber | before_after | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | youtube | queued | 27s | cyber_slate | myth_breaker | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
-| youtube | queued | 27s | executive_emerald | pattern_interrupt | ERP ile Excel arasında yapılan çift veri girişinin hata riski ve Velrix AI ile operasyonel hızlanma |

@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-24 23:31 TR
+**Son Güncelleme:** 2026-12-24 23:46 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 786
@@ -31,4 +31,4 @@
 | 2026-12-25 12:32 | LINKEDIN | text_post | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 
 ## Son Başarısız Gönderiler
-- `2026-12-24 23:15` **TIKTOK** — Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı
+- `2026-12-24 23:31` **TIKTOK** — Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı
