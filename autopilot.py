@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import copy
 import os
-from collections import OrderedDict
 from typing import Iterable
 
 import main as main_module
@@ -10,6 +9,14 @@ import main as main_module
 from core.analytics_optimizer import amplify_winning_posts, init_db
 from core.comment_responder import follow_up_pending_leads, process_comments
 from core.content_factory import enhance_linkedin_post, enhance_video_package
+from core.intelligence_suite import (
+    apply_quality_gate,
+    build_content_mix,
+    build_radar_bundle,
+    recent_winner_topics,
+    store_memory,
+)
+from core.lead_router import triage_latest_comments
 from core.publishers import get_enabled_publishers
 from core.status_dashboard import write_status_dashboard
 from core.weekly_digest import schedule_weekly_digest_if_due, send_weekly_telegram_summary_if_due
@@ -36,6 +43,8 @@ PLATFORM_SECRET_REQUIREMENTS: dict[str, list[str]] = {
     "tiktok": ["TIKTOK_ACCESS_TOKEN"],
 }
 
+_CURRENT_RADAR: dict = {}
+
 
 def _clone_brand(brand: dict) -> dict:
     return copy.deepcopy(brand)
@@ -60,14 +69,12 @@ def _split_quota(platforms: list[str], total: int) -> dict[str, int]:
     if not platforms:
         return {}
 
-    # First the ideal split, then distribute the remainder.
     base = total // len(platforms)
     remainder = total % len(platforms)
     quotas: dict[str, int] = {}
     for index, platform in enumerate(platforms):
         quotas[platform] = max(1, base + (1 if index < remainder else 0))
 
-    # If the platform count is greater than the cap, trim from the tail.
     current_total = sum(quotas.values())
     while current_total > total:
         for platform in reversed(platforms):
@@ -105,12 +112,14 @@ def _patch_generation_helpers() -> None:
         package = original_video(*args, **kwargs)
         brand = kwargs.get("brand_memory") or (args[0] if args else {})
         platform = kwargs.get("platform") or (args[3] if len(args) > 3 else "instagram")
-        return enhance_video_package(package, platform=platform, brand_memory=brand)
+        package = enhance_video_package(package, platform=platform, brand_memory=brand)
+        return apply_quality_gate(package, platform=platform, brand_memory=brand, radar=_CURRENT_RADAR)
 
     def wrapped_linkedin(*args, **kwargs):
         package = original_linkedin(*args, **kwargs)
         brand = kwargs.get("brand_memory") or (args[0] if args else {})
-        return enhance_linkedin_post(package, brand_memory=brand)
+        package = enhance_linkedin_post(package, brand_memory=brand)
+        return apply_quality_gate(package, platform="linkedin", brand_memory=brand, radar=_CURRENT_RADAR)
 
     wrapped_video._velrix_patched = True  # type: ignore[attr-defined]
     wrapped_linkedin._velrix_patched = True  # type: ignore[attr-defined]
@@ -119,6 +128,8 @@ def _patch_generation_helpers() -> None:
 
 
 def run_cycle() -> None:
+    global _CURRENT_RADAR
+
     init_db()
     _patch_generation_helpers()
 
@@ -126,7 +137,16 @@ def run_cycle() -> None:
     publishers = get_enabled_publishers()
     enabled = _normalize_enabled(publishers.keys())
 
+    _CURRENT_RADAR = build_radar_bundle(brand, enabled)
+    store_memory(
+        {
+            "radar": _CURRENT_RADAR,
+            "content_mix": build_content_mix(enabled),
+        }
+    )
+
     print(f"[Autopilot] Aktif platformlar: {enabled or 'Hiçbiri (önce GitHub Secrets eklenmeli)'}")
+    print(f"[Radar] Trend sinyali: {len(_CURRENT_RADAR.get('trend_signals', []))} | Rakip sinyali: {len(_CURRENT_RADAR.get('competitor_signals', []))}")
     _print_health(enabled)
     if not enabled:
         write_status_report([])
@@ -147,11 +167,12 @@ def run_cycle() -> None:
     except Exception as exc:
         print(f"[Autopilot] Lead follow-up atlandı: {exc}")
 
-    video_platforms = [platform for platform in VIDEO_PLATFORMS if platform in enabled]
-    text_platforms = [platform for platform in TEXT_PLATFORMS if platform in enabled]
+    video_platforms = _CURRENT_RADAR.get("video_platforms") or [platform for platform in VIDEO_PLATFORMS if platform in enabled]
+    text_platforms = _CURRENT_RADAR.get("text_platforms") or [platform for platform in TEXT_PLATFORMS if platform in enabled]
+    content_mix = build_content_mix(enabled)
 
     if video_platforms:
-        video_limits = _split_quota(video_platforms, DAILY_VIDEO_CAP)
+        video_limits = _split_quota(video_platforms, int(content_mix.get("video_daily_cap", DAILY_VIDEO_CAP)))
         video_brand = _apply_daily_limits(brand, video_limits)
         plan_daily_posts(
             video_brand,
@@ -160,17 +181,33 @@ def run_cycle() -> None:
         )
 
     if text_platforms:
-        text_limits = {"linkedin": DAILY_LINKEDIN_CAP}
+        text_limits = {"linkedin": int(content_mix.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP))}
         text_brand = _apply_daily_limits(brand, text_limits)
         plan_daily_posts(
             text_brand,
             text_platforms,
-            max_new_per_tick=DAILY_LINKEDIN_CAP,
+            max_new_per_tick=int(content_mix.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP)),
         )
 
     publish_due_posts(brand, publishers)
     collect_stats(publishers)
+
+    try:
+        triage_counts = triage_latest_comments(brand, publishers)
+        print(f"[LeadRouter] Lead={triage_counts.get('lead', 0)} | Teknik={triage_counts.get('technical', 0)} | Genel={triage_counts.get('general', 0)} | Spam={triage_counts.get('spam', 0)}")
+    except Exception as exc:
+        print(f"[LeadRouter] Atlandı: {exc}")
+
     process_comments(brand, publishers)
+
+    store_memory(
+        {
+            "radar": _CURRENT_RADAR,
+            "content_mix": content_mix,
+            "winner_topics": recent_winner_topics(),
+        }
+    )
+
     write_status_report(enabled)
 
 
