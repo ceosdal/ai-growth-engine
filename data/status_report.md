@@ -1,12 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-25 18:31 TR**
+- Son çalışma: **2026-12-25 18:46 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **46** | Kuyrukta: **0** | Hatalı: **2** | Lead yorum: **0**
+- Yayınlanan: **46** | Kuyrukta: **1** | Hatalı: **2** | Lead yorum: **0**
 - YouTube Viral Benchmark: **23 video** (İdeal süre: **46 sn / 46-58s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| tiktok | queued | 46s | executive_emerald | pattern_interrupt | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması |
 | tiktok | failed | 27s | industrial_amber | cost_comparison | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon |
 | tiktok | failed | 19s | cyber_slate | diagnostic_question | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
 | linkedin | published | - | executive_emerald | pattern_interrupt | ISO ve kalite denetimi öncesi evrak toplama paniği |
@@ -16,4 +17,3 @@
 | instagram | published | 18s | crimson_alert | myth_breaker | Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu |
 | instagram | published | 26s | executive_emerald | pattern_interrupt | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | instagram | published | 4s | industrial_amber | before_after | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
-| youtube | published | 19s | cyber_slate | myth_breaker | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
