@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-25 17:31 TR
+**Son Güncelleme:** 2026-12-25 17:45 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1205
@@ -11,17 +11,14 @@
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
 | FACEBOOK | 10 | 0 | 2 | 100% |
-| INSTAGRAM | 11 | 0 | 1 | 100% |
-| LINKEDIN | 6 | 0 | 1 | 100% |
+| INSTAGRAM | 12 | 0 | 0 | 100% |
+| LINKEDIN | 7 | 0 | 0 | 100% |
 | TIKTOK | 1 | 1 | 1 | 50% |
-| YOUTUBE | 13 | 0 | 1 | 100% |
+| YOUTUBE | 14 | 0 | 0 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-25 17:19 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk ve tek merkezli otomasyon çözümü |
-| 2026-12-25 17:27 | LINKEDIN | text_post | ISO ve kalite denetimi öncesi evrak toplama paniği |
-| 2026-12-25 17:29 | YOUTUBE | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar |
 | 2026-12-25 17:41 | TIKTOK | short_video | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon |
 | 2026-12-25 17:44 | FACEBOOK | short_video | Tedarikçi termin gecikmelerinin operasyona etkileri ve otomatik takip çözümü |
 | 2026-12-25 17:51 | FACEBOOK | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
