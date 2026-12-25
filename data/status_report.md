@@ -1,5 +1,5 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-25 20:16 TR**
+- Son çalışma: **2026-12-25 20:31 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
 - Yayınlanan: **46** | Kuyrukta: **1** | Hatalı: **2** | Lead yorum: **0**
 - YouTube Viral Benchmark: **34 video** (İdeal süre: **33 sn / 23-32s**)
