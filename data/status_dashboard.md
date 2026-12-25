@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-25 21:16 TR
+**Son Güncelleme:** 2026-12-25 21:31 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1243
-- **Toplam Etkileşim:** 46 (❤️ 0 | 💬 46 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1244
+- **Toplam Etkileşim:** 47 (❤️ 0 | 💬 47 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
@@ -20,6 +20,6 @@
 _Şu an kuyrukta bekleyen gönderi yok._
 
 ## Son Başarısız Gönderiler
-- `2026-12-25 20:44` **TIKTOK** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması
+- `2026-12-25 21:16` **TIKTOK** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması
 - `2026-12-25 18:31` **TIKTOK** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon
 - `2026-12-24 23:31` **TIKTOK** — Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı
