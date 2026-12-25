@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-25 12:53 TR
+**Son Güncelleme:** 2026-12-25 13:01 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1146
@@ -11,16 +11,14 @@
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
 | FACEBOOK | 10 | 0 | 2 | 100% |
-| INSTAGRAM | 9 | 0 | 3 | 100% |
+| INSTAGRAM | 10 | 0 | 2 | 100% |
 | LINKEDIN | 6 | 0 | 1 | 100% |
 | TIKTOK | 1 | 1 | 1 | 50% |
-| YOUTUBE | 11 | 0 | 3 | 100% |
+| YOUTUBE | 12 | 0 | 2 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-25 12:48 | INSTAGRAM | short_video | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
-| 2026-12-25 12:53 | YOUTUBE | short_video | ERP ile Excel arasında yapılan çift veri girişinin hata riski |
 | 2026-12-25 17:04 | YOUTUBE | short_video | Depo sayım farkı ve ERP/Excel çakışmalarının operasyonel yükü |
 | 2026-12-25 17:11 | INSTAGRAM | short_video | Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu |
 | 2026-12-25 17:19 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk ve tek merkezli otomasyon çözümü |
