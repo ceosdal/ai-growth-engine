@@ -1,16 +1,16 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-25 17:45 TR
+**Son Güncelleme:** 2026-12-25 18:01 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1205
-- **Toplam Etkileşim:** 36 (❤️ 0 | 💬 36 | 🔁 0 | 🔖 0)
+- **Toplam Etkileşim:** 37 (❤️ 0 | 💬 37 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 10 | 0 | 2 | 100% |
+| FACEBOOK | 11 | 0 | 1 | 100% |
 | INSTAGRAM | 12 | 0 | 0 | 100% |
 | LINKEDIN | 7 | 0 | 0 | 100% |
 | TIKTOK | 1 | 1 | 1 | 50% |
@@ -20,7 +20,6 @@
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
 | 2026-12-25 17:41 | TIKTOK | short_video | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon |
-| 2026-12-25 17:44 | FACEBOOK | short_video | Tedarikçi termin gecikmelerinin operasyona etkileri ve otomatik takip çözümü |
 | 2026-12-25 17:51 | FACEBOOK | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 
 ## Son Başarısız Gönderiler
