@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-25 23:01 TR
+**Son Güncelleme:** 2026-12-25 23:16 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1270
@@ -13,15 +13,14 @@
 | FACEBOOK | 12 | 0 | 0 | 100% |
 | INSTAGRAM | 12 | 0 | 0 | 100% |
 | LINKEDIN | 7 | 0 | 0 | 100% |
-| TIKTOK | 1 | 3 | 1 | 25% |
+| TIKTOK | 1 | 4 | 0 | 20% |
 | YOUTUBE | 14 | 0 | 0 | 100% |
 
 ## Sıradaki Planlı Gönderiler
-| Tarih / Saat (TR) | Platform | Format | Konu |
-| :--- | :--- | :--- | :--- |
-| 2026-12-25 22:35 | TIKTOK | short_video | Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü. |
+_Şu an kuyrukta bekleyen gönderi yok._
 
 ## Son Başarısız Gönderiler
+- `2026-12-25 22:35` **TIKTOK** — Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü.
 - `2026-12-25 21:31` **TIKTOK** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması
 - `2026-12-25 18:31` **TIKTOK** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon
 - `2026-12-24 23:31` **TIKTOK** — Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı
