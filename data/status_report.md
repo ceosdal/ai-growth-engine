@@ -1,12 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-25 23:31 TR**
+- Son çalışma: **2026-12-25 23:46 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **46** | Kuyrukta: **0** | Hatalı: **4** | Lead yorum: **0**
+- Yayınlanan: **46** | Kuyrukta: **1** | Hatalı: **4** | Lead yorum: **0**
 - YouTube Viral Benchmark: **34 video** (İdeal süre: **33 sn / 23-32s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| tiktok | queued | 33s | industrial_amber | myth_breaker | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
 | tiktok | failed | 33s | crimson_alert | diagnostic_question | Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü. |
 | tiktok | failed | 46s | executive_emerald | pattern_interrupt | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması |
 | tiktok | failed | 27s | industrial_amber | cost_comparison | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon |
@@ -16,4 +17,3 @@
 | facebook | published | 25s | cyber_slate | diagnostic_question | Stok ve hammadde kritik eşik uyarılarının manuel takibi |
 | facebook | published | 21s | industrial_amber | before_after | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının Velrix AI ile otomasyonu |
 | instagram | published | 18s | crimson_alert | myth_breaker | Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu |
-| instagram | published | 26s | executive_emerald | pattern_interrupt | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
