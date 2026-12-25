@@ -1,13 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-25 22:46 TR**
+- Son çalışma: **2026-12-25 23:01 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **46** | Kuyrukta: **1** | Hatalı: **3** | Lead yorum: **0**
+- Yayınlanan: **46** | Kuyrukta: **0** | Hatalı: **4** | Lead yorum: **0**
 - YouTube Viral Benchmark: **34 video** (İdeal süre: **33 sn / 23-32s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| tiktok | queued | 33s | crimson_alert | diagnostic_question | Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü. |
+| tiktok | failed | 33s | crimson_alert | diagnostic_question | Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü. |
 | tiktok | failed | 46s | executive_emerald | pattern_interrupt | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması |
 | tiktok | failed | 27s | industrial_amber | cost_comparison | Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon |
 | tiktok | failed | 19s | cyber_slate | diagnostic_question | Manuel irsaliye ve fatura eşleştirmesinde yaşanan onay ve kontrol darboğazı |
