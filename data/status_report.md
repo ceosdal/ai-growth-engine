@@ -1,7 +1,7 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-25 17:01 TR**
+- Son çalışma: **2026-12-25 17:17 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **39** | Kuyrukta: **8** | Hatalı: **1** | Lead yorum: **0**
+- Yayınlanan: **41** | Kuyrukta: **6** | Hatalı: **1** | Lead yorum: **0**
 - YouTube Viral Benchmark: **23 video** (İdeal süre: **46 sn / 46-58s**)
 
 ## Son 10 Gönderi
@@ -13,7 +13,7 @@
 | facebook | queued | 38s | crimson_alert | cost_comparison | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | facebook | published | 25s | cyber_slate | diagnostic_question | Stok ve hammadde kritik eşik uyarılarının manuel takibi |
 | facebook | published | 21s | industrial_amber | before_after | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının Velrix AI ile otomasyonu |
-| instagram | queued | 50s | crimson_alert | myth_breaker | Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu |
+| instagram | published | 18s | crimson_alert | myth_breaker | Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu |
 | instagram | published | 26s | executive_emerald | pattern_interrupt | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | instagram | published | 4s | industrial_amber | before_after | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | youtube | published | 19s | cyber_slate | myth_breaker | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
