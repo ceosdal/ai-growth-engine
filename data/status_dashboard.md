@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-25 18:46 TR
+**Son Güncelleme:** 2026-12-25 19:01 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1208
-- **Toplam Etkileşim:** 39 (❤️ 0 | 💬 39 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1224
+- **Toplam Etkileşim:** 42 (❤️ 0 | 💬 42 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
@@ -13,11 +13,13 @@
 | FACEBOOK | 12 | 0 | 0 | 100% |
 | INSTAGRAM | 12 | 0 | 0 | 100% |
 | LINKEDIN | 7 | 0 | 0 | 100% |
-| TIKTOK | 1 | 2 | 0 | 33% |
+| TIKTOK | 1 | 2 | 1 | 33% |
 | YOUTUBE | 14 | 0 | 0 | 100% |
 
 ## Sıradaki Planlı Gönderiler
-_Şu an kuyrukta bekleyen gönderi yok._
+| Tarih / Saat (TR) | Platform | Format | Konu |
+| :--- | :--- | :--- | :--- |
+| 2026-12-25 20:44 | TIKTOK | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması |
 
 ## Son Başarısız Gönderiler
 - `2026-12-25 18:31` **TIKTOK** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon
