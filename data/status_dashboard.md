@@ -1,25 +1,29 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 00:01 TR
+**Son Güncelleme:** 2026-12-26 00:16 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1287
-- **Toplam Etkileşim:** 54 (❤️ 0 | 💬 54 | 🔁 0 | 🔖 0)
+- **Toplam Etkileşim:** 55 (❤️ 0 | 💬 55 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 12 | 0 | 0 | 100% |
-| INSTAGRAM | 12 | 0 | 0 | 100% |
-| LINKEDIN | 7 | 0 | 0 | 100% |
+| FACEBOOK | 12 | 0 | 1 | 100% |
+| INSTAGRAM | 12 | 0 | 1 | 100% |
+| LINKEDIN | 7 | 0 | 1 | 100% |
 | TIKTOK | 1 | 4 | 1 | 20% |
-| YOUTUBE | 14 | 0 | 0 | 100% |
+| YOUTUBE | 14 | 0 | 1 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
+| 2026-12-26 08:28 | YOUTUBE | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
 | 2026-12-26 08:35 | TIKTOK | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
+| 2026-12-26 12:52 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
+| 2026-12-26 12:54 | LINKEDIN | text_post | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
+| 2026-12-26 22:38 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 
 ## Son Başarısız Gönderiler
 - `2026-12-25 23:31` **TIKTOK** — Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü.
