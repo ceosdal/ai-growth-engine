@@ -177,7 +177,62 @@ def _fallback_timings(text: str, duration: float) -> list[dict]:
 
 
 def _make_background(theme: dict) -> Image.Image:
-    return None  # Free mode: ucretli dis API kapatildi
+    """Sinematik, ucretsiz ve yuksek kontrastli prosedurel arka plan (1080x1920)."""
+    bg_top = theme.get("bg_top", (8, 14, 28))
+    bg_bot = theme.get("bg_bot", (13, 24, 46))
+    glow = theme.get("glow", (14, 116, 144))
+    accent = theme.get("accent", (56, 189, 248))
+    grid_col = theme.get("grid", (30, 48, 82))
+
+    # 1. Dikey yumusak gecis (gradient)
+    img = Image.new("RGBA", (WIDTH, HEIGHT), (*bg_top, 255))
+    grad = Image.new("RGBA", (1, HEIGHT))
+    for y in range(HEIGHT):
+        t = y / max(1, HEIGHT - 1)
+        r = int(bg_top[0] + (bg_bot[0] - bg_top[0]) * t)
+        g = int(bg_top[1] + (bg_bot[1] - bg_top[1]) * t)
+        b = int(bg_top[2] + (bg_bot[2] - bg_top[2]) * t)
+        grad.putpixel((0, y), (r, g, b, 255))
+    img = grad.resize((WIDTH, HEIGHT))
+
+    # 2. Cift katmanli radyal parlama (depth glow)
+    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+    for step in range(28, 0, -1):
+        ratio = step / 28.0
+        alpha = int(14 * (1 - ratio * 0.85))
+        rad_top = int(560 * ratio)
+        odraw.ellipse(
+            (WIDTH // 2 - rad_top, -120 - rad_top // 2, WIDTH // 2 + rad_top, 420 + rad_top // 2),
+            fill=(*glow, alpha),
+        )
+        rad_bot = int(460 * ratio)
+        odraw.ellipse(
+            (int(WIDTH * 0.82) - rad_bot, int(HEIGHT * 0.78) - rad_bot, int(WIDTH * 0.82) + rad_bot, int(HEIGHT * 0.78) + rad_bot),
+            fill=(*accent, max(1, alpha // 2)),
+        )
+    img = Image.alpha_composite(img, overlay)
+
+    # 3. Ince teknik izgaralar (subtle architectural grid)
+    grid_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(grid_layer)
+    spacing = 90
+    for x in range(0, WIDTH, spacing):
+        gdraw.line([(x, 0), (x, HEIGHT)], fill=(*grid_col, 42), width=1)
+    for y in range(0, HEIGHT, spacing):
+        gdraw.line([(0, y), (WIDTH, y)], fill=(*grid_col, 42), width=1)
+    img = Image.alpha_composite(img, grid_layer)
+
+    # 4. Kenar vinyeti (vignette - kartlari ve yaziyi one cikarir)
+    vig = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    vdraw = ImageDraw.Draw(vig)
+    for step in range(18):
+        margin = step * 18
+        alpha = int(18 * (1 - step / 18.0))
+        vdraw.rectangle([margin, margin, WIDTH - margin, HEIGHT - margin], outline=(0, 0, 0, alpha), width=22)
+    img = Image.alpha_composite(img, vig)
+
+    return img.convert("RGB")
     sw, sh = 108, 192
     small = Image.new("RGB", (sw, sh))
     px = small.load()
