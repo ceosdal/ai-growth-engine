@@ -6,12 +6,14 @@ try:
     from core.agency_patch import apply_agency_patch
     from core.director_gate import apply_director_gate
     from core.novelty_gate import apply_novelty_gate
+    from core.video_quality_patch import apply_video_quality_patch
 
     apply_trend_patch()
     apply_tiktok_patch()
     apply_agency_patch()
     apply_director_gate()
     apply_novelty_gate()
+    apply_video_quality_patch()
 except Exception:
     # If the patch cannot be applied, keep the original behavior.
     pass
