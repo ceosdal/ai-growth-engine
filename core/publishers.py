@@ -836,8 +836,8 @@ def get_enabled_publishers() -> dict:
         publishers["linkedin"] = LinkedInPublisher()
 
     # TikTok gecici olarak devre disi
-    # if _env("TIKTOK_ACCESS_TOKEN"):
-    #     publishers["tiktok"] = TikTokPublisher()
+    if _env("TIKTOK_ACCESS_TOKEN"):
+        publishers["tiktok"] = TikTokPublisher()
 
     return publishers
 
