@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 01:16 TR
+**Son Güncelleme:** 2026-12-27 01:33 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1692
@@ -13,14 +13,15 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 13 | 100% |
-| INSTAGRAM | 15 | 0 | 25 | 100% |
+| FACEBOOK | 14 | 0 | 14 | 100% |
+| INSTAGRAM | 15 | 0 | 27 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 13 | 100% |
+| YOUTUBE | 16 | 0 | 14 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| 2026-12-27 22:54 | INSTAGRAM | queued | Yeni işe başlayan teknisyenin makine geçmişin | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:53 | INSTAGRAM | queued | İrsaliye ve fatura eşleştirmesinde manuel kon | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:50 | INSTAGRAM | queued | Hızlı süreç teşhisi ve ücretsiz analiz çağrıs | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:46 | INSTAGRAM | queued | ISO ve kalite denetimi öncesi dağınık evrak t | 0 | 0 | 10 | crimson_alert |
@@ -32,9 +33,10 @@
 | 2026-12-27 22:23 | INSTAGRAM | queued | ERP ve Excel arasinda yapilan cift veri giris | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:14 | INSTAGRAM | queued | Haftalık patron raporlarının manuel hazırlanm | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 22:13 | INSTAGRAM | queued | Makine arıza geçmişine hızlı erişim ve bakım- | 0 | 0 | 10 | cyber_slate |
-| 2026-12-27 22:08 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 
 ## En Güçlü Son Çıktılar
+- **INSTAGRAM** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Hızlı süreç teşhisi ve ücretsiz analiz çağrısı  
@@ -42,8 +44,6 @@
 - **INSTAGRAM** — Haftalık patron raporlarının manuel hazırlanmasındaki veri darboğazı ve otomasyonu  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
@@ -62,17 +62,17 @@
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 9 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 10 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 6 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 5 kez
 - Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 5 kez
 - ERP ile Excel arasında yapılan çift veri girişinin hata riski — 3 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 28 kez
-- before_after — 25 kez
-- diagnostic_question — 22 kez
-- myth_breaker — 22 kez
+- pattern_interrupt — 29 kez
+- before_after — 26 kez
+- diagnostic_question — 23 kez
+- myth_breaker — 23 kez
 - cost_comparison — 9 kez
 
 ## Operasyon Notu
