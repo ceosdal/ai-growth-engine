@@ -100,6 +100,7 @@ def platform_playbook(platform: str | None) -> dict[str, Any]:
 def apply_platform_playbook_patch() -> None:
     try:
         from core import analytics_optimizer as ao
+        from core import brain as br
         from core import content_factory as cf
     except Exception:
         return
@@ -110,6 +111,8 @@ def apply_platform_playbook_patch() -> None:
     original_choose_strategy = ao.choose_strategy
     original_enhance_video = cf.enhance_video_package
     original_enhance_linkedin = cf.enhance_linkedin_post
+    original_brain_video = getattr(br, "generate_b2b_video_package", None)
+    original_brain_linkedin = getattr(br, "generate_linkedin_post", None)
 
     def wrapped_choose_strategy(brand_memory: dict, platform: str, benchmark_summary: dict) -> dict:
         strategy = original_choose_strategy(brand_memory, platform, benchmark_summary)
@@ -130,10 +133,8 @@ def apply_platform_playbook_patch() -> None:
         strategy["creative_notes"] = playbook.get("creative_notes")
         return strategy
 
-    def wrapped_enhance_video(package: dict[str, Any], *, platform: str, brand_memory: dict[str, Any]) -> dict[str, Any]:
-        out = original_enhance_video(package, platform=platform, brand_memory=brand_memory)
+    def _apply_playbook(out: dict[str, Any], platform: str) -> dict[str, Any]:
         playbook = platform_playbook(platform)
-        # Give render and editor layers a platform-specific brief.
         out["platform_playbook"] = playbook
         out["creative_director"] = {
             **(out.get("creative_director") or {}),
@@ -160,21 +161,28 @@ def apply_platform_playbook_patch() -> None:
         out["visual_theme"] = playbook.get("visual_theme") or out.get("visual_theme")
         return out
 
+    def wrapped_enhance_video(package: dict[str, Any], *, platform: str, brand_memory: dict[str, Any]) -> dict[str, Any]:
+        out = original_enhance_video(package, platform=platform, brand_memory=brand_memory)
+        return _apply_playbook(out, platform)
+
     def wrapped_enhance_linkedin(package: dict[str, Any], *, brand_memory: dict[str, Any]) -> dict[str, Any]:
         out = original_enhance_linkedin(package, brand_memory=brand_memory)
-        playbook = platform_playbook("linkedin")
-        out["platform_playbook"] = playbook
-        out["editorial_brief"] = {
-            "style": playbook.get("motion"),
-            "audio": playbook.get("audio"),
-            "caption": playbook.get("caption"),
-            "cta_style": playbook.get("cta_style"),
-            "first_seconds": playbook.get("first_seconds"),
-            "creative_notes": playbook.get("creative_notes"),
-        }
-        return out
+        return _apply_playbook(out, "linkedin")
+
+    def wrapped_brain_video(*args, **kwargs):
+        out = original_brain_video(*args, **kwargs)
+        platform = kwargs.get("platform") or (args[3] if len(args) > 3 else "instagram")
+        return _apply_playbook(out, platform)
+
+    def wrapped_brain_linkedin(*args, **kwargs):
+        out = original_brain_linkedin(*args, **kwargs)
+        return _apply_playbook(out, "linkedin")
 
     ao.choose_strategy = wrapped_choose_strategy  # type: ignore[assignment]
     cf.enhance_video_package = wrapped_enhance_video  # type: ignore[assignment]
     cf.enhance_linkedin_post = wrapped_enhance_linkedin  # type: ignore[assignment]
+    if original_brain_video is not None:
+        br.generate_b2b_video_package = wrapped_brain_video  # type: ignore[assignment]
+    if original_brain_linkedin is not None:
+        br.generate_linkedin_post = wrapped_brain_linkedin  # type: ignore[assignment]
     ao._velrix_platform_playbook_patch_applied = True
