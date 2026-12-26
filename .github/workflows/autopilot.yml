@@ -1,8 +1,8 @@
-name: Velrix AI Growth Autopilot
+﻿name: Velrix AI Growth Autopilot
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,19 +25,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Sistem bağımlılıklarını kur (FFmpeg + Türkçe fontlar)
+      - name: Sistem baÄŸÄ±mlÄ±lÄ±klarÄ±nÄ± kur (FFmpeg + TÃ¼rkÃ§e fontlar)
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1 || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           else
-            echo "FFmpeg ve Türkçe fontlar zaten kurulu, atlanıyor."
+            echo "FFmpeg ve TÃ¼rkÃ§e fontlar zaten kurulu, atlanÄ±yor."
           fi
 
       - name: Python paketlerini kur
         run: pip install requests edge-tts pillow
 
-      - name: En güncel main'i al
+      - name: En gÃ¼ncel main'i al
         run: |
           git config user.name "velrix-autopilot"
           git config user.email "autopilot@users.noreply.github.com"
@@ -50,8 +50,8 @@ jobs:
           VELRIX_MAX_VIDEO_CAP: "8"
           VELRIX_MAX_LINKEDIN_CAP: "3"
           VELRIX_MAX_PLANNED_POSTS_PER_TICK: "4"
-          VELRIX_PUBLISH_LIMIT_PER_TICK: "3"
-          VELRIX_RECOVER_LIMIT_PER_TICK: "3"
+          VELRIX_PUBLISH_LIMIT_PER_TICK: "6"
+          VELRIX_RECOVER_LIMIT_PER_TICK: "5"
           VELRIX_COMMENT_REPLIES_PER_RUN: "10"
           VELRIX_TRIAGE_POSTS_PER_PLATFORM: "1"
           VELRIX_TRIAGE_COMMENTS_PER_POST: "5"
@@ -71,23 +71,17 @@ jobs:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
           LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
-          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
-          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
-          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
-          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
-          TIKTOK_OPEN_ID: ${{ secrets.TIKTOK_OPEN_ID }}
-          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL || 'PUBLIC_TO_EVERYONE' }}
         run: python -u -m core.public_readiness
 
-      - name: Otopilot çalıştır
+      - name: Otopilot Ã§alÄ±ÅŸtÄ±r
         env:
           PYTHONUNBUFFERED: "1"
           VELRIX_FAST_MODE: "1"
           VELRIX_MAX_VIDEO_CAP: "8"
           VELRIX_MAX_LINKEDIN_CAP: "3"
           VELRIX_MAX_PLANNED_POSTS_PER_TICK: "4"
-          VELRIX_PUBLISH_LIMIT_PER_TICK: "3"
-          VELRIX_RECOVER_LIMIT_PER_TICK: "3"
+          VELRIX_PUBLISH_LIMIT_PER_TICK: "6"
+          VELRIX_RECOVER_LIMIT_PER_TICK: "5"
           VELRIX_COMMENT_REPLIES_PER_RUN: "10"
           VELRIX_TRIAGE_POSTS_PER_PLATFORM: "1"
           VELRIX_TRIAGE_COMMENTS_PER_POST: "5"
@@ -107,18 +101,13 @@ jobs:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
           LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
-          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
-          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
-          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
-          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
-          TIKTOK_OPEN_ID: ${{ secrets.TIKTOK_OPEN_ID }}
-          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL || 'PUBLIC_TO_EVERYONE' }}
         run: python -u autopilot.py
 
-      - name: Öğrenilen analiz ve hafızayı kaydet
+      - name: Ã–ÄŸrenilen analiz ve hafÄ±zayÄ± kaydet
         run: |
           git config user.name "velrix-autopilot"
           git config user.email "autopilot@users.noreply.github.com"
           git add data/state.db data/status_report.md data/status_dashboard.md
           git diff --staged --quiet || git commit -m "chore: update analytics & schedule state"
           git push origin HEAD:main
+
