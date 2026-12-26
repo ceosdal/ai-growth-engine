@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 09:46 TR
+**Son Güncelleme:** 2026-12-26 10:01 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1434
@@ -13,7 +13,7 @@
 | FACEBOOK | 12 | 0 | 1 | 100% |
 | INSTAGRAM | 12 | 0 | 1 | 100% |
 | LINKEDIN | 7 | 0 | 1 | 100% |
-| TIKTOK | 1 | 5 | 0 | 17% |
+| TIKTOK | 1 | 5 | 1 | 17% |
 | YOUTUBE | 15 | 0 | 0 | 100% |
 
 ## Sıradaki Planlı Gönderiler
@@ -21,6 +21,7 @@
 | :--- | :--- | :--- | :--- |
 | 2026-12-26 12:52 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 | 2026-12-26 12:54 | LINKEDIN | text_post | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
+| 2026-12-26 17:10 | TIKTOK | short_video | WhatsApp onay trafiğinin operasyonel yükü |
 | 2026-12-26 22:38 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 
 ## Son Başarısız Gönderiler
