@@ -47,9 +47,15 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           VELRIX_FAST_MODE: "1"
+          VELRIX_VIDEO_EXPORT_PRESET: "medium"
+          VELRIX_VIDEO_EXPORT_CRF: "18"
+          VELRIX_VIDEO_EXPORT_AUDIO_KBPS: "160"
+          VELRIX_VIDEO_SHARPEN: "1"
+          VELRIX_VIDEO_DENOISE: "1"
+          VELRIX_VIDEO_AUDIO_COMPRESS: "1"
           VELRIX_MAX_VIDEO_CAP: "8"
           VELRIX_MAX_LINKEDIN_CAP: "3"
-          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "4"
+          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "6"
           VELRIX_PUBLISH_LIMIT_PER_TICK: "6"
           VELRIX_RECOVER_LIMIT_PER_TICK: "5"
           VELRIX_COMMENT_REPLIES_PER_RUN: "10"
@@ -77,9 +83,15 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           VELRIX_FAST_MODE: "1"
+          VELRIX_VIDEO_EXPORT_PRESET: "medium"
+          VELRIX_VIDEO_EXPORT_CRF: "18"
+          VELRIX_VIDEO_EXPORT_AUDIO_KBPS: "160"
+          VELRIX_VIDEO_SHARPEN: "1"
+          VELRIX_VIDEO_DENOISE: "1"
+          VELRIX_VIDEO_AUDIO_COMPRESS: "1"
           VELRIX_MAX_VIDEO_CAP: "8"
           VELRIX_MAX_LINKEDIN_CAP: "3"
-          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "4"
+          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "6"
           VELRIX_PUBLISH_LIMIT_PER_TICK: "6"
           VELRIX_RECOVER_LIMIT_PER_TICK: "5"
           VELRIX_COMMENT_REPLIES_PER_RUN: "10"
@@ -110,4 +122,5 @@ jobs:
           git add data/state.db data/status_report.md data/status_dashboard.md
           git diff --staged --quiet || git commit -m "chore: update analytics & schedule state"
           git push origin HEAD:main
+
 
