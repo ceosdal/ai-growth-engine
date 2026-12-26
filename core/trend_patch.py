@@ -4,6 +4,7 @@ import json
 import urllib.request
 import xml.etree.ElementTree as ET
 from copy import deepcopy
+from functools import wraps
 from typing import Any
 
 
@@ -268,6 +269,7 @@ def apply_trend_patch() -> None:
         original_linkedin = brain.generate_linkedin_post
         original_tts = video_engine._tts_with_timings
 
+        @wraps(original_video)
         def generate_b2b_video_package(*args, **kwargs):
             package = original_video(*args, **kwargs)
             brand_memory = kwargs.get("brand_memory")
@@ -278,6 +280,7 @@ def apply_trend_patch() -> None:
                 platform = args[3]
             return _tighten_video_package(package, brand_memory or {}, str(platform or "instagram"))
 
+        @wraps(original_linkedin)
         def generate_linkedin_post(*args, **kwargs):
             post = original_linkedin(*args, **kwargs)
             brand_memory = kwargs.get("brand_memory")
@@ -297,6 +300,55 @@ def apply_trend_patch() -> None:
         brain.generate_linkedin_post = generate_linkedin_post
         video_engine._tts_with_timings = tuned_tts
         brain._live_trends_block = _live_trends_block
+
+        try:
+            import main as growth_main
+
+            growth_main.DAILY_VIDEO_TARGET = 6
+            growth_main.DAILY_LINKEDIN_TARGET = 2
+            growth_main.VIDEO_PLATFORM_ORDER = ["tiktok", "instagram", "youtube", "facebook"]
+
+            original_plan_daily_posts = growth_main.plan_daily_posts
+
+            @wraps(original_plan_daily_posts)
+            def plan_daily_posts(brand: dict, publishers: dict, max_new_per_tick: int = 20) -> int:
+                created = original_plan_daily_posts(brand, publishers, max_new_per_tick=max_new_per_tick)
+                try:
+                    if "linkedin" not in publishers:
+                        return created
+                    if growth_main._already_scheduled_today("linkedin") >= growth_main.DAILY_LINKEDIN_TARGET:
+                        return created
+                    if created >= max_new_per_tick:
+                        return created
+
+                    bench = growth_main.get_viral_benchmark_summary()
+                    signals = growth_main.fetch_rss_signals(brand) or brand.get("content_pillars", [])
+                    avoid = growth_main.get_recent_topics(15)
+                    learnings = growth_main.build_learning_context("linkedin")
+                    strategy = growth_main.choose_strategy(brand, "linkedin", bench)
+                    pkg = growth_main.generate_linkedin_post(
+                        brand_memory=brand,
+                        learning_context=learnings,
+                        market_signals=signals,
+                        avoid_topics=avoid,
+                        pillar=strategy.get("pillar"),
+                    )
+                    pkg = growth_main._refine_linkedin_post(pkg, brand, strategy)
+                    sched_dt, hour_tr = growth_main.choose_optimal_slot(
+                        platform="linkedin",
+                        candidate_hours=brand.get("posting_schedule", {}).get("candidate_hours_tr", [7, 9, 12, 15, 18, 20, 22]),
+                        day_offset=0,
+                    )
+                    growth_main._insert_post("linkedin", "text_post", pkg, strategy, sched_dt.isoformat(), hour_tr)
+                    print(f"[Plan+] linkedin -> {sched_dt.strftime('%Y-%m-%d %H:%M')} TR | {pkg.get('topic')}")
+                    return created + 1
+                except Exception as exc:
+                    print(f"[Plan+] Ek LinkedIn planlama atlandi: {exc}")
+                    return created
+
+            growth_main.plan_daily_posts = plan_daily_posts
+        except Exception:
+            pass
     except Exception:
         # Patch uygulanamazsa mevcut davranışla devam et.
         return
