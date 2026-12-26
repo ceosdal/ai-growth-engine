@@ -13,9 +13,9 @@ TR_TZ = timezone(timedelta(hours=3))
 
 MEDIA_EXTS = {".mp4", ".mov", ".png", ".jpg", ".jpeg"}
 
-# Turkiye'de en aktif 4 insan slotu (saat, dakika)
+# Turkiye'de en aktif 4 insan slotu (saat, dakika) - tum platformlar ayni slotta paylasilir
 PRIME_SLOTS_TR = [(9, 30), (13, 0), (18, 30), (21, 15)]
-MIN_GAP_MINUTES = 150  # iki paylasim arasi en az 2.5 saat
+MIN_GAP_MINUTES = 150
 
 
 def _load_log() -> dict[str, Any]:
@@ -33,7 +33,6 @@ def _save_log(data: dict[str, Any]) -> None:
 
 
 def can_publish_now(now_tr: datetime | None = None, force: bool = False) -> tuple[bool, str]:
-    """Gercek bir insan gibi paylasim yapar: slot kontrolu + minimum ara suresi."""
     if force:
         return True, "forced"
     now = now_tr or datetime.now(TR_TZ)
@@ -51,7 +50,6 @@ def can_publish_now(now_tr: datetime | None = None, force: bool = False) -> tupl
         except Exception:
             pass
 
-    # En yakin aktif saat penceresinde miyiz? (±35 dk)
     for hh, mm in PRIME_SLOTS_TR:
         slot_dt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
         if abs((now - slot_dt).total_seconds()) <= 35 * 60:
@@ -69,33 +67,53 @@ def _clean_title_from_filename(name: str) -> str:
     return " ".join(parts).strip().capitalize() or "Velrix AI Otomasyon"
 
 
-def _build_viral_caption(title: str, kind: str) -> tuple[str, list[str]]:
-    base_tags = [
-        "#velrixai",
-        "#yapayzeka",
-        "#otomasyon",
-        "#isdunyasimemes",
-        "#excel",
-        "#fabrika",
-        "#kurumsalhayat",
-        "#kesfet",
-        "#turkiye",
-    ]
-    if kind == "video":
+def build_platform_caption(title: str, kind: str, platform: str) -> tuple[str, list[str]]:
+    """Her platformun algoritmasina ozel kesfet caption ve hashtag uretir."""
+    p = platform.lower()
+
+    if p == "tiktok":
+        tags = ["#kesfet", "#fyp", "#turkiye", "#isdunyasimemes", "#ofis", "#yapayzeka", "#velrixai"]
+        caption = (
+            f"{title} 😂\n"
+            "Bunu ofisteki o tek mantıklı arkadaşına etiketle 👇\n"
+            "Biz bu kaosu yapay zekayla 10 saniyede çözüyoruz."
+        )
+    elif p == "youtube":
+        tags = ["#shorts", "#yapayzeka", "#otomasyon", "#isdunyasi", "#turkiye", "#velrixai"]
+        caption = (
+            f"{title} | 2026'da Hâlâ Manuel mi?\n\n"
+            "Ofislerde ve fabrikalarda her gün yaşanan o klasik sahne. "
+            "Süreçlerini tek akışta otomatikleştirmek için yorumlara 'ANALİZ' yaz."
+        )
+    elif p == "linkedin":
+        tags = ["#yapayzeka", "#otomasyon", "#dijitaldonusum", "#sanayi", "#verimlilik", "#velrixai"]
+        caption = (
+            f"{title}\n\n"
+            "Birçok işletmede sorun ekip değil; manuel onay zincirleri ve dağınık dosyalar.\n"
+            "Sizde de aynı darboğazlar yaşanıyorsa yorumlarda paylaşın, hangi adımların otomatikleşebileceğini konuşalım."
+        )
+    elif p == "facebook":
+        tags = ["#yapayzeka", "#otomasyon", "#isdunyasi", "#kesfet", "#velrixai"]
         caption = (
             f"{title} 😅\n\n"
-            "2026'da hâlâ aynı döngüdeysen bu videoyu ofisteki tek mantıklı arkadaşına gönder.\n"
-            "Biz bu kaosu tek akışta otomatikleştiriyoruz.\n\n"
-            "Sizde de böyleyse yoruma 'EXCEL' yaz, örnek akışı DM'den atalım."
+            "Sizin iş yerinde de böyle oluyor mu? Yorumlara yazın, bakalım en çok kimde aynı kriz var!"
         )
-    else:
-        caption = (
-            f"{title} — 2026'da hâlâ böyle mi ilerliyoruz?\n\n"
-            "Sorun ekipte değil; manuel onay, WhatsApp grupları ve dağınık dosyalarda.\n"
-            "Kaydet, pazartesi toplantısında masaya koyarsın.\n\n"
-            "Yoruma 'ANALİZ' yaz, hangi süreçleriniz otomatikleşir bakalım."
-        )
-    return caption, base_tags
+    else:  # instagram
+        tags = ["#velrixai", "#yapayzeka", "#otomasyon", "#isdunyasimemes", "#kurumsalhayat", "#excel", "#fabrika", "#kesfet"]
+        if kind == "video":
+            caption = (
+                f"{title} 😅\n\n"
+                "2026'da hâlâ aynı döngüdeysen bu Reels'i ofisteki arkadaşına DM'den at.\n"
+                "Kaydetmeyi unutma, yoruma 'EXCEL' yaz örnek akışı gönderelim."
+            )
+        else:
+            caption = (
+                f"{title} — 2026'da hâlâ böyle mi ilerliyoruz?\n\n"
+                "Kaydet, pazartesi toplantısında masaya koyarsın.\n"
+                "Yoruma 'ANALİZ' yaz, hangi süreçleriniz otomatikleşir bakalım."
+            )
+
+    return caption, tags
 
 
 def list_pending_inbox_files() -> list[Path]:
@@ -110,12 +128,12 @@ def list_pending_inbox_files() -> list[Path]:
 def scan_and_report_inbox(single_item_only: bool = True) -> dict[str, Any]:
     pending = list_pending_inbox_files()
     if single_item_only and pending:
-        pending = pending[:1]  # Insan gibi her slotta 1 icerik
+        pending = pending[:1]
     items = []
     for p in pending:
         kind = "video" if p.suffix.lower() in {".mp4", ".mov"} else "image"
         title = _clean_title_from_filename(p.name)
-        caption, tags = _build_viral_caption(title, kind)
+        caption, tags = build_platform_caption(title, kind, "instagram")
         items.append(
             {
                 "file": str(p),

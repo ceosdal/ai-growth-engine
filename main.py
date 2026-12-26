@@ -22,7 +22,7 @@ from core.analytics_optimizer import (
 )
 from core.brain import generate_b2b_video_package, generate_linkedin_post
 from core.carousel_engine import render_carousel
-from core.inbox_publisher import scan_and_report_inbox, mark_as_published, can_publish_now
+from core.inbox_publisher import scan_and_report_inbox, mark_as_published, can_publish_now, build_platform_caption
 from core.comment_responder import process_comments, send_telegram_alert
 from core.publishers import get_enabled_publishers
 from core.status_dashboard import write_status_dashboard
@@ -399,6 +399,7 @@ def publish_inbox_files(brand: dict, publishers: dict) -> int:
         for platform, pub in publishers.items():
             if platform.lower() in DISABLED_PLATFORMS or not pub:
                 continue
+            caption, hashtags = build_platform_caption(title, kind, platform)
             try:
                 if kind == "video" and hasattr(pub, "publish_video"):
                     ext_id = pub.publish_video(
