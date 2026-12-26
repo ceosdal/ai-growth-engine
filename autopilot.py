@@ -14,6 +14,7 @@ from core.content_ops import (
     enrich_content_package,
     refresh_memory_snapshot,
 )
+from core.growth_command_center import build_growth_command_center, write_growth_command_center
 from core.intelligence_suite import (
     build_content_mix,
     build_radar_bundle,
@@ -50,6 +51,7 @@ PLATFORM_SECRET_REQUIREMENTS: dict[str, list[str]] = {
 _CURRENT_RADAR: dict = {}
 _CURRENT_WINNERS: list[str] = []
 _CURRENT_CONTENT_MIX: dict = {}
+_CURRENT_GROWTH_PLAN: dict = {}
 _PATCHED = False
 
 
@@ -150,19 +152,26 @@ def _patch_generation_helpers() -> None:
     _PATCHED = True
 
 
-def _build_cycle_radar(brand: dict, enabled: list[str]) -> None:
-    global _CURRENT_RADAR, _CURRENT_WINNERS, _CURRENT_CONTENT_MIX
+def _build_cycle_radar(brand: dict, enabled: list[str], growth_plan: dict | None = None) -> None:
+    global _CURRENT_RADAR, _CURRENT_WINNERS, _CURRENT_CONTENT_MIX, _CURRENT_GROWTH_PLAN
     _CURRENT_CONTENT_MIX = build_content_mix(enabled)
     _CURRENT_WINNERS = collect_winner_topics(limit=12) or recent_winner_topics(limit=10)
     _CURRENT_RADAR = build_radar_bundle(brand, enabled)
     _CURRENT_RADAR["content_mix"] = _CURRENT_CONTENT_MIX
     _CURRENT_RADAR["winner_topics"] = _CURRENT_WINNERS
+    _CURRENT_GROWTH_PLAN = growth_plan or {}
+    _CURRENT_RADAR["growth_plan"] = _CURRENT_GROWTH_PLAN
+
+    caps = _CURRENT_GROWTH_PLAN.get("caps") or {}
     _CURRENT_RADAR["content_policy"] = {
-        "daily_video_cap": DAILY_VIDEO_CAP,
-        "daily_linkedin_cap": DAILY_LINKEDIN_CAP,
+        "daily_video_cap": int(caps.get("video_daily_cap", DAILY_VIDEO_CAP) or DAILY_VIDEO_CAP),
+        "daily_linkedin_cap": int(caps.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP) or DAILY_LINKEDIN_CAP),
         "story_after_video": True,
         "carousel_after_video": True,
         "retention_focus": ["first_2s", "midpoint", "completion", "cta"],
+        "mode": _CURRENT_GROWTH_PLAN.get("mode", "steady"),
+        "best_platform": _CURRENT_GROWTH_PLAN.get("best_platform", "instagram"),
+        "priority_platforms": _CURRENT_GROWTH_PLAN.get("priority_platforms", enabled),
     }
     store_memory(
         {
@@ -171,6 +180,7 @@ def _build_cycle_radar(brand: dict, enabled: list[str]) -> None:
             "radar": _CURRENT_RADAR,
             "content_mix": _CURRENT_CONTENT_MIX,
             "winner_topics": _CURRENT_WINNERS,
+            "growth_plan": _CURRENT_GROWTH_PLAN,
             "updated_at": _CURRENT_RADAR.get("timestamp"),
         }
     )
@@ -188,12 +198,13 @@ def run_cycle() -> None:
         write_status_report([])
         return
 
-    _build_cycle_radar(brand, enabled)
+    growth_plan = build_growth_command_center(brand, enabled)
+    write_growth_command_center(brand, enabled)
+    _build_cycle_radar(brand, enabled, growth_plan)
     _patch_generation_helpers()
 
     schedule_weekly_digest_if_due(brand, enabled)
     send_weekly_telegram_summary_if_due()
-    write_status_dashboard()
     recover_failed_posts()
 
     try:
@@ -204,8 +215,11 @@ def run_cycle() -> None:
     video_platforms = [platform for platform in VIDEO_PLATFORMS if platform in enabled]
     text_platforms = [platform for platform in TEXT_PLATFORMS if platform in enabled]
 
-    if video_platforms:
-        video_limits = _split_quota(video_platforms, DAILY_VIDEO_CAP)
+    video_cap = int((growth_plan.get("caps") or {}).get("video_daily_cap", DAILY_VIDEO_CAP) or DAILY_VIDEO_CAP)
+    text_cap = int((growth_plan.get("caps") or {}).get("linkedin_daily_cap", DAILY_LINKEDIN_CAP) or DAILY_LINKEDIN_CAP)
+
+    if video_platforms and video_cap > 0:
+        video_limits = _split_quota(video_platforms, video_cap)
         video_brand = _apply_daily_limits(brand, video_limits)
         plan_daily_posts(
             video_brand,
@@ -213,13 +227,13 @@ def run_cycle() -> None:
             max_new_per_tick=sum(video_limits.values()),
         )
 
-    if text_platforms:
-        text_limits = {"linkedin": DAILY_LINKEDIN_CAP}
+    if text_platforms and text_cap > 0:
+        text_limits = {"linkedin": text_cap}
         text_brand = _apply_daily_limits(brand, text_limits)
         plan_daily_posts(
             text_brand,
             text_platforms,
-            max_new_per_tick=DAILY_LINKEDIN_CAP,
+            max_new_per_tick=text_cap,
         )
 
     publish_due_posts(brand, publishers)
@@ -246,6 +260,8 @@ def run_cycle() -> None:
     except Exception as exc:
         print(f"[Autopilot] Memory refresh atlandı: {exc}")
 
+    write_growth_command_center(brand, enabled)
+    write_status_dashboard()
     write_status_report(enabled)
 
 
