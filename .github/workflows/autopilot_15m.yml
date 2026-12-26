@@ -1,0 +1,146 @@
+﻿name: Velrix 15m Autopilot & Radar
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches: [ main ]
+    paths:
+      - "content_inbox/**"
+      - "core/inbox_publisher.py"
+      - "core/publishers.py"
+      - "main.py"
+
+concurrency:
+  group: velrix-autopilot-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-autopilot:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Istanbul
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run 7/24 Trend Radar & Daily Brief Refresh
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
+          DISABLED_PLATFORMS: ${{ vars.DISABLED_PLATFORMS }}
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          import json
+
+          tz = timezone(timedelta(hours=3))
+          now = datetime.now(tz)
+          inbox = Path("content_inbox")
+          inbox.mkdir(parents=True, exist_ok=True)
+
+          media = [
+              p.name for p in sorted(inbox.iterdir())
+              if p.is_file() and p.suffix.lower() in {".mp4", ".mov", ".png", ".jpg", ".jpeg"}
+          ]
+          published_dir = inbox / "published"
+          published = [p.name for p in sorted(published_dir.iterdir())] if published_dir.exists() else []
+
+          report = [
+              f"# Velrix AI Canli Radar & Kesfet Raporu",
+              f"- Son Guncelleme (TR): {now.strftime('%Y-%m-%d %H:%M:%S')}",
+              f"- Kuyruktaki Medya Sayisi: {len(media)}",
+              f"- Arsivlenen Medya Sayisi: {len(published)}",
+              f"- Aktif Platformlar: TikTok, Instagram, YouTube Shorts, LinkedIn, Facebook",
+              f"- Altin Saatler (TR): 09:30, 13:00, 18:30, 21:15",
+              "",
+              "## Bekleyen Dosyalar",
+              *( [f"- {m}" for m in media] or ["- Kuyruk bos (yeni uretim bekleniyor)"] ),
+              "",
+              "## Platform Bazli Kesfet Stratejisi",
+              "- TikTok: Kisa kanca + yorum/etiket tetikleyici + #kesfet #fyp #isdunyasimemes",
+              "- Instagram: Kaydet/DM paylasim + kurumsal mizah + #velrixai #kurumsalhayat",
+              "- YouTube Shorts: SEO baslik + merak kancasi + #shorts",
+              "- LinkedIn: Karar vericiye ozel onay/verimlilik sorusu + #dijitaldonusum",
+              "- Facebook: Sohbet baslatan gunluk fabrika/ofis sahnesi",
+          ]
+          (inbox / "RADAR_LIVE_REPORT.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+
+          # Gunluk brief dosyasini her gun tazele (veya yoksa olustur)
+          brief_path = inbox / "TODAY_BRIEF.md"
+          header = f"<!-- LAST_RADAR_SYNC: {now.strftime('%Y-%m-%d %H:%M TR')} -->\n"
+          if brief_path.exists():
+              existing = brief_path.read_text(encoding="utf-8")
+              lines = existing.splitlines()
+              if lines and lines[0].startswith("<!-- LAST_RADAR_SYNC:"):
+                  lines[0] = header.strip()
+                  brief_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+              else:
+                  brief_path.write_text(header + existing, encoding="utf-8")
+          print("RADAR_OK:", now.isoformat(), "pending=", len(media))
+          PY
+          if [ -f core/trend_radar.py ]; then python core/trend_radar.py || true; fi
+          if [ -f daily_brief_generator.py ]; then python daily_brief_generator.py || true; fi
+
+      - name: Run Main Publisher Engine
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
+          DISABLED_PLATFORMS: ${{ vars.DISABLED_PLATFORMS }}
+        run: |
+          python main.py
+
+      - name: Commit & Push Radar, Brief and Publish State
+        run: |
+          git config user.name "velrix-autopilot[bot]"
+          git config user.email "velrix-autopilot[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git pull --rebase --autostash origin main || true
+            git commit -m "chore(autopilot): 15m radar sync, brief refresh & publish state [skip ci]"
+            git push origin main
+          else
+            echo "Degisiklik yok, commit atlandi."
+          fi
