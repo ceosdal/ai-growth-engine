@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 23:47 TR
+**Son Güncelleme:** 2026-12-26 23:56 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1692
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 5 | 100% |
-| INSTAGRAM | 15 | 0 | 9 | 100% |
+| FACEBOOK | 14 | 0 | 6 | 100% |
+| INSTAGRAM | 15 | 0 | 11 | 100% |
 | LINKEDIN | 8 | 0 | 0 | 100% |
-| YOUTUBE | 16 | 0 | 5 | 100% |
+| YOUTUBE | 16 | 0 | 6 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -25,25 +25,25 @@
 | 2026-12-27 22:45 | INSTAGRAM | queued | Vardiya devir-tesliminde unutulan arıza ve ür | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 22:24 | INSTAGRAM | queued | Satın alma teklif onayı ve WhatsApp onay traf | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:23 | INSTAGRAM | queued | ERP ve Excel arasinda yapilan cift veri giris | 0 | 0 | 10 | executive_emerald |
+| 2026-12-27 22:13 | INSTAGRAM | queued | Makine arıza geçmişine hızlı erişim ve bakım- | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 20:54 | FACEBOOK | queued | Stok ve hammadde kritik eşik uyarılarının geç | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 20:49 | YOUTUBE | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 20:39 | YOUTUBE | queued | Üst yönetime giden haftalık raporların 2 gün  | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 20:25 | YOUTUBE | queued | ERP ve Excel arasinda yapilan cift veri giris | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 20:16 | YOUTUBE | queued | Haftalık patron raporu hazırlarken yaşanan Ex | 0 | 0 | 10 | crimson_alert |
+| 2026-12-27 20:11 | INSTAGRAM | queued | ERP ile Excel arasında yapılan çift veri giri | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 18:39 | FACEBOOK | queued | İrsaliye ve fatura eşleştirmesinde manuel kon | 0 | 0 | 10 | crimson_alert |
-| 2026-12-27 18:37 | INSTAGRAM | queued | Depo sayım farkı ve ERP-Excel çakışmasının Ve | 0 | 0 | 10 | industrial_amber |
-| 2026-12-27 18:09 | INSTAGRAM | queued | ISO ve kalite denetimi öncesi evrak toplama p | 0 | 0 | 10 | industrial_amber |
 
 ## En Güçlü Son Çıktılar
+- **INSTAGRAM** — ERP ile Excel arasında yapılan çift veri girişinin hata riski  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
+- **INSTAGRAM** — Makine arıza geçmişine hızlı erişim ve bakım-onarım formu akışının otomasyonu  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **FACEBOOK** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **YOUTUBE** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopuklukların Velrix AI ile otomasyonu  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — ERP ve Excel arasinda yapilan cift veri girisinin hata riski  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **INSTAGRAM** — ISO ve kalite denetimi öncesi evrak toplama paniğinin Velrix AI ile önlenmesi  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **FACEBOOK** — Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
@@ -51,29 +51,29 @@
 | :--- | :--- | :--- | :--- |
 | 2026-12-27 09:10 | INSTAGRAM | short_video | Vardiya devir-tesliminde eksik bilgi ve tekrar işler |
 | 2026-12-27 09:54 | YOUTUBE | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
+| 2026-12-27 12:23 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 | 2026-12-27 12:32 | INSTAGRAM | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar |
 | 2026-12-27 15:24 | INSTAGRAM | short_video | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | 2026-12-27 15:45 | FACEBOOK | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniğinin Velrix AI ile önlenmesi |
 | 2026-12-27 18:05 | FACEBOOK | short_video | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | 2026-12-27 18:08 | INSTAGRAM | short_video | Haftalık patron raporu ve Excel veri birleştirme kaosunun Velrix AI ile otomasyonu |
 | 2026-12-27 18:09 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesi evrak toplama paniğinin Velrix AI ile önlenmesi |
-| 2026-12-27 18:37 | INSTAGRAM | short_video | Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu |
-| 2026-12-27 18:39 | FACEBOOK | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
+| 2026-12-27 18:18 | YOUTUBE | short_video | Bakım ve parça taleplerinin WhatsApp gruplarında takılması ve onay süreçlerinin gecikmesi |
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 5 kez
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 5 kez
 - Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 4 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 3 kez
-- Depo sayım farkı ve ERP-Excel çakışmasının Velrix AI ile otomasyonu — 2 kez
+- ERP ile Excel arasında yapılan çift veri girişinin hata riski — 3 kez
+- Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi — 3 kez
 
 **Tekrarlayan hook formülleri:**
+- before_after — 19 kez
 - pattern_interrupt — 19 kez
-- before_after — 18 kez
-- diagnostic_question — 15 kez
-- myth_breaker — 15 kez
-- cost_comparison — 6 kez
+- diagnostic_question — 16 kez
+- myth_breaker — 16 kez
+- cost_comparison — 7 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
