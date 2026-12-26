@@ -306,7 +306,7 @@ def apply_trend_patch() -> None:
 
             growth_main.DAILY_VIDEO_TARGET = 6
             growth_main.DAILY_LINKEDIN_TARGET = 2
-            growth_main.VIDEO_PLATFORM_ORDER = ["tiktok", "instagram", "youtube", "facebook"]
+            growth_main.VIDEO_PLATFORM_ORDER = ["instagram", "youtube", "facebook"]
 
             original_plan_daily_posts = growth_main.plan_daily_posts
 

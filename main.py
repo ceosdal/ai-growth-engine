@@ -31,7 +31,7 @@ from core.weekly_digest import schedule_weekly_digest_if_due, send_weekly_telegr
 
 DAILY_VIDEO_TARGET = 4
 DAILY_LINKEDIN_TARGET = 1
-VIDEO_PLATFORM_ORDER = ["instagram", "youtube", "facebook", "tiktok"]
+VIDEO_PLATFORM_ORDER = ["instagram", "youtube", "facebook"]
 BANNED_PHRASES = [
     "devrim niteliğinde",
     "inanılmaz",

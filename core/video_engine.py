@@ -177,6 +177,7 @@ def _fallback_timings(text: str, duration: float) -> list[dict]:
 
 
 def _make_background(theme: dict) -> Image.Image:
+    return None  # Free mode: ucretli dis API kapatildi
     sw, sh = 108, 192
     small = Image.new("RGB", (sw, sh))
     px = small.load()
@@ -445,6 +446,7 @@ def _draw_dynamic_frame(base: Image.Image, theme: dict, progress: float, chunk: 
 
 
 def _fetch_ai_background(scene: dict, width: int, height: int):
+    return None  # Free mode: ucretli dis API kapatildi
     """Sifir API key ile sahneye ozel dikey sinematik AI arka plan gorseli indirir."""
     import random as _rnd
     import urllib.parse
