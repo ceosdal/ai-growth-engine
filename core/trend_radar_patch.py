@@ -236,6 +236,16 @@ def build_competitor_signals(brand: dict[str, Any], limit: int = 10) -> list[str
 
 
 def build_live_trend_prompt_block(brand: dict[str, Any], limit: int = DEFAULT_LIMIT) -> str:
+    social_trends = _fetch_free_social_trends(limit=10)
+    social_block = "\n".join(f"- {s}" for s in social_trends)
+    duolingo_rule = (
+        "\nSTRATEJI (%70 VIRAL EGLENCE / %30 B2B MUSTERI):\n"
+        "- Duolingo tarzi cesur, esprili, insani ve akilda kalici bir ton kullan.\n"
+        "- Musteri olmayan izleyicinin bile gulup arkadasina atacagi, kaydedecegi ve yorum yapacagi kancalar yaz.\n"
+        "- Yukaridaki guncel Turkiye sosyal medya / TikTok / Instagram / Reddit trendlerinden en uygununu ofis, Excel, WhatsApp, patron veya yapay zeka mizahiyla harmanla.\n"
+        "- Her icerikte hem kesfet icin yuksek merak uyandir hem de markanin uzmanligini sezdir.\n"
+    )
+
     trend_signals = build_trend_signals(brand, limit=limit)
     competitor_signals = build_competitor_signals(brand, limit=max(6, min(limit, 10)))
 
@@ -258,7 +268,7 @@ def build_live_trend_prompt_block(brand: dict[str, Any], limit: int = DEFAULT_LI
             "- Tekrar riski tasiyan konu acilarindan kaçın; son 14 gunde kullanılan basliklara cok benzer olani uretme.",
         ]
     )
-    return "\n".join(lines)
+    return "\n".join(lines) + ("\n\nCANLI SOSYAL MEDYA TRENDLERI:\n" + social_block if social_block else "") + duolingo_rule
 
 
 def apply_trend_radar_patch() -> None:
@@ -290,3 +300,53 @@ def apply_trend_radar_patch() -> None:
     intelligence_suite.build_trend_signals = patched_build_trend_signals  # type: ignore[assignment]
     intelligence_suite.build_competitor_signals = patched_build_competitor_signals  # type: ignore[assignment]
     brain._velrix_trend_radar_patch_applied = True  # type: ignore[attr-defined]
+
+
+
+def _fetch_free_social_trends(limit: int = 12) -> list[str]:
+    """API anahtari olmadan 7/24 acik kaynaklardan Turkiye sosyal medya & viral trendlerini toplar."""
+    import xml.etree.ElementTree as ET
+    results: list[str] = []
+    headers = {"User-Agent": USER_AGENT}
+
+    rss_urls = [
+        ("GTrends", "https://trends.google.com/trending/rss?geo=TR"),
+        ("TikTok/IG", "https://news.google.com/rss/search?q=tiktok+trend+OR+instagram+reels+OR+viral+oldu&hl=tr&gl=TR&ceid=TR:tr"),
+        ("Tech/Is", "https://news.google.com/rss/search?q=yapay+zeka+OR+ofis+OR+fabrika+trend&hl=tr&gl=TR&ceid=TR:tr"),
+    ]
+    for tag, url in rss_urls:
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.ok:
+                root = ET.fromstring(resp.content)
+                for item in root.findall(".//item")[:5]:
+                    title = _clean(item.findtext("title") or "")
+                    if title:
+                        results.append(f"[{tag}] {title}")
+        except Exception:
+            pass
+
+    for sub in ("Turkey", "teknoloji"):
+        try:
+            resp = requests.get(
+                f"https://www.reddit.com/r/{sub}/hot.json?limit=4",
+                headers={"User-Agent": "velrix-growth-radar/1.0 (by /u/velrix)"},
+                timeout=10,
+            )
+            if resp.ok:
+                children = (resp.json().get("data") or {}).get("children") or []
+                for ch in children:
+                    title = _clean((ch.get("data") or {}).get("title") or "")
+                    if title and len(title) > 8:
+                        results.append(f"[Reddit/{sub}] {title}")
+        except Exception:
+            pass
+
+    seen = set()
+    uniq = []
+    for r in results:
+        k = r.lower()
+        if k not in seen:
+            seen.add(k)
+            uniq.append(r)
+    return uniq[:limit]
