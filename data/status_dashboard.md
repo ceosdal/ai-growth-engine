@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 20:46 TR
+**Son Güncelleme:** 2026-12-26 21:01 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1623
@@ -23,7 +23,7 @@
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | 2026-12-26 22:38 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | cyber_slate |
-| 2026-12-26 20:28 | TIKTOK | failed | ERP ve Excel arasında yapılan çift veri giriş | 0 | 0 | 10 | industrial_amber |
+| 2026-12-26 21:01 | TIKTOK | failed | ERP ve Excel arasında yapılan çift veri giriş | 0 | 0 | 10 | industrial_amber |
 | 2026-12-26 19:15 | TIKTOK | failed | Vardiya devir-tesliminde eksik aktarılan krit | 0 | 0 | 10 | crimson_alert |
 | 2026-12-26 18:01 | TIKTOK | failed | WhatsApp onay trafiğinin operasyonel yükü | 0 | 0 | 10 | executive_emerald |
 | 2026-12-26 13:46 | LINKEDIN | published | Satın alma ve tedarikçi teklif karşılaştırmas | 0 | 0 | 10 | cyber_slate |
@@ -53,7 +53,7 @@
 | 2026-12-26 22:38 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 
 ## Son Başarısız Gönderiler
-- `2026-12-26 20:28` **TIKTOK** — ERP ve Excel arasında yapılan çift veri girişinin hata riski ve çözüm  \n  401 Client Error: Unauthorized for url: https://open.tiktokapis.com/v2/post/publish/video/init/
+- `2026-12-26 21:01` **TIKTOK** — ERP ve Excel arasında yapılan çift veri girişinin hata riski ve çözüm  \n  401 Client Error: Unauthorized for url: https://open.tiktokapis.com/v2/post/publish/video/init/
 - `2026-12-26 19:15` **TIKTOK** — Vardiya devir-tesliminde eksik aktarılan kritik bilgiler ve tekrar eden üretim duruşları  \n  401 Client Error: Unauthorized for url: https://open.tiktokapis.com/v2/post/publish/video/init/
 - `2026-12-26 18:01` **TIKTOK** — WhatsApp onay trafiğinin operasyonel yükü  \n  401 Client Error: Unauthorized for url: https://open.tiktokapis.com/v2/post/publish/video/init/
 - `2026-12-26 09:31` **TIKTOK** — ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği  \n  401 Client Error: Unauthorized for url: https://open.tiktokapis.com/v2/post/publish/inbox/video/init/
