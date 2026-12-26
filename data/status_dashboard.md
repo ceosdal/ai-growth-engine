@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 00:16 TR
+**Son Güncelleme:** 2026-12-27 00:32 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1692
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 10 | 100% |
-| INSTAGRAM | 15 | 0 | 19 | 100% |
+| FACEBOOK | 14 | 0 | 11 | 100% |
+| INSTAGRAM | 15 | 0 | 21 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 10 | 100% |
+| YOUTUBE | 16 | 0 | 11 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -28,18 +28,18 @@
 | 2026-12-27 22:37 | INSTAGRAM | queued | WhatsApp gruplarında onay bekleyen bakım ve p | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 22:24 | INSTAGRAM | queued | Satın alma teklif onayı ve WhatsApp onay traf | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:23 | INSTAGRAM | queued | ERP ve Excel arasinda yapilan cift veri giris | 0 | 0 | 10 | executive_emerald |
+| 2026-12-27 22:14 | INSTAGRAM | queued | Haftalık patron raporlarının manuel hazırlanm | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 22:13 | INSTAGRAM | queued | Makine arıza geçmişine hızlı erişim ve bakım- | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:08 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 20:54 | FACEBOOK | queued | Stok ve hammadde kritik eşik uyarılarının geç | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 20:49 | YOUTUBE | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | cyber_slate |
-| 2026-12-27 20:45 | YOUTUBE | queued | Haftalık patron raporlarının manuel hazırlanm | 0 | 0 | 10 | crimson_alert |
 
 ## En Güçlü Son Çıktılar
+- **INSTAGRAM** — Haftalık patron raporlarının manuel hazırlanmasındaki veri darboğazı ve otomasyonu  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **YOUTUBE** — Haftalık patron raporlarının manuel hazırlanmasındaki veri darboğazı  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopuklukların Velrix AI ile otomasyonu  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
@@ -49,6 +49,7 @@
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
+| 2026-12-27 07:04 | INSTAGRAM | short_video | Vardiya devir raporları ve operasyonel bilgi aktarımının tek merkezde otomatikleştirilmesi |
 | 2026-12-27 07:52 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesi belge toplama kaosu |
 | 2026-12-27 09:10 | INSTAGRAM | short_video | Vardiya devir-tesliminde eksik bilgi ve tekrar işler |
 | 2026-12-27 09:52 | INSTAGRAM | short_video | Satın alma tekliflerinin onay ve tedarikçi eşleştirme sürecinin otomatikleştirilmesi |
@@ -58,22 +59,21 @@
 | 2026-12-27 12:23 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 | 2026-12-27 12:32 | INSTAGRAM | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar |
 | 2026-12-27 15:16 | LINKEDIN | text_post | Tedarikçi termin gecikmelerinin operasyona etkileri ve otomatik takip çözümü |
-| 2026-12-27 15:24 | INSTAGRAM | short_video | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 8 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 6 kez
 - Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 5 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 4 kez
 - ERP ile Excel arasında yapılan çift veri girişinin hata riski — 3 kez
-- ISO ve kalite denetimi öncesi belge toplama kaosu — 3 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 24 kez
-- before_after — 22 kez
+- pattern_interrupt — 26 kez
+- before_after — 23 kez
 - diagnostic_question — 20 kez
 - myth_breaker — 20 kez
-- cost_comparison — 8 kez
+- cost_comparison — 9 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
