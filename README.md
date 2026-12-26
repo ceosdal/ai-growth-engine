@@ -11,6 +11,7 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - Uses a director gate to compare multiple variants and keep the strongest one
 - Uses a novelty gate to avoid repeated angles and push fresh variants higher
 - Runs a growth command center that sets mode, caps, and experiment plans from performance
+- Applies a platform playbook layer so each platform gets its own tempo, theme, CTA, and editing language
 - Applies a premium video quality layer for cleaner renders, more natural narration, and better final export polish
 - Queues content before publishing
 - Publishes to enabled platforms when credentials are ready
@@ -61,6 +62,7 @@ python autopilot.py
 - `core/agency_patch.py` — higher-end editorial layer and render controls
 - `core/director_gate.py` — variant selection and quality scoring
 - `core/novelty_gate.py` — novelty scoring and anti-repeat selection
+- `core/platform_playbook_patch.py` — platform-specific tempo, theme, audio, and CTA rules
 - `core/video_quality_patch.py` — premium render preset, narration, and export polish
 - `core/growth_command_center.py` — adaptive caps, priorities, and experiment planning
 - `core/status_dashboard.py` — health, quality, and repetition dashboard
