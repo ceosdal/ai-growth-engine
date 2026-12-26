@@ -32,6 +32,32 @@
     "Before-after süreç dönüşümleri",
     "Hızlı süreç teşhisi ve ücretsiz analiz çağrısı"
   ],
+  "content_mix": {
+    "weekly_ratio": {
+      "educational": 0.35,
+      "proof": 0.25,
+      "trend_jack": 0.15,
+      "behind_the_scenes": 0.1,
+      "cta": 0.15
+    },
+    "daily_variation": ["video", "story", "carousel", "text_post"]
+  },
+  "approval_policy": {
+    "default_mode": "draft_first",
+    "requires_hook_check": true,
+    "requires_cta_check": true,
+    "requires_visual_check": true,
+    "reject_if_repetitive": true,
+    "reject_if_over_22_seconds": true
+  },
+  "operating_principles": [
+    "Dry-run first, live second",
+    "Queue first, publish later",
+    "Avoid repetitive templates",
+    "Keep the cadence human",
+    "Measure hooks, formats, slots, and CTA results",
+    "Optimize for legitimate audience growth"
+  ],
   "rss_feeds": [
     "https://news.google.com/rss/search?q=sanayi+yapay+zeka+otomasyon&hl=tr&gl=TR&ceid=TR:tr",
     "https://news.google.com/rss/search?q=uretim+dijital+donusum+fabrika&hl=tr&gl=TR&ceid=TR:tr",
