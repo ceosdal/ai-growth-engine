@@ -11,6 +11,7 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - Uses a director gate to compare multiple variants and keep the strongest one
 - Uses a novelty gate to avoid repeated angles and push fresh variants higher
 - Runs a growth command center that sets mode, caps, and experiment plans from performance
+- Applies a premium video quality layer for cleaner renders, more natural narration, and better final export polish
 - Queues content before publishing
 - Publishes to enabled platforms when credentials are ready
 - Collects metrics and improves future output
@@ -29,6 +30,9 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - `VELRIX_SURGE_MODE=auto` lets the system choose explore / steady / surge mode
 - `VELRIX_MAX_VIDEO_CAP` and `VELRIX_MAX_LINKEDIN_CAP` cap daily output safely
 - `VELRIX_VARIANT_POOL` controls how many candidates are compared per post
+- `VELRIX_VIDEO_THEME` overrides the premium render theme when needed
+- `VELRIX_VIDEO_EXPORT_PRESET=slow` and `VELRIX_VIDEO_EXPORT_CRF=18` control final encode quality
+- `VELRIX_VIDEO_SHARPEN=1` and `VELRIX_VIDEO_DENOISE=1` keep exports crisp and clean
 - The growth command center writes `data/growth_command_center.md` and `data/growth_command_center.json`
 
 ## Quick start
@@ -57,6 +61,7 @@ python autopilot.py
 - `core/agency_patch.py` — higher-end editorial layer and render controls
 - `core/director_gate.py` — variant selection and quality scoring
 - `core/novelty_gate.py` — novelty scoring and anti-repeat selection
+- `core/video_quality_patch.py` — premium render preset, narration, and export polish
 - `core/growth_command_center.py` — adaptive caps, priorities, and experiment planning
 - `core/status_dashboard.py` — health, quality, and repetition dashboard
 - `core/public_readiness.py` — preflight checks
@@ -93,5 +98,12 @@ python autopilot.py
 - `VELRIX_MAX_VIDEO_CAP=6`
 - `VELRIX_MAX_LINKEDIN_CAP=2`
 - `VELRIX_VARIANT_POOL=3`
+- `VELRIX_VIDEO_THEME=executive_emerald`
+- `VELRIX_VIDEO_EXPORT_PRESET=slow`
+- `VELRIX_VIDEO_EXPORT_CRF=18`
+- `VELRIX_VIDEO_EXPORT_AUDIO_KBPS=160`
+- `VELRIX_VIDEO_SHARPEN=1`
+- `VELRIX_VIDEO_DENOISE=1`
+- `VELRIX_VIDEO_AUDIO_COMPRESS=1`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
