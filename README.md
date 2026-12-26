@@ -1,0 +1,73 @@
+# Velrix AI Growth Engine
+
+Automated content planning, video generation, publishing, and analytics for Velrix AI.
+
+## What it does
+
+- Builds daily content plans from live trend signals
+- Generates short-form video and text drafts
+- Tightens hooks, captions, visuals, and CTA rules
+- Queues content before publishing
+- Publishes to enabled platforms when credentials are ready
+- Collects metrics and improves future output
+
+## Public-ready defaults
+
+- YouTube privacy defaults to `public`
+- TikTok privacy defaults to `PUBLIC_TO_EVERYONE`
+- Instagram Reels uses `share_to_feed=true`
+- LinkedIn posts publish with `visibility: PUBLIC`
+
+## Quick start
+
+1. Copy `.env.example` to `.env` and fill in the required secrets.
+2. Verify readiness:
+
+```bash
+python -m core.public_readiness
+```
+
+3. Run the autopilot:
+
+```bash
+python autopilot.py
+```
+
+## Main files
+
+- `autopilot.py` — orchestration layer
+- `main.py` — planning, publishing, scheduling, state handling
+- `core/publishers.py` — platform adapters
+- `core/content_factory.py` — content tightening
+- `core/trend_patch.py` — content and cadence patching
+- `core/tiktok_patch.py` — TikTok direct-post behavior
+- `core/public_readiness.py` — preflight checks
+- `brand_memory.json` — content policy and cadence
+- `docs/VELRIX_GROWTH_AUTOPILOT_BLUEPRINT.md` — architecture blueprint
+- `docs/VELRIX_GROWTH_API_SPEC.md` — internal API ideas
+- `docs/VELRIX_GROWTH_RUNBOOK.md` — run instructions and checks
+
+## Required secrets
+
+- `YOUTUBE_CLIENT_ID`
+- `YOUTUBE_CLIENT_SECRET`
+- `YOUTUBE_REFRESH_TOKEN`
+- `META_ACCESS_TOKEN`
+- `IG_BUSINESS_ID`
+- `FB_PAGE_ACCESS_TOKEN`
+- `FB_PAGE_ID`
+- `LINKEDIN_ACCESS_TOKEN`
+- `LINKEDIN_PERSON_URN`
+- `LINKEDIN_API_VERSION`
+- `TIKTOK_CLIENT_KEY`
+- `TIKTOK_CLIENT_SECRET`
+- `TIKTOK_ACCESS_TOKEN`
+- `TIKTOK_REFRESH_TOKEN`
+- `TIKTOK_OPEN_ID`
+
+## Optional values
+
+- `YOUTUBE_PRIVACY_STATUS=public`
+- `TIKTOK_PRIVACY_LEVEL=PUBLIC_TO_EVERYONE`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL`
