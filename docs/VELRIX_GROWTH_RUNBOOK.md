@@ -31,6 +31,7 @@ That run should:
 - `core/content_factory.py` — quality and format tightening.
 - `core/trend_patch.py` — content and cadence patching.
 - `core/tiktok_patch.py` — TikTok direct-public-post behavior.
+- `core/public_readiness.py` — preflight checks for required publishers and public defaults.
 - `brand_memory.json` — brand policy, content rules, cadence, and limits.
 - `.github/workflows/autopilot.yml` — GitHub Actions entrypoint.
 
@@ -77,6 +78,7 @@ If a platform still publishes privately or as a draft, the first thing to check 
 
 Before trusting a run, verify all of these:
 
+- `python -m core.public_readiness` prints at least one active publisher.
 - `python autopilot.py` starts without import errors.
 - `autopilot.py` prints at least one active publisher.
 - `brand_memory.json` still contains the 20–22 second video cap.
