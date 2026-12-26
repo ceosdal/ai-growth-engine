@@ -1,7 +1,6 @@
 ﻿from __future__ import annotations
 
 import json
-import os
 import shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,9 +8,56 @@ from typing import Any
 
 INBOX_DIR = Path("content_inbox")
 PUBLISHED_DIR = INBOX_DIR / "published"
+STATE_FILE = INBOX_DIR / "publish_log.json"
 TR_TZ = timezone(timedelta(hours=3))
 
 MEDIA_EXTS = {".mp4", ".mov", ".png", ".jpg", ".jpeg"}
+
+# Turkiye'de en aktif 4 insan slotu (saat, dakika)
+PRIME_SLOTS_TR = [(9, 30), (13, 0), (18, 30), (21, 15)]
+MIN_GAP_MINUTES = 150  # iki paylasim arasi en az 2.5 saat
+
+
+def _load_log() -> dict[str, Any]:
+    if STATE_FILE.exists():
+        try:
+            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"last_published_at": None, "history": []}
+
+
+def _save_log(data: dict[str, Any]) -> None:
+    INBOX_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def can_publish_now(now_tr: datetime | None = None, force: bool = False) -> tuple[bool, str]:
+    """Gercek bir insan gibi paylasim yapar: slot kontrolu + minimum ara suresi."""
+    if force:
+        return True, "forced"
+    now = now_tr or datetime.now(TR_TZ)
+    log = _load_log()
+
+    last_iso = log.get("last_published_at")
+    if last_iso:
+        try:
+            last_dt = datetime.fromisoformat(last_iso)
+            if last_dt.tzinfo is None:
+                last_dt = last_dt.replace(tzinfo=TR_TZ)
+            diff_min = (now - last_dt).total_seconds() / 60.0
+            if diff_min < MIN_GAP_MINUTES:
+                return False, f"Son paylasimdan {int(diff_min)} dk gecti (min {MIN_GAP_MINUTES} dk)."
+        except Exception:
+            pass
+
+    # En yakin aktif saat penceresinde miyiz? (±35 dk)
+    for hh, mm in PRIME_SLOTS_TR:
+        slot_dt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if abs((now - slot_dt).total_seconds()) <= 35 * 60:
+            return True, f"Aktif slot {hh:02d}:{mm:02d} TR"
+
+    return False, f"Su an ({now.strftime('%H:%M')} TR) aktif paylasim slotu disinda."
 
 
 def _clean_title_from_filename(name: str) -> str:
@@ -33,18 +79,19 @@ def _build_viral_caption(title: str, kind: str) -> tuple[str, list[str]]:
         "#fabrika",
         "#kurumsalhayat",
         "#kesfet",
+        "#turkiye",
     ]
     if kind == "video":
         caption = (
             f"{title} 😅\n\n"
             "2026'da hâlâ aynı döngüdeysen bu videoyu ofisteki tek mantıklı arkadaşına gönder.\n"
-            "Biz bunları tek akışta otomatikleştiriyoruz.\n\n"
+            "Biz bu kaosu tek akışta otomatikleştiriyoruz.\n\n"
             "Sizde de böyleyse yoruma 'EXCEL' yaz, örnek akışı DM'den atalım."
         )
     else:
         caption = (
             f"{title} — 2026'da hâlâ böyle mi ilerliyoruz?\n\n"
-            "Sorun ekipte değil; manuel onay ve dağınık dosyalarda.\n"
+            "Sorun ekipte değil; manuel onay, WhatsApp grupları ve dağınık dosyalarda.\n"
             "Kaydet, pazartesi toplantısında masaya koyarsın.\n\n"
             "Yoruma 'ANALİZ' yaz, hangi süreçleriniz otomatikleşir bakalım."
         )
@@ -54,15 +101,16 @@ def _build_viral_caption(title: str, kind: str) -> tuple[str, list[str]]:
 def list_pending_inbox_files() -> list[Path]:
     if not INBOX_DIR.exists():
         return []
-    files = [
+    return [
         p for p in sorted(INBOX_DIR.iterdir())
         if p.is_file() and p.suffix.lower() in MEDIA_EXTS
     ]
-    return files
 
 
-def scan_and_report_inbox() -> dict[str, Any]:
+def scan_and_report_inbox(single_item_only: bool = True) -> dict[str, Any]:
     pending = list_pending_inbox_files()
+    if single_item_only and pending:
+        pending = pending[:1]  # Insan gibi her slotta 1 icerik
     items = []
     for p in pending:
         kind = "video" if p.suffix.lower() in {".mp4", ".mov"} else "image"
@@ -83,6 +131,14 @@ def scan_and_report_inbox() -> dict[str, Any]:
 
 def mark_as_published(path: Path) -> Path:
     PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
-    target = PUBLISHED_DIR / f"{datetime.now(TR_TZ).strftime('%Y%m%d_%H%M%S')}_{path.name}"
+    now = datetime.now(TR_TZ)
+    target = PUBLISHED_DIR / f"{now.strftime('%Y%m%d_%H%M%S')}_{path.name}"
     shutil.move(str(path), str(target))
+
+    log = _load_log()
+    log["last_published_at"] = now.isoformat()
+    log["history"] = (log.get("history") or [])[-49:] + [
+        {"file": path.name, "published_at": now.isoformat()}
+    ]
+    _save_log(log)
     return target

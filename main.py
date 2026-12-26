@@ -22,7 +22,7 @@ from core.analytics_optimizer import (
 )
 from core.brain import generate_b2b_video_package, generate_linkedin_post
 from core.carousel_engine import render_carousel
-from core.inbox_publisher import scan_and_report_inbox, mark_as_published
+from core.inbox_publisher import scan_and_report_inbox, mark_as_published, can_publish_now
 from core.comment_responder import process_comments, send_telegram_alert
 from core.publishers import get_enabled_publishers
 from core.status_dashboard import write_status_dashboard
@@ -376,8 +376,13 @@ def _render_instagram_carousel(pub, brand: dict, row: dict, payload: dict, hasht
 
 
 def publish_inbox_files(brand: dict, publishers: dict) -> int:
-    """content_inbox/ icindeki gercek ChatGPT/Gemini/Veo video ve gorsellerini oncelikli yayinlar."""
-    report = scan_and_report_inbox()
+    """content_inbox/ icindeki gercek ChatGPT/Gemini/Veo video ve gorsellerini insan gibi slotlara yayarak yayinlar."""
+    ok, reason = can_publish_now()
+    if not ok:
+        print(f"[Inbox Slot] Beklemede: {reason}")
+        return 0
+    print(f"[Inbox Slot] Yayin penceresi acik: {reason}")
+    report = scan_and_report_inbox(single_item_only=True)
     items = report.get("items", [])
     if not items:
         return 0
