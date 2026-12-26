@@ -25,3 +25,7 @@ def generate_b2b_video_package(
     ]
 
     # ... existing code continues unchanged ...
+
+
+def generate_linkedin_post(*args, **kwargs):
+    return generate_b2b_video_package(*args, **kwargs)
