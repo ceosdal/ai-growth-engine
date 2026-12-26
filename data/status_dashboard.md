@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 09:01 TR
+**Son Güncelleme:** 2026-12-26 09:16 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1422
-- **Toplam Etkileşim:** 81 (❤️ 0 | 💬 81 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1434
+- **Toplam Etkileşim:** 82 (❤️ 0 | 💬 82 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
@@ -13,18 +13,18 @@
 | FACEBOOK | 12 | 0 | 1 | 100% |
 | INSTAGRAM | 12 | 0 | 1 | 100% |
 | LINKEDIN | 7 | 0 | 1 | 100% |
-| TIKTOK | 1 | 4 | 1 | 20% |
+| TIKTOK | 1 | 5 | 0 | 17% |
 | YOUTUBE | 15 | 0 | 0 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-26 08:35 | TIKTOK | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
 | 2026-12-26 12:52 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 | 2026-12-26 12:54 | LINKEDIN | text_post | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | 2026-12-26 22:38 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 
 ## Son Başarısız Gönderiler
+- `2026-12-26 08:35` **TIKTOK** — ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği
 - `2026-12-25 23:31` **TIKTOK** — Haftalık raporlama süreçlerinde Excel ve ERP verilerinin manuel birleştirilmesinin yarattığı zaman kaybı ve otomasyon çözümü.
 - `2026-12-25 21:31` **TIKTOK** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının duruşlara yol açması
 - `2026-12-25 18:31` **TIKTOK** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması ve tek merkezli otomasyon
