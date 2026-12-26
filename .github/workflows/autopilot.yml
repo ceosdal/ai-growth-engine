@@ -45,6 +45,12 @@ jobs:
 
       - name: Public readiness check
         env:
+          VELRIX_FAST_MODE: "1"
+          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "2"
+          VELRIX_PUBLISH_LIMIT_PER_TICK: "1"
+          VELRIX_RECOVER_LIMIT_PER_TICK: "1"
+          VELRIX_SKIP_COMMENTS_IN_FAST_MODE: "1"
+          VELRIX_SKIP_WEEKLY_IN_FAST_MODE: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -70,6 +76,12 @@ jobs:
 
       - name: Otopilot çalıştır
         env:
+          VELRIX_FAST_MODE: "1"
+          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "2"
+          VELRIX_PUBLISH_LIMIT_PER_TICK: "1"
+          VELRIX_RECOVER_LIMIT_PER_TICK: "1"
+          VELRIX_SKIP_COMMENTS_IN_FAST_MODE: "1"
+          VELRIX_SKIP_WEEKLY_IN_FAST_MODE: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
