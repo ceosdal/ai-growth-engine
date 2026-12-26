@@ -9,9 +9,11 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - Tightens hooks, captions, visuals, and CTA rules
 - Adds an agency-style editorial layer for more premium outputs
 - Uses a director gate to compare multiple variants and keep the strongest one
+- Uses a novelty gate to avoid repeated angles and push fresh variants higher
 - Queues content before publishing
 - Publishes to enabled platforms when credentials are ready
 - Collects metrics and improves future output
+- Writes a health dashboard with quality, novelty, and repetition signals
 
 ## Public-ready defaults
 
@@ -46,6 +48,8 @@ python autopilot.py
 - `core/tiktok_patch.py` — TikTok direct-post behavior
 - `core/agency_patch.py` — higher-end editorial layer and render controls
 - `core/director_gate.py` — variant selection and quality scoring
+- `core/novelty_gate.py` — novelty scoring and anti-repeat selection
+- `core/status_dashboard.py` — health, quality, and repetition dashboard
 - `core/public_readiness.py` — preflight checks
 - `brand_memory.json` — content policy and cadence
 - `docs/VELRIX_GROWTH_AUTOPILOT_BLUEPRINT.md` — architecture blueprint
