@@ -33,7 +33,7 @@ class YouTubePublisher:
         self.client_id = _env("YOUTUBE_CLIENT_ID")
         self.client_secret = _env("YOUTUBE_CLIENT_SECRET")
         self.refresh_token = _env("YOUTUBE_REFRESH_TOKEN")
-        self.privacy_status = _env("YOUTUBE_PRIVACY_STATUS", "public") or "public"
+        self.privacy_status = _env("YOUTUBE_PRIVACY_STATUS") or "public"
         self._access_token: str | None = None
         self._channel_id: str | None = None
 
@@ -105,7 +105,7 @@ class YouTubePublisher:
                     "defaultLanguage": "tr",
                 },
                 "status": {
-                    "privacyStatus": self.privacy_status,
+                    "privacyStatus": self.privacy_status or "public",
                     "selfDeclaredMadeForKids": False,
                 },
             },
@@ -741,10 +741,14 @@ class TikTokPublisher:
         self.refresh_token = payload.get("refresh_token", self.refresh_token)
         return payload
 
+    def _creator_privacy_level(self) -> str:
+        preferred = _env("TIKTOK_PRIVACY_LEVEL", "PUBLIC_TO_EVERYONE") or "PUBLIC_TO_EVERYONE"
+        return preferred
+
     def publish_video(self, video_path, title="", caption="", hashtags=None, **kwargs):
         tags = " ".join(f"#{t.lstrip('#')}" for t in (hashtags or []))
         full_caption = _join_text(title, caption, tags)
-        res = self.upload_video(str(video_path), full_caption, direct_post=False)
+        res = self.upload_video(str(video_path), full_caption, direct_post=True, privacy_level=self._creator_privacy_level())
         return res.get("publish_id", res)
 
     def upload_video(
