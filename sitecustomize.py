@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 try:
+    from core.trend_radar_patch import apply_trend_radar_patch
     from core.trend_patch import apply_trend_patch
     from core.tiktok_patch import apply_tiktok_patch
     from core.agency_patch import apply_agency_patch
@@ -12,6 +13,7 @@ try:
     from core.youtube_thumbnail_patch import apply_youtube_thumbnail_patch
     from core.fast_mode_patch import apply_fast_mode_patch
 
+    apply_trend_radar_patch()
     apply_trend_patch()
     apply_tiktok_patch()
     apply_agency_patch()
