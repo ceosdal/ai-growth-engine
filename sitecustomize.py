@@ -7,6 +7,7 @@ try:
     from core.director_gate import apply_director_gate
     from core.novelty_gate import apply_novelty_gate
     from core.video_quality_patch import apply_video_quality_patch
+    from core.platform_playbook_patch import apply_platform_playbook_patch
 
     apply_trend_patch()
     apply_tiktok_patch()
@@ -14,6 +15,7 @@ try:
     apply_director_gate()
     apply_novelty_gate()
     apply_video_quality_patch()
+    apply_platform_playbook_patch()
 except Exception:
     # If the patch cannot be applied, keep the original behavior.
     pass
