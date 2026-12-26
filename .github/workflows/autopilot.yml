@@ -45,12 +45,14 @@ jobs:
 
       - name: Public readiness check
         env:
+          PYTHONUNBUFFERED: "1"
           VELRIX_FAST_MODE: "1"
-          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "2"
+          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "1"
           VELRIX_PUBLISH_LIMIT_PER_TICK: "1"
           VELRIX_RECOVER_LIMIT_PER_TICK: "1"
           VELRIX_SKIP_COMMENTS_IN_FAST_MODE: "1"
           VELRIX_SKIP_WEEKLY_IN_FAST_MODE: "1"
+          VELRIX_SKIP_MEMORY_REFRESH_IN_FAST_MODE: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -72,16 +74,18 @@ jobs:
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
           TIKTOK_OPEN_ID: ${{ secrets.TIKTOK_OPEN_ID }}
           TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL || 'PUBLIC_TO_EVERYONE' }}
-        run: python -m core.public_readiness
+        run: python -u -m core.public_readiness
 
       - name: Otopilot çalıştır
         env:
+          PYTHONUNBUFFERED: "1"
           VELRIX_FAST_MODE: "1"
-          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "2"
+          VELRIX_MAX_PLANNED_POSTS_PER_TICK: "1"
           VELRIX_PUBLISH_LIMIT_PER_TICK: "1"
           VELRIX_RECOVER_LIMIT_PER_TICK: "1"
           VELRIX_SKIP_COMMENTS_IN_FAST_MODE: "1"
           VELRIX_SKIP_WEEKLY_IN_FAST_MODE: "1"
+          VELRIX_SKIP_MEMORY_REFRESH_IN_FAST_MODE: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -103,7 +107,7 @@ jobs:
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
           TIKTOK_OPEN_ID: ${{ secrets.TIKTOK_OPEN_ID }}
           TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL || 'PUBLIC_TO_EVERYONE' }}
-        run: python autopilot.py
+        run: python -u autopilot.py
 
       - name: Öğrenilen analiz ve hafızayı kaydet
         run: |
