@@ -10,6 +10,7 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - Adds an agency-style editorial layer for more premium outputs
 - Uses a director gate to compare multiple variants and keep the strongest one
 - Uses a novelty gate to avoid repeated angles and push fresh variants higher
+- Runs a growth command center that sets mode, caps, and experiment plans from performance
 - Queues content before publishing
 - Publishes to enabled platforms when credentials are ready
 - Collects metrics and improves future output
@@ -22,6 +23,13 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - Instagram Reels uses `share_to_feed=true`
 - LinkedIn posts publish with `visibility: PUBLIC`
 - AI background generation is off by default for cleaner, more consistent visuals
+
+## Growth controls
+
+- `VELRIX_SURGE_MODE=auto` lets the system choose explore / steady / surge mode
+- `VELRIX_MAX_VIDEO_CAP` and `VELRIX_MAX_LINKEDIN_CAP` cap daily output safely
+- `VELRIX_VARIANT_POOL` controls how many candidates are compared per post
+- The growth command center writes `data/growth_command_center.md` and `data/growth_command_center.json`
 
 ## Quick start
 
@@ -49,6 +57,7 @@ python autopilot.py
 - `core/agency_patch.py` — higher-end editorial layer and render controls
 - `core/director_gate.py` — variant selection and quality scoring
 - `core/novelty_gate.py` — novelty scoring and anti-repeat selection
+- `core/growth_command_center.py` — adaptive caps, priorities, and experiment planning
 - `core/status_dashboard.py` — health, quality, and repetition dashboard
 - `core/public_readiness.py` — preflight checks
 - `brand_memory.json` — content policy and cadence
@@ -80,5 +89,9 @@ python autopilot.py
 - `YOUTUBE_PRIVACY_STATUS=public`
 - `TIKTOK_PRIVACY_LEVEL=PUBLIC_TO_EVERYONE`
 - `VELRIX_ENABLE_AI_BACKGROUND=0`
+- `VELRIX_SURGE_MODE=auto`
+- `VELRIX_MAX_VIDEO_CAP=6`
+- `VELRIX_MAX_LINKEDIN_CAP=2`
+- `VELRIX_VARIANT_POOL=3`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
