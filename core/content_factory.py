@@ -166,8 +166,8 @@ def _build_carousel_copy(topic: str, cta_keyword: str, trend_hint: str) -> list[
     ]
 
 
-def enhance_video_package(package: dict[str, Any], *, platform: str, brand_memory: dict[str, Any]) -> dict[str, Any]:
-    out = deepcopy(package)
+def enhance_video_package(package: dict[str, Any] | None, *, platform: str, brand_memory: dict[str, Any]) -> dict[str, Any]:
+    out = deepcopy(package or {})
     platform = (platform or "instagram").lower()
     topic = _clean_spaces(str(out.get("topic") or out.get("title") or ""))
     value_prop = _clean_spaces(str(brand_memory.get("value_proposition") or "Operasyonel kayıpları görünür kıl"))
@@ -278,25 +278,13 @@ def enhance_linkedin_post(package: dict[str, Any], *, brand_memory: dict[str, An
             "",
             f"Sizce en büyük kayıp nerede başlıyor: evrakta mı, onayda mı, vardiya devrinde mi?",
             f"Yoruma {cta_keyword} yazarsanız kısa bir süreç analizi paylaşırım.",
+            f"{value_prop}." + (f" Detay: {contact_url}" if contact_url else ""),
         ]
     )
-    if contact_url:
-        body_lines.append(contact_url)
 
     out["text"] = "\n".join(body_lines).strip()
-    out["title"] = _smart_title(topic or value_prop, "linkedin")
-    hashtags = out.get("hashtags") or []
-    if isinstance(hashtags, list):
-        out["hashtags"] = [str(tag).strip() for tag in hashtags if str(tag).strip()][:6]
-    else:
-        out["hashtags"] = []
-
-    out["series_plan"] = _build_series_plan(topic or value_prop, cta_keyword)
-    out["story_outline"] = _build_story_copy(topic or value_prop, cta_keyword, value_prop)
-    out["carousel_outline"] = _build_carousel_copy(topic or value_prop, cta_keyword, topic or value_prop)
-    out["quality_gate"] = {
-        "hook_target": LINKEDIN_HOOK_SENTENCE_LIMIT,
-        "cta_keyword": cta_keyword,
-        "sentence_count": len(_sentence_split(out["text"])),
-    }
+    out["hashtags"] = out.get("hashtags") or []
+    out["cta_keyword"] = cta_keyword
+    out["tone"] = "insightful"
+    out["format"] = "linkedin"
     return out
