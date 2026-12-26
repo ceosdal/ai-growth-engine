@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 00:32 TR
+**Son Güncelleme:** 2026-12-27 01:08 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1692
@@ -13,15 +13,16 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 11 | 100% |
-| INSTAGRAM | 15 | 0 | 21 | 100% |
+| FACEBOOK | 14 | 0 | 12 | 100% |
+| INSTAGRAM | 15 | 0 | 23 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 11 | 100% |
+| YOUTUBE | 16 | 0 | 12 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | 2026-12-27 22:53 | INSTAGRAM | queued | İrsaliye ve fatura eşleştirmesinde manuel kon | 0 | 0 | 10 | cyber_slate |
+| 2026-12-27 22:50 | INSTAGRAM | queued | Hızlı süreç teşhisi ve ücretsiz analiz çağrıs | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:46 | INSTAGRAM | queued | ISO ve kalite denetimi öncesi dağınık evrak t | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 22:45 | FACEBOOK | queued | ERP ile Excel arasında yapılan çift veri giri | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 22:45 | INSTAGRAM | queued | Vardiya devir-tesliminde unutulan arıza ve ür | 0 | 0 | 10 | crimson_alert |
@@ -32,9 +33,10 @@
 | 2026-12-27 22:13 | INSTAGRAM | queued | Makine arıza geçmişine hızlı erişim ve bakım- | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:08 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 20:54 | FACEBOOK | queued | Stok ve hammadde kritik eşik uyarılarının geç | 0 | 0 | 10 | crimson_alert |
-| 2026-12-27 20:49 | YOUTUBE | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | cyber_slate |
 
 ## En Güçlü Son Çıktılar
+- **INSTAGRAM** — Hızlı süreç teşhisi ve ücretsiz analiz çağrısı  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Haftalık patron raporlarının manuel hazırlanmasındaki veri darboğazı ve otomasyonu  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  
@@ -42,8 +44,6 @@
 - **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopuklukların Velrix AI ile otomasyonu  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **INSTAGRAM** — ISO ve kalite denetimi öncesi dağınık evrak toplama paniğinin Velrix AI ile otomasyonu  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
@@ -57,22 +57,22 @@
 | 2026-12-27 12:18 | INSTAGRAM | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
 | 2026-12-27 12:20 | FACEBOOK | short_video | Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler |
 | 2026-12-27 12:23 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
+| 2026-12-27 12:30 | INSTAGRAM | short_video | Yapay zeka değil, ölçülebilir süreç kazancı |
 | 2026-12-27 12:32 | INSTAGRAM | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar |
-| 2026-12-27 15:16 | LINKEDIN | text_post | Tedarikçi termin gecikmelerinin operasyona etkileri ve otomatik takip çözümü |
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 8 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 9 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 6 kez
 - Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 5 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 4 kez
 - ERP ile Excel arasında yapılan çift veri girişinin hata riski — 3 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 26 kez
-- before_after — 23 kez
-- diagnostic_question — 20 kez
-- myth_breaker — 20 kez
+- pattern_interrupt — 27 kez
+- before_after — 24 kez
+- diagnostic_question — 21 kez
+- myth_breaker — 21 kez
 - cost_comparison — 9 kez
 
 ## Operasyon Notu
