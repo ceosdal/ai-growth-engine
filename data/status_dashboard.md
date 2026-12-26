@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 08:31 TR
+**Son Güncelleme:** 2026-12-26 08:45 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1417
@@ -14,12 +14,11 @@
 | INSTAGRAM | 12 | 0 | 1 | 100% |
 | LINKEDIN | 7 | 0 | 1 | 100% |
 | TIKTOK | 1 | 4 | 1 | 20% |
-| YOUTUBE | 14 | 0 | 1 | 100% |
+| YOUTUBE | 15 | 0 | 0 | 100% |
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-26 08:28 | YOUTUBE | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
 | 2026-12-26 08:35 | TIKTOK | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
 | 2026-12-26 12:52 | FACEBOOK | short_video | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 | 2026-12-26 12:54 | LINKEDIN | text_post | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
