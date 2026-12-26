@@ -1,9 +1,32 @@
 from __future__ import annotations
 
 import json
-import os
 import urllib.request
 import xml.etree.ElementTree as ET
+from copy import deepcopy
+from typing import Any
+
+
+VIDEO_SCENE_LAYOUTS = ["hook", "metric_bar", "comparison", "cta"]
+
+
+def _clean_spaces(text: str) -> str:
+    return " ".join(str(text or "").split()).strip()
+
+
+def _truncate_words(text: str, limit: int) -> str:
+    words = _clean_spaces(text).split()
+    if len(words) <= limit:
+        return " ".join(words)
+    return " ".join(words[:limit]).rstrip(".,;:")
+
+
+def _sentence_split(text: str) -> list[str]:
+    raw = _clean_spaces(text)
+    if not raw:
+        return []
+    sentences = [s.strip() for s in raw.replace("\n", " ").split(". ") if s.strip()]
+    return sentences or [raw]
 
 
 def _competitor_viral_topics_block() -> str:
@@ -105,10 +128,174 @@ def _live_trends_block(limit: int = 10) -> str:
     )
 
 
+def _tighten_video_package(package: dict[str, Any], brand_memory: dict[str, Any], platform: str) -> dict[str, Any]:
+    out = deepcopy(package or {})
+    platform = (platform or "instagram").lower()
+    cta_keyword = str((brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ").strip().upper()
+    contact_url = str((brand_memory.get("cta_policy") or {}).get("contact_url") or "").strip()
+    value_prop = _clean_spaces(str(brand_memory.get("value_proposition") or "Operasyonel kayıpları görünür kıl"))
+
+    out["title"] = _truncate_words(out.get("title") or out.get("topic") or value_prop, 8)
+    caption = _clean_spaces(out.get("caption") or out.get("text") or "")
+    if not caption:
+        caption = f"{value_prop}."
+    if cta_keyword not in caption.upper():
+        caption = f"{caption} Yoruma {cta_keyword} yaz."
+    if contact_url and contact_url not in caption:
+        caption = f"{caption} {contact_url}"
+    out["caption"] = _truncate_words(caption, 40)
+
+    hashtags = []
+    for tag in out.get("hashtags") or []:
+        t = str(tag).strip()
+        if not t:
+            continue
+        if not t.startswith("#"):
+            t = f"#{t.lstrip('#')}"
+        if t not in hashtags:
+            hashtags.append(t)
+    if len(hashtags) < 4:
+        hashtags.extend(["#VelrixAI", "#Sanayi", "#Otomasyon", "#Verimlilik"])
+    out["hashtags"] = hashtags[:5]
+
+    scenes_in = out.get("scenes") or []
+    scenes: list[dict[str, Any]] = []
+    for idx, scene in enumerate((scenes_in or [])[:4]):
+        item = deepcopy(scene if isinstance(scene, dict) else {"headline": str(scene)})
+        item["layout"] = item.get("layout") or VIDEO_SCENE_LAYOUTS[min(idx, len(VIDEO_SCENE_LAYOUTS) - 1)]
+        item["badge"] = _truncate_words(item.get("badge") or ("VELRIX AI" if idx == 0 else ("SON ADIM" if idx == len(scenes_in[:4]) - 1 else "AKIŞ")), 2)
+        if idx == 0:
+            item["headline"] = _truncate_words(item.get("headline") or item.get("title") or value_prop, 7)
+            item["subtext"] = _truncate_words(item.get("subtext") or item.get("voiceover") or value_prop, 10)
+            item["voiceover"] = _truncate_words(item.get("voiceover") or item.get("subtext") or value_prop, 8)
+            item["metric"] = item.get("metric") or "DURAKLAT"
+        elif idx == len(scenes_in[:4]) - 1:
+            item["headline"] = f"Yoruma {cta_keyword} yaz"
+            item["subtext"] = "1 dakikalık süreç özeti al"
+            item["voiceover"] = f"Yoruma {cta_keyword} yaz."
+            item["cta_keyword"] = cta_keyword
+        else:
+            item["headline"] = _truncate_words(item.get("headline") or item.get("title") or value_prop, 8)
+            item["subtext"] = _truncate_words(item.get("subtext") or item.get("body") or item.get("voiceover") or "", 11)
+            item["voiceover"] = _truncate_words(item.get("voiceover") or item.get("subtext") or item["headline"], 8)
+        scenes.append(item)
+
+    out["scenes"] = scenes
+    out["quality_gate"] = {
+        "hook_target": 9,
+        "cta_keyword": cta_keyword,
+        "max_duration_sec": 22,
+        "platform": platform,
+    }
+    out["visual_standard"] = {
+        "style": "high-contrast clean",
+        "tone": "professional",
+        "readability": "large captions",
+        "motion": "fast but not chaotic",
+        "color_rule": "dark premium palette",
+    }
+    out["hook_type"] = str(out.get("hook_type") or "mimari")
+    out["topic"] = _clean_spaces(out.get("topic") or out.get("title") or value_prop)
+    return out
+
+
+def _tighten_linkedin_post(package: dict[str, Any], brand_memory: dict[str, Any]) -> dict[str, Any]:
+    out = deepcopy(package or {})
+    topic = _clean_spaces(out.get("topic") or out.get("title") or "")
+    cta_keyword = str((brand_memory.get("cta_policy") or {}).get("keyword") or "ANALİZ").strip().upper()
+    contact_url = str((brand_memory.get("cta_policy") or {}).get("contact_url") or "").strip()
+    value_prop = _clean_spaces(str(brand_memory.get("value_proposition") or "Operasyonel kayıpları görünür kıl"))
+
+    raw = _clean_spaces(out.get("text") or out.get("caption") or "")
+    if not raw:
+        raw = f"Fabrikalarda en pahalı şey makine değil, bekleme süresi. {topic} bunu görünür kılıyor."
+
+    sentences = _sentence_split(raw)
+    opener = _truncate_words(sentences[0] if sentences else raw, 20)
+    if opener and not opener.endswith((".", "!", "?")):
+        opener += "."
+
+    middles = sentences[1:4] or ["Manuel akışlar sessizce zaman ve dikkat tüketir.", "İzlenmeyen süreç, tekrar eden kayıp üretir."]
+
+    body = [opener, ""]
+    for line in middles[:3]:
+        body.append(f"• {_truncate_words(line, 16)}")
+
+    body.extend(
+        [
+            "",
+            "Sizce en büyük kayıp nerede başlıyor: evrakta mı, onayda mı, vardiya devrinde mi?",
+            f"Yoruma {cta_keyword} yazarsanız kısa bir süreç analizi paylaşırım.",
+        ]
+    )
+    if contact_url:
+        body.append(contact_url)
+
+    out["text"] = "\n".join(body).strip()
+    out["title"] = _truncate_words(topic or value_prop, 8)
+    hashtags = []
+    for tag in out.get("hashtags") or []:
+        t = str(tag).strip()
+        if not t:
+            continue
+        if not t.startswith("#"):
+            t = f"#{t.lstrip('#')}"
+        if t not in hashtags:
+            hashtags.append(t)
+    out["hashtags"] = hashtags[:6]
+    out["quality_gate"] = {
+        "hook_target": 2,
+        "cta_keyword": cta_keyword,
+        "sentence_count": len(_sentence_split(out["text"])),
+    }
+    out["series_plan"] = {
+        "series_name": f"{(topic or value_prop)[:18] or 'Operasyon'} Serisi",
+        "episodes": [
+            {"episode": 1, "angle": "problem", "hook": f"{topic or value_prop} neden büyüyor?", "promise": "Sorunu görünür yap"},
+            {"episode": 2, "angle": "proof", "hook": "En pahalı adım hangisi?", "promise": "Kayıp noktayı göster"},
+            {"episode": 3, "angle": "solution", "hook": "Bunu bugün nasıl düzeltiriz?", "promise": f"{cta_keyword} ile analiz"},
+        ],
+    }
+    return out
+
+
 def apply_trend_patch() -> None:
     try:
         import core.brain as brain
+        import core.video_engine as video_engine
 
+        original_video = brain.generate_b2b_video_package
+        original_linkedin = brain.generate_linkedin_post
+        original_tts = video_engine._tts_with_timings
+
+        def generate_b2b_video_package(*args, **kwargs):
+            package = original_video(*args, **kwargs)
+            brand_memory = kwargs.get("brand_memory")
+            platform = kwargs.get("platform")
+            if brand_memory is None and args:
+                brand_memory = args[0]
+            if platform is None and len(args) >= 4:
+                platform = args[3]
+            return _tighten_video_package(package, brand_memory or {}, str(platform or "instagram"))
+
+        def generate_linkedin_post(*args, **kwargs):
+            post = original_linkedin(*args, **kwargs)
+            brand_memory = kwargs.get("brand_memory")
+            if brand_memory is None and args:
+                brand_memory = args[0]
+            return _tighten_linkedin_post(post, brand_memory or {})
+
+        async def tuned_tts(text: str, output_mp3, voice: str = "tr-TR-AhmetNeural", rate: str = "+22%"):
+            tuned_rate = rate
+            if rate == "+22%":
+                tuned_rate = "+8%"
+            elif rate == "+14%":
+                tuned_rate = "+6%"
+            return await original_tts(text, output_mp3, voice=voice, rate=tuned_rate)
+
+        brain.generate_b2b_video_package = generate_b2b_video_package
+        brain.generate_linkedin_post = generate_linkedin_post
+        video_engine._tts_with_timings = tuned_tts
         brain._live_trends_block = _live_trends_block
     except Exception:
         # Patch uygulanamazsa mevcut davranışla devam et.
