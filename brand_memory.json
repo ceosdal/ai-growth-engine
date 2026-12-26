@@ -9,7 +9,10 @@
   "core_problems_solved": [
     "Manuel belge işleme ve veri girişi yüzünden kaybedilen mühendislik ve operasyon saatleri",
     "Departmanlar arası dağınık bilgi ve yavaş kurum içi doküman arama",
-    "E-posta ve WhatsApp içinde kaybolan yavaş onay süreçleri"
+    "E-posta ve WhatsApp içinde kaybolan yavaş onay süreçleri",
+    "Yeni çalışanların süreçleri ilk haftada öğrenememesi",
+    "Yönetim raporlarının geç ve tutarsız hazırlanması",
+    "Tekrarlayan operasyon kayıplarının görünür olmaması"
   ],
   "value_proposition": "Sanayi ve kurumsal şirketlerde belge işleme, kurum içi bilgi arama ve onay akışlarını tek merkezde otomatikleştirerek hata oranını düşürür ve operasyon hızını artırır.",
   "content_pillars": [
@@ -22,7 +25,12 @@
     "İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı",
     "Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk",
     "Üst yönetime giden haftalık raporların 2 gün gecikmeli hazırlanması",
-    "Stok/hammadde kritik eşik uyarılarının geç fark edilmesi"
+    "Stok/hammadde kritik eşik uyarılarının geç fark edilmesi",
+    "Yeni personelin ilk hafta kaybolduğu süreçler",
+    "Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler",
+    "Yapay zeka değil, ölçülebilir süreç kazancı",
+    "Before-after süreç dönüşümleri",
+    "Hızlı süreç teşhisi ve ücretsiz analiz çağrısı"
   ],
   "rss_feeds": [
     "https://news.google.com/rss/search?q=sanayi+yapay+zeka+otomasyon&hl=tr&gl=TR&ceid=TR:tr",
@@ -43,10 +51,12 @@
     "yapay zeka is akisi otomasyonu",
     "fabrika dijital donusum yapay zeka",
     "yapay zeka ile is hizlandirma reels",
-    "B2B AI agent workflow"
+    "B2B AI agent workflow",
+    "TikTok creative center industrial automation",
+    "Instagram Reels edit trends B2B"
   ],
   "tone_of_voice": {
-    "style": "Doğrudan, keskin, veri/süreç odaklı, mühendislik otoritesi",
+    "style": "Doğrudan, keskin, veri/süreç odaklı, premium ve mühendislik otoritesi olan bir dil. Kısa cümleler, net fayda, sıfır abartı.",
     "avoid_words": [
       "devrim niteliğinde",
       "inanılmaz",
@@ -55,8 +65,32 @@
       "yapay zeka herkesi işsiz bırakacak",
       "sırrını açıklıyoruz",
       "görünmeyen maliyet",
-      "gizli maliyet"
+      "gizli maliyet",
+      "şok olacaksınız",
+      "mucize",
+      "viral"
     ]
+  },
+  "visual_rules": {
+    "style": "dark premium palette",
+    "readability": "large captions",
+    "contrast": "high contrast",
+    "fonts": "max 2 fonts",
+    "safe_zone": "keep key text away from UI overlays",
+    "motion": "fast but not chaotic",
+    "uniqueness": "no repetitive template feel"
+  },
+  "video_rules": {
+    "target_duration_sec": 20,
+    "max_duration_sec": 22,
+    "hook_window_sec": 2,
+    "hook_words_max": 7,
+    "voiceover_words_max": 10,
+    "scenes_max": 4,
+    "music_required": true,
+    "captions_required": true,
+    "watermarks_allowed": false,
+    "template_repetition_allowed": false
   },
   "cta_policy": {
     "keyword": "ANALİZ",
@@ -65,19 +99,13 @@
   },
   "posting_schedule": {
     "timezone": "Europe/Istanbul",
-    "candidate_hours_tr": [
-      8,
-      12,
-      17,
-      20,
-      22
-    ],
+    "candidate_hours_tr": [7, 9, 12, 15, 18, 20, 22],
     "daily_limits": {
       "youtube": 5,
       "instagram": 5,
-      "facebook": 5,
-      "tiktok": 0,
-      "linkedin": 3
+      "facebook": 4,
+      "tiktok": 4,
+      "linkedin": 2
     }
   }
 }
