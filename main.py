@@ -22,6 +22,7 @@ from core.analytics_optimizer import (
 )
 from core.brain import generate_b2b_video_package, generate_linkedin_post
 from core.carousel_engine import render_carousel
+from core.inbox_publisher import scan_and_report_inbox, mark_as_published
 from core.comment_responder import process_comments, send_telegram_alert
 from core.publishers import get_enabled_publishers
 from core.status_dashboard import write_status_dashboard
@@ -373,9 +374,62 @@ def _render_instagram_carousel(pub, brand: dict, row: dict, payload: dict, hasht
     return pub.publish_carousel(car_res["images"], row["caption"], hashtags)
 
 
+
+def publish_inbox_files(brand: dict, publishers: dict) -> int:
+    """content_inbox/ icindeki gercek ChatGPT/Gemini/Veo video ve gorsellerini oncelikli yayinlar."""
+    report = scan_and_report_inbox()
+    items = report.get("items", [])
+    if not items:
+        return 0
+
+    published_total = 0
+    for item in items:
+        media_path = Path(item["file"])
+        kind = item["kind"]
+        title = item["title"]
+        caption = item["caption"]
+        hashtags = item["hashtags"]
+        any_ok = False
+
+        for platform, pub in publishers.items():
+            if platform.lower() in DISABLED_PLATFORMS or not pub:
+                continue
+            try:
+                if kind == "video" and hasattr(pub, "publish_video"):
+                    ext_id = pub.publish_video(
+                        video_path=media_path,
+                        title=title,
+                        caption=caption,
+                        hashtags=hashtags,
+                    )
+                    print(f"[Inbox Video] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
+                    any_ok = True
+                elif kind == "image":
+                    if platform == "instagram" and hasattr(pub, "publish_carousel"):
+                        ext_id = pub.publish_carousel([media_path], caption, hashtags)
+                        print(f"[Inbox Gorsel] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
+                        any_ok = True
+                    elif hasattr(pub, "publish_image"):
+                        ext_id = pub.publish_image(media_path, caption, hashtags)
+                        print(f"[Inbox Gorsel] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
+                        any_ok = True
+                    elif platform == "linkedin" and hasattr(pub, "publish_text"):
+                        ext_id = pub.publish_text(caption, hashtags)
+                        print(f"[Inbox Metin] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
+                        any_ok = True
+            except Exception as exc:
+                print(f"[Inbox Hata] {platform} ({media_path.name}): {exc}")
+
+        if any_ok:
+            moved = mark_as_published(media_path)
+            print(f"[Inbox] Arsivlendi -> {moved}")
+            published_total += 1
+
+    return published_total
+
 def publish_due_posts(brand: dict, publishers: dict) -> int:
     now = datetime.now(TZ_TR)
-    published_count = 0
+    published_count = publish_inbox_files(brand, publishers)
 
     with get_conn() as conn:
         queued = conn.execute(
