@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 22:16 TR
+**Son Güncelleme:** 2026-12-26 22:32 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1623
@@ -13,11 +13,11 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 13 | 0 | 6 | 100% |
-| INSTAGRAM | 12 | 0 | 12 | 100% |
+| FACEBOOK | 13 | 0 | 7 | 100% |
+| INSTAGRAM | 12 | 0 | 14 | 100% |
 | LINKEDIN | 8 | 0 | 0 | 100% |
 | TIKTOK | 1 | 7 | 1 | 12% |
-| YOUTUBE | 15 | 0 | 6 | 100% |
+| YOUTUBE | 15 | 0 | 7 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -25,6 +25,7 @@
 | 2026-12-27 20:45 | YOUTUBE | queued | Hammadde ve kritik stok uyarılarının geç fark | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 20:42 | YOUTUBE | queued | WhatsApp gruplarında onay bekleyen bakım ve p | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 20:37 | YOUTUBE | queued | Stok ve hammadde kritik eşik uyarılarının geç | 0 | 0 | 10 | cyber_slate |
+| 2026-12-27 20:34 | YOUTUBE | queued | Garanti ve müşteri şikayeti süreçlerinde depa | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 20:28 | YOUTUBE | queued | Satın alma tekliflerinin Excel ve WhatsApp'ta | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 20:21 | YOUTUBE | queued | Yeni işe başlayan teknisyenin makine geçmişin | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 20:14 | YOUTUBE | queued | Satınalma teklif onayı ve tedarikçi termin ta | 0 | 0 | 10 | crimson_alert |
@@ -33,9 +34,10 @@
 | 2026-12-27 18:36 | INSTAGRAM | queued | WhatsApp gruplarında onay bekleyen bakım ve p | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 18:26 | FACEBOOK | queued | Fabrika operasyonlarında vardiya devir-teslim | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 18:13 | FACEBOOK | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | crimson_alert |
-| 2026-12-27 18:12 | FACEBOOK | queued | Vardiya devir-tesliminde unutulan arıza ve ür | 0 | 0 | 10 | executive_emerald |
 
 ## En Güçlü Son Çıktılar
+- **YOUTUBE** — Garanti ve müşteri şikayeti süreçlerinde departmanlar arası iletişim kopukluğu  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **YOUTUBE** — Hammadde ve kritik stok uyarılarının geç fark edilmesi  
@@ -43,8 +45,6 @@
 - **FACEBOOK** — ERP ve Excel arasında yapılan çift veri girişinin hata riski ve çözüm  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **YOUTUBE** — Satın alma tekliflerinin Excel ve WhatsApp'ta karşılaştırılması ve otomatik onayı  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **FACEBOOK** — Fabrika operasyonlarında vardiya devir-teslim süreçlerinin dijitalleştirilmesi ve duruş önleme  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
@@ -55,11 +55,11 @@
 | 2026-12-26 22:25 | INSTAGRAM | short_video | Vardiya devir-tesliminde eksik aktarılan kritik bilgiler ve tekrar eden üretim duruşları |
 | 2026-12-26 22:27 | INSTAGRAM | short_video | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | 2026-12-26 22:31 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
+| 2026-12-26 22:32 | INSTAGRAM | short_video | Manuel irsaliye ve fatura eşleştirmesinde onay darboğazı |
 | 2026-12-26 22:36 | INSTAGRAM | short_video | Haftalık patron raporu hazırlarken ERP ve Excel arasında kaybolan operasyonel saatlerin Velrix AI ile tek tıkla birleştirilmesi |
 | 2026-12-26 22:38 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 | 2026-12-26 22:44 | INSTAGRAM | short_video | Manuel İrsaliye ve Fatura Eşleştirmesinde Onay Darboğazı |
 | 2026-12-27 07:53 | FACEBOOK | short_video | Yeni personelin ilk hafta kaybolduğu süreçler ve bilgi arama otomasyonu |
-| 2026-12-27 12:06 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesinde dağınık evrak toplama paniği |
 
 ## Son Başarısız Gönderiler
 - `2026-12-26 19:15` **TIKTOK** — Vardiya devir-tesliminde eksik aktarılan kritik bilgiler ve tekrar eden üretim duruşları  \n  401 Client Error: Unauthorized for url: https://open.tiktokapis.com/v2/post/publish/video/init/
@@ -77,9 +77,9 @@
 - Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 4 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 21 kez
-- diagnostic_question — 20 kez
-- before_after — 16 kez
+- diagnostic_question — 22 kez
+- pattern_interrupt — 22 kez
+- before_after — 17 kez
 - myth_breaker — 14 kez
 - cost_comparison — 13 kez
 
