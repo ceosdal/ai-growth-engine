@@ -16,7 +16,7 @@ That run should:
 2. Detect enabled publishers from environment variables.
 3. Build the daily radar bundle and content mix.
 4. Generate drafts for video and text content.
-5. Apply quality gates and content patches.
+5. Apply quality gates, trend patching, TikTok public-post rules, and the agency editorial layer.
 6. Queue content.
 7. Publish due items.
 8. Collect metrics.
@@ -31,9 +31,11 @@ That run should:
 - `core/content_factory.py` — quality and format tightening.
 - `core/trend_patch.py` — content and cadence patching.
 - `core/tiktok_patch.py` — TikTok direct-public-post behavior.
+- `core/agency_patch.py` — higher-end editorial layer and render controls.
 - `core/public_readiness.py` — preflight checks for required publishers and public defaults.
 - `brand_memory.json` — brand policy, content rules, cadence, and limits.
 - `.github/workflows/autopilot.yml` — GitHub Actions entrypoint.
+- `docs/SAMPLE_VIDEO_OUTPUT.md` — example of the output style the engine is targeting.
 
 ## 3) Required secrets / environment variables
 
@@ -56,6 +58,7 @@ That run should:
 - `TIKTOK_REFRESH_TOKEN`
 - `TIKTOK_OPEN_ID`
 - `TIKTOK_PRIVACY_LEVEL` (default should be `PUBLIC_TO_EVERYONE`)
+- `VELRIX_ENABLE_AI_BACKGROUND` (default should be `0`)
 
 ### Optional AI / analysis values
 
@@ -71,6 +74,7 @@ These defaults are already wired for public output behavior:
 - Instagram Reels uses `share_to_feed=true`.
 - Facebook video publishing targets the page video endpoint.
 - LinkedIn publishing uses `visibility: PUBLIC` and `lifecycleState: PUBLISHED`.
+- AI background generation is off by default so visuals stay cleaner and more consistent.
 
 If a platform still publishes privately or as a draft, the first thing to check is the account-level app permission or the platform-side review/audit status.
 
@@ -82,8 +86,9 @@ Before trusting a run, verify all of these:
 - `python autopilot.py` starts without import errors.
 - `autopilot.py` prints at least one active publisher.
 - `brand_memory.json` still contains the 20–22 second video cap.
-- `sitecustomize.py` loads both patches.
+- `sitecustomize.py` loads all three patches.
 - `core/tiktok_patch.py` is present and valid.
+- `core/agency_patch.py` is present and valid.
 - `core/publishers.py` still exposes YouTube / Instagram / Facebook / LinkedIn / TikTok publishers.
 
 ## 6) Expected content rules
@@ -96,6 +101,7 @@ The generated content should obey these rules:
 - Repetitive templates are rejected.
 - CTA must point to a measurable action.
 - Video, story, carousel, and text post formats should vary across the day.
+- Prefer clean editorial motion over noisy AI-generated visuals.
 
 ## 7) Common failure modes
 
@@ -122,6 +128,7 @@ Check:
 
 - `YOUTUBE_PRIVACY_STATUS=public`
 - `TIKTOK_PRIVACY_LEVEL=PUBLIC_TO_EVERYONE`
+- `VELRIX_ENABLE_AI_BACKGROUND=0`
 - Account/app review or permission state on the platform itself
 
 ### Run starts but no output is published
