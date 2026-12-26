@@ -7,6 +7,7 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - Builds daily content plans from live trend signals
 - Generates short-form video and text drafts
 - Tightens hooks, captions, visuals, and CTA rules
+- Adds an agency-style editorial layer for more premium outputs
 - Queues content before publishing
 - Publishes to enabled platforms when credentials are ready
 - Collects metrics and improves future output
@@ -17,6 +18,7 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - TikTok privacy defaults to `PUBLIC_TO_EVERYONE`
 - Instagram Reels uses `share_to_feed=true`
 - LinkedIn posts publish with `visibility: PUBLIC`
+- AI background generation is off by default for cleaner, more consistent visuals
 
 ## Quick start
 
@@ -41,11 +43,13 @@ python autopilot.py
 - `core/content_factory.py` — content tightening
 - `core/trend_patch.py` — content and cadence patching
 - `core/tiktok_patch.py` — TikTok direct-post behavior
+- `core/agency_patch.py` — higher-end editorial layer and render controls
 - `core/public_readiness.py` — preflight checks
 - `brand_memory.json` — content policy and cadence
 - `docs/VELRIX_GROWTH_AUTOPILOT_BLUEPRINT.md` — architecture blueprint
 - `docs/VELRIX_GROWTH_API_SPEC.md` — internal API ideas
 - `docs/VELRIX_GROWTH_RUNBOOK.md` — run instructions and checks
+- `docs/SAMPLE_VIDEO_OUTPUT.md` — sample agency-level storyboard
 
 ## Required secrets
 
@@ -69,5 +73,6 @@ python autopilot.py
 
 - `YOUTUBE_PRIVACY_STATUS=public`
 - `TIKTOK_PRIVACY_LEVEL=PUBLIC_TO_EVERYONE`
+- `VELRIX_ENABLE_AI_BACKGROUND=0`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
