@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 02:01 TR
+**Son Güncelleme:** 2026-12-27 02:16 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1692
-- **Toplam Etkileşim:** 118 (❤️ 0 | 💬 118 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1742
+- **Toplam Etkileşim:** 126 (❤️ 0 | 💬 126 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 - **Ortalama Director Skoru:** 0.0/10
 - **Ortalama Novelty Skoru:** 0.0/10
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 16 | 100% |
-| INSTAGRAM | 15 | 0 | 31 | 100% |
+| FACEBOOK | 14 | 0 | 17 | 100% |
+| INSTAGRAM | 15 | 0 | 33 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 16 | 100% |
+| YOUTUBE | 16 | 0 | 17 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -31,10 +31,12 @@
 | 2026-12-27 22:41 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:38 | INSTAGRAM | queued | Hızlı süreç teşhisi ve ücretsiz analiz çağrıs | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:37 | INSTAGRAM | queued | WhatsApp gruplarında onay bekleyen bakım ve p | 0 | 0 | 10 | industrial_amber |
+| 2026-12-27 22:34 | INSTAGRAM | queued | Vardiya devir-tesliminde unutulan arıza ve ür | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:24 | INSTAGRAM | queued | Satın alma teklif onayı ve WhatsApp onay traf | 0 | 0 | 10 | executive_emerald |
-| 2026-12-27 22:23 | INSTAGRAM | queued | ERP ve Excel arasinda yapilan cift veri giris | 0 | 0 | 10 | executive_emerald |
 
 ## En Güçlü Son Çıktılar
+- **INSTAGRAM** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Hızlı süreç teşhisi ve ücretsiz analiz çağrısı  
@@ -42,8 +44,6 @@
 - **INSTAGRAM** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **INSTAGRAM** — Hızlı süreç teşhisi ve ücretsiz analiz çağrısı  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
@@ -62,17 +62,17 @@
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 10 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 11 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 7 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 7 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 6 kez
 - Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 5 kez
 - Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 4 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 31 kez
-- before_after — 28 kez
-- diagnostic_question — 25 kez
-- myth_breaker — 25 kez
+- pattern_interrupt — 32 kez
+- before_after — 29 kez
+- diagnostic_question — 26 kez
+- myth_breaker — 26 kez
 - cost_comparison — 9 kez
 
 ## Operasyon Notu
