@@ -1,13 +1,13 @@
 # Velrix AI Otopilot Raporu
-- Son çalışma: **2026-12-26 17:16 TR**
+- Son çalışma: **2026-12-26 17:31 TR**
 - Aktif platformlar: **youtube, instagram, facebook, linkedin, tiktok**
-- Yayınlanan: **49** | Kuyrukta: **2** | Hatalı: **5** | Lead yorum: **0**
+- Yayınlanan: **49** | Kuyrukta: **1** | Hatalı: **6** | Lead yorum: **0**
 - YouTube Viral Benchmark: **34 video** (İdeal süre: **33 sn / 23-32s**)
 
 ## Son 10 Gönderi
 | Platform | Durum | Süre | Tema | Kanca | Konu |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| tiktok | queued | 33s | executive_emerald | cost_comparison | WhatsApp onay trafiğinin operasyonel yükü |
+| tiktok | failed | 33s | executive_emerald | cost_comparison | WhatsApp onay trafiğinin operasyonel yükü |
 | linkedin | published | - | cyber_slate | myth_breaker | Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler |
 | facebook | published | 13s | crimson_alert | before_after | Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi |
 | youtube | published | 13s | executive_emerald | diagnostic_question | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
