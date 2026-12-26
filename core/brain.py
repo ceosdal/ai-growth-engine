@@ -29,3 +29,16 @@ def generate_b2b_video_package(
 
 def generate_linkedin_post(*args, **kwargs):
     return generate_b2b_video_package(*args, **kwargs)
+
+
+def classify_and_draft_comment_reply(*args, **kwargs):
+    """Backward-compatible wrapper used by core.comment_responder imports.
+
+    Returns a safe default structure so the import chain and comment pipeline
+    keep working even while the dedicated comment classifier is absent.
+    """
+    return {
+        "action": "ignore",
+        "category": "spam",
+        "reply": "",
+    }
