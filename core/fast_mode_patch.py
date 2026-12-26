@@ -29,7 +29,7 @@ def _env_int(name: str, default: int) -> int:
 
 
 def _fast_mode_enabled() -> bool:
-    # Fast mode is on by default in Actions to avoid long single-job runs.
+    # Fast mode stays on by default in Actions, but we now keep the quality paths enabled.
     return _env_bool("VELRIX_FAST_MODE", True)
 
 
@@ -52,21 +52,22 @@ def _split_quota(platforms: list[str], total: int) -> dict[str, int]:
     remainder = total % len(platforms)
     quotas: dict[str, int] = {}
     for index, platform in enumerate(platforms):
-        quotas[platform] = max(1, base + (1 if index < remainder else 0))
+        quotas[platform] = max(0, base + (1 if index < remainder else 0))
 
+    # Keep the total exact while never forcing a platform to receive a post when the total is too low.
     current_total = sum(quotas.values())
     while current_total > total:
         for platform in reversed(platforms):
             if current_total <= total:
                 break
-            if quotas[platform] > 1:
+            if quotas[platform] > 0:
                 quotas[platform] -= 1
                 current_total -= 1
     return quotas
 
 
 def _fast_publish_due_posts(brand: dict, publishers: dict) -> int:
-    """Publish only a small number of due posts in one Actions tick."""
+    """Publish only a very small number of due posts in one Actions tick."""
     publish_limit = _env_int("VELRIX_PUBLISH_LIMIT_PER_TICK", 1)
     if publish_limit <= 0:
         return 0
@@ -122,7 +123,6 @@ def _fast_publish_due_posts(brand: dict, publishers: dict) -> int:
                 else:
                     external_id = pub.publish_text(li_text, hashtags)
             else:
-                # Fast mode skips the heavier carousel/story side paths and publishes the video directly.
                 _, actual_dur = main_module.build_video(
                     brand_name=brand["brand_name"],
                     scenes=payload["scenes"],
@@ -183,7 +183,7 @@ def _fast_publish_due_posts(brand: dict, publishers: dict) -> int:
 
 
 def apply_fast_mode_patch() -> None:
-    """Patch the autopilot module to keep each run short and predictable."""
+    """Patch the autopilot module to keep each run short while keeping quality features on."""
     if not _fast_mode_enabled():
         return
 
@@ -206,7 +206,7 @@ def apply_fast_mode_patch() -> None:
     original_refresh_memory_snapshot = ap.refresh_memory_snapshot
 
     def wrapped_plan_daily_posts(brand: dict, publishers: dict, max_new_per_tick: int = 20) -> int:
-        cap = _env_int("VELRIX_MAX_PLANNED_POSTS_PER_TICK", 2)
+        cap = _env_int("VELRIX_MAX_PLANNED_POSTS_PER_TICK", 1)
         return original_plan_daily_posts(brand, publishers, max_new_per_tick=min(max_new_per_tick, cap))
 
     def wrapped_recover_failed_posts(max_total_retries: int = 4, limit: int = 2) -> int:
@@ -214,40 +214,46 @@ def apply_fast_mode_patch() -> None:
         return original_recover_failed_posts(max_total_retries=max_total_retries, limit=min(limit, cap))
 
     def wrapped_collect_stats(publishers: dict) -> int:
-        if _env_bool("VELRIX_SKIP_STATS_IN_FAST_MODE", True):
+        # Keep stats on by default; allow explicit disabling only.
+        if _env_bool("VELRIX_SKIP_STATS_IN_FAST_MODE", False):
             return 0
         return original_collect_stats(publishers)
 
-    def wrapped_process_comments(*args, **kwargs) -> int:
-        if _env_bool("VELRIX_SKIP_COMMENTS_IN_FAST_MODE", True):
-            print("[FastMode] Comment processing skipped.")
-            return 0
-        return original_process_comments(*args, **kwargs)
+    def wrapped_process_comments(brand_memory: dict, publishers: dict, max_replies_per_run: int = 12) -> int:
+        cap = _env_int("VELRIX_COMMENT_REPLIES_PER_RUN", 4)
+        return original_process_comments(brand_memory, publishers, max_replies_per_run=min(max_replies_per_run, cap))
 
-    def wrapped_triage_latest_comments(*args, **kwargs) -> int:
-        if _env_bool("VELRIX_SKIP_COMMENTS_IN_FAST_MODE", True):
-            print("[FastMode] Lead triage skipped.")
-            return 0
-        return original_triage_latest_comments(*args, **kwargs)
+    def wrapped_triage_latest_comments(
+        brand_memory: dict,
+        publishers: dict,
+        *,
+        max_posts_per_platform: int = 4,
+        max_comments_per_post: int = 15,
+    ) -> dict[str, int]:
+        posts_cap = _env_int("VELRIX_TRIAGE_POSTS_PER_PLATFORM", 1)
+        comments_cap = _env_int("VELRIX_TRIAGE_COMMENTS_PER_POST", 5)
+        return original_triage_latest_comments(
+            brand_memory,
+            publishers,
+            max_posts_per_platform=min(max_posts_per_platform, posts_cap),
+            max_comments_per_post=min(max_comments_per_post, comments_cap),
+        )
 
-    def wrapped_follow_up_pending_leads(*args, **kwargs) -> int:
-        if _env_bool("VELRIX_SKIP_COMMENTS_IN_FAST_MODE", True):
-            print("[FastMode] Lead follow-up skipped.")
-            return 0
-        return original_follow_up_pending_leads(*args, **kwargs)
+    def wrapped_follow_up_pending_leads(hours: int = 24, limit: int = 3) -> int:
+        cap = _env_int("VELRIX_LEAD_FOLLOWUP_LIMIT", 1)
+        return original_follow_up_pending_leads(hours=hours, limit=min(limit, cap))
 
     def wrapped_schedule_weekly_digest_if_due(*args, **kwargs):
-        if _env_bool("VELRIX_SKIP_WEEKLY_IN_FAST_MODE", True):
+        if _env_bool("VELRIX_SKIP_WEEKLY_IN_FAST_MODE", False):
             return None
         return original_schedule_weekly_digest_if_due(*args, **kwargs)
 
     def wrapped_send_weekly_telegram_summary_if_due(*args, **kwargs):
-        if _env_bool("VELRIX_SKIP_WEEKLY_IN_FAST_MODE", True):
+        if _env_bool("VELRIX_SKIP_WEEKLY_IN_FAST_MODE", False):
             return None
         return original_send_weekly_telegram_summary_if_due(*args, **kwargs)
 
     def wrapped_refresh_memory_snapshot(*args, **kwargs):
-        # Keep the memory snapshot because it is useful, but allow disabling it if needed.
         if _env_bool("VELRIX_SKIP_MEMORY_REFRESH_IN_FAST_MODE", False):
             return None
         return original_refresh_memory_snapshot(*args, **kwargs)
@@ -262,4 +268,4 @@ def apply_fast_mode_patch() -> None:
     ap.schedule_weekly_digest_if_due = wrapped_schedule_weekly_digest_if_due  # type: ignore[assignment]
     ap.send_weekly_telegram_summary_if_due = wrapped_send_weekly_telegram_summary_if_due  # type: ignore[assignment]
     ap.refresh_memory_snapshot = wrapped_refresh_memory_snapshot  # type: ignore[assignment]
-    ap._velrix_fast_mode_patch_applied = True
+    ap._velrix_fast_mode_patch_applied = True  # type: ignore[attr-defined]
