@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-26 19:16 TR
+**Son Güncelleme:** 2026-12-26 19:31 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1557
@@ -8,7 +8,7 @@
 - **Yakalanan Sıcak Talep (Lead):** 0
 - **Ortalama Director Skoru:** 0.0/10
 - **Ortalama Novelty Skoru:** 0.0/10
-- **Ortalama Hook Skoru:** 6.0/10
+- **Ortalama Hook Skoru:** 7.5/10
 
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
@@ -16,13 +16,14 @@
 | FACEBOOK | 13 | 0 | 0 | 100% |
 | INSTAGRAM | 12 | 0 | 1 | 100% |
 | LINKEDIN | 8 | 0 | 0 | 100% |
-| TIKTOK | 1 | 7 | 0 | 12% |
+| TIKTOK | 1 | 7 | 1 | 12% |
 | YOUTUBE | 15 | 0 | 0 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | 2026-12-26 22:38 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | cyber_slate |
+| 2026-12-26 20:28 | TIKTOK | queued | ERP ve Excel arasında yapılan çift veri giriş | 0 | 0 | 10 | industrial_amber |
 | 2026-12-26 19:15 | TIKTOK | failed | Vardiya devir-tesliminde eksik aktarılan krit | 0 | 0 | 10 | crimson_alert |
 | 2026-12-26 18:01 | TIKTOK | failed | WhatsApp onay trafiğinin operasyonel yükü | 0 | 0 | 10 | executive_emerald |
 | 2026-12-26 13:46 | LINKEDIN | published | Satın alma ve tedarikçi teklif karşılaştırmas | 0 | 0 | 10 | cyber_slate |
@@ -33,9 +34,10 @@
 | 2026-12-25 21:31 | TIKTOK | failed | Vardiya devir-tesliminde unutulan arıza ve ür | 0 | 0 | 10 | executive_emerald |
 | 2026-12-25 18:31 | TIKTOK | failed | Yeni işe başlayan teknisyenin makine geçmişin | 0 | 0 | 10 | industrial_amber |
 | 2026-12-25 18:01 | FACEBOOK | published | WhatsApp gruplarında onay bekleyen bakım ve p | 0 | 0 | 0 | crimson_alert |
-| 2026-12-25 17:46 | FACEBOOK | published | Tedarikçi termin gecikmelerinin operasyona et | 0 | 0 | 0 | cyber_slate |
 
 ## En Güçlü Son Çıktılar
+- **TIKTOK** — ERP ve Excel arasında yapılan çift veri girişinin hata riski ve çözüm  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **TIKTOK** — Vardiya devir-tesliminde eksik aktarılan kritik bilgiler ve tekrar eden üretim duruşları  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **TIKTOK** — WhatsApp onay trafiğinin operasyonel yükü  
@@ -44,12 +46,11 @@
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **FACEBOOK** — Makine arıza geçmişi ve bakım-onarım formlarının dijitalleşmesi  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **YOUTUBE** — Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
+| 2026-12-26 20:28 | TIKTOK | short_video | ERP ve Excel arasında yapılan çift veri girişinin hata riski ve çözüm |
 | 2026-12-26 22:38 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
 
 ## Son Başarısız Gönderiler
@@ -70,7 +71,7 @@
 **Tekrarlayan hook formülleri:**
 - pattern_interrupt — 15 kez
 - diagnostic_question — 14 kez
-- before_after — 11 kez
+- before_after — 12 kez
 - myth_breaker — 11 kez
 - cost_comparison — 9 kez
 
