@@ -75,21 +75,30 @@ def _apply_daily_limits(brand: dict, limits: dict[str, int]) -> dict:
 
 
 def _split_quota(platforms: list[str], total: int) -> dict[str, int]:
-    if not platforms:
+    if not platforms or total <= 0:
         return {}
+
+    # Fast-mode safety: if the total cap is smaller than the number of platforms,
+    # never force 1 post to every platform. Give the cap to the first N platforms
+    # and keep the rest at 0 so the total stays exact.
+    if total < len(platforms):
+        quotas: dict[str, int] = {}
+        for index, platform in enumerate(platforms):
+            quotas[platform] = 1 if index < total else 0
+        return quotas
 
     base = total // len(platforms)
     remainder = total % len(platforms)
     quotas: dict[str, int] = {}
     for index, platform in enumerate(platforms):
-        quotas[platform] = max(1, base + (1 if index < remainder else 0))
+        quotas[platform] = base + (1 if index < remainder else 0)
 
     current_total = sum(quotas.values())
     while current_total > total:
         for platform in reversed(platforms):
             if current_total <= total:
                 break
-            if quotas[platform] > 1:
+            if quotas[platform] > 0:
                 quotas[platform] -= 1
                 current_total -= 1
     return quotas
