@@ -9,6 +9,7 @@ try:
     from core.video_quality_patch import apply_video_quality_patch
     from core.platform_playbook_patch import apply_platform_playbook_patch
     from core.cover_art_patch import apply_cover_art_patch
+    from core.youtube_thumbnail_patch import apply_youtube_thumbnail_patch
 
     apply_trend_patch()
     apply_tiktok_patch()
@@ -18,6 +19,7 @@ try:
     apply_video_quality_patch()
     apply_platform_playbook_patch()
     apply_cover_art_patch()
+    apply_youtube_thumbnail_patch()
 except Exception:
     # If the patch cannot be applied, keep the original behavior.
     pass
