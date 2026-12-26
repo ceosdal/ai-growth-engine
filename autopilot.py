@@ -35,7 +35,7 @@ from main import (
     write_status_report,
 )
 
-VIDEO_PLATFORMS = ["youtube", "instagram", "facebook"]
+VIDEO_PLATFORMS = ["tiktok", "youtube", "instagram", "facebook"]
 TEXT_PLATFORMS = ["linkedin"]
 DAILY_VIDEO_CAP = 4
 DAILY_LINKEDIN_CAP = 1
