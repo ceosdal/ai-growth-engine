@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 05:16 TR
+**Son Güncelleme:** 2026-12-27 05:31 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1812
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 29 | 100% |
-| INSTAGRAM | 15 | 0 | 57 | 100% |
+| FACEBOOK | 14 | 0 | 30 | 100% |
+| INSTAGRAM | 15 | 0 | 59 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 29 | 100% |
+| YOUTUBE | 16 | 0 | 30 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -63,17 +63,17 @@
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 14 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 11 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 12 kez
+- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 10 kez
 - Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 10 kez
 - Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 9 kez
-- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 9 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 44 kez
-- before_after — 40 kez
-- diagnostic_question — 38 kez
+- pattern_interrupt — 45 kez
+- before_after — 41 kez
+- diagnostic_question — 39 kez
 - myth_breaker — 31 kez
-- cost_comparison — 17 kez
+- cost_comparison — 18 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
