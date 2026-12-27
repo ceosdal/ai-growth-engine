@@ -1,5 +1,13 @@
 {
   "last_published_at": "2026-12-27T13:03:39.027793+03:00",
-  "history": [],
-  "published_hashes": []
+  "history": [
+    {
+      "file": "AI_analyzes_Excel_reports_in_74f69cd2.mp4",
+      "sha256": "d43780fdc6be829542f0f942ea967804c6d7462d68d211cb66ee19b941592a4e",
+      "published_at": "already_posted_manual_seed"
+    }
+  ],
+  "published_hashes": [
+    "d43780fdc6be829542f0f942ea967804c6d7462d68d211cb66ee19b941592a4e"
+  ]
 }

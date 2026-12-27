@@ -54,12 +54,33 @@ def is_already_published(path: Path) -> bool:
     return False
 
 
+EARLY_WINDOW_MINUTES = 20
+QUIET_START_HM = (23, 50)
+
+
+def _active_slot_info(now: datetime) -> tuple[str, datetime] | None:
+    if (now.hour, now.minute) >= QUIET_START_HM:
+        return None
+    active: tuple[str, datetime] | None = None
+    for hh, mm in PRIME_SLOTS_TR:
+        slot_dt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if now >= slot_dt - timedelta(minutes=EARLY_WINDOW_MINUTES):
+            active = (f"{now.strftime('%Y-%m-%d')}_{hh:02d}{mm:02d}", slot_dt)
+    return active
+
+
 def can_publish_now(now_tr: datetime | None = None, force: bool = False) -> tuple[bool, str]:
     if force:
         return True, "forced"
     now = now_tr or datetime.now(TR_TZ)
+    slot_info = _active_slot_info(now)
+    if slot_info is None:
+        return False, f"Su an ({now.strftime('%H:%M')} TR) yayin saatleri disinda (09:10-23:50 TR)."
+
+    slot_key, slot_dt = slot_info
     log = _load_log()
 
+    last_dt = None
     last_iso = log.get("last_published_at")
     if last_iso:
         try:
@@ -70,14 +91,17 @@ def can_publish_now(now_tr: datetime | None = None, force: bool = False) -> tupl
             if diff_min < MIN_GAP_MINUTES:
                 return False, f"Son paylasimdan {int(diff_min)} dk gecti (min {MIN_GAP_MINUTES} dk)."
         except Exception:
-            pass
+            last_dt = None
 
-    for hh, mm in PRIME_SLOTS_TR:
-        slot_dt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
-        if abs((now - slot_dt).total_seconds()) <= 35 * 60:
-            return True, f"Aktif slot {hh:02d}:{mm:02d} TR"
+    if log.get("last_slot") == slot_key:
+        return False, f"{slot_dt.strftime('%H:%M')} TR slotu zaten kullanildi."
+    if last_dt is not None and last_dt >= slot_dt - timedelta(minutes=EARLY_WINDOW_MINUTES):
+        return False, f"{slot_dt.strftime('%H:%M')} TR slotu icin paylasim zaten yapildi."
 
-    return False, f"Su an ({now.strftime('%H:%M')} TR) aktif paylasim slotu disinda."
+    delay_min = int((now - slot_dt).total_seconds() // 60)
+    if delay_min > 35:
+        return True, f"Telafi slot {slot_dt.strftime('%H:%M')} TR ({delay_min} dk gecikme)"
+    return True, f"Aktif slot {slot_dt.strftime('%H:%M')} TR"
 
 
 def _clean_title_from_filename(name: str) -> str:
@@ -212,6 +236,9 @@ def mark_as_published(path: Path) -> Path:
     hashes = list(dict.fromkeys((log.get("published_hashes") or []) + [digest]))
     log["published_hashes"] = hashes
     log["last_published_at"] = now.isoformat()
+    slot_info = _active_slot_info(now)
+    if slot_info is not None:
+        log["last_slot"] = slot_info[0]
     log["history"] = (log.get("history") or [])[-199:] + [
         {"file": path.name, "sha256": digest, "published_at": now.isoformat()}
     ]
