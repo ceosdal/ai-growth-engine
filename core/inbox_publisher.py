@@ -137,13 +137,37 @@ def build_platform_caption(title: str, kind: str, platform: str) -> tuple[str, l
     return caption, tags
 
 
-def list_pending_inbox_files() -> list[Path]:
+def _current_slot_kind(now: datetime | None = None) -> str | None:
+    """09:30 ve 18:30 TR -> image (post), 13:00 ve 21:15 TR -> video."""
+    cur = now or datetime.now(TR_TZ)
+    mins = cur.hour * 60 + cur.minute
+    # Slot pencereleri (+/- 45 dk tolerans)
+    image_slots = [9 * 60 + 30, 18 * 60 + 30]
+    video_slots = [13 * 60 + 0, 21 * 60 + 15]
+    for s in image_slots:
+        if abs(mins - s) <= 45:
+            return "image"
+    for s in video_slots:
+        if abs(mins - s) <= 45:
+            return "video"
+    return None
+
+
+def list_pending_inbox_files(respect_slot: bool = True) -> list[Path]:
     if not INBOX_DIR.exists():
         return []
-    return [
+    files = [
         p for p in sorted(INBOX_DIR.iterdir())
         if p.is_file() and p.suffix.lower() in MEDIA_EXTS and not is_already_published(p)
     ]
+    if not respect_slot:
+        return files
+    slot_kind = _current_slot_kind()
+    if slot_kind == "image":
+        return [p for p in files if p.suffix.lower() not in {".mp4", ".mov"}]
+    if slot_kind == "video":
+        return [p for p in files if p.suffix.lower() in {".mp4", ".mov"}]
+    return files
 
 
 def scan_and_report_inbox(single_item_only: bool = True) -> dict[str, Any]:
@@ -153,7 +177,18 @@ def scan_and_report_inbox(single_item_only: bool = True) -> dict[str, Any]:
     items = []
     for p in pending:
         kind = "video" if p.suffix.lower() in {".mp4", ".mov"} else "image"
-        title = _clean_title_from_filename(p.name)
+        CUSTOM_TITLES = {
+            "74f69cd2": "Excel raporlar?n? saniyeler i?inde analiz eden yapay zek?",
+            "0fa5094d": "Fabrika yat?r?m?nda h?l? WhatsApp'tan onay m? bekleniyor?",
+            "df7c2db3": "Plaza toplant?lar?ndaki bitmeyen Excel krizi",
+            "b7840ef3": "Fabrika s?re?lerinde manuel takibe son",
+            "78a4c0d8": "T?m onay bildirimlerini tek ekrandan y?netin",
+            "ddbb6731": "Kurumsal ekipler i?in otomasyon d?nemi",
+        }
+        title = next(
+            (v for k, v in CUSTOM_TITLES.items() if k in p.name),
+            _clean_title_from_filename(p.name),
+        )
         caption, tags = build_platform_caption(title, kind, "instagram")
         items.append(
             {
