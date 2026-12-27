@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 05:46 TR
+**Son Güncelleme:** 2026-12-27 06:01 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1812
-- **Toplam Etkileşim:** 135 (❤️ 0 | 💬 135 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1832
+- **Toplam Etkileşim:** 136 (❤️ 0 | 💬 136 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 - **Ortalama Director Skoru:** 0.0/10
 - **Ortalama Novelty Skoru:** 0.0/10
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 31 | 100% |
-| INSTAGRAM | 15 | 0 | 61 | 100% |
+| FACEBOOK | 14 | 0 | 32 | 100% |
+| INSTAGRAM | 15 | 0 | 63 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 31 | 100% |
+| YOUTUBE | 16 | 0 | 32 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -66,14 +66,14 @@
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 12 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 11 kez
 - Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 10 kez
-- Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 9 kez
+- Before-after süreç dönüşümleri — 9 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 46 kez
-- before_after — 42 kez
-- diagnostic_question — 40 kez
+- pattern_interrupt — 47 kez
+- before_after — 43 kez
+- diagnostic_question — 41 kez
 - myth_breaker — 32 kez
-- cost_comparison — 18 kez
+- cost_comparison — 19 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
