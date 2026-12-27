@@ -44,6 +44,13 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install -q edge-tts requests pillow
 
+      - name: Secret Durum Kontrolu (Maskeli)
+        run: |
+          for k in IG_USER_ID IG_ACCESS_TOKEN TIKTOK_ACCESS_TOKEN YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN LINKEDIN_ACCESS_TOKEN LINKEDIN_PERSON_URN; do
+            val="${!k}"
+            if [ -n "$val" ]; then echo "$k = VAR (len=${#val})"; else echo "$k = YOK"; fi
+          done
+
       - name: Uretim ve Coklu Platform Paylasim Calistir
         run: |
           HOUR=$(date -u +%H)
