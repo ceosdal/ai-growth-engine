@@ -1,3 +1,4 @@
+<!-- LAST_RADAR_SYNC: 2026-12-27 13:18 TR -->
 # Velrix AI - Gunluk Uretim Brief'i (2026-12-27 13:17 TR)
 
 ## Canli Trend Sinyalleri (TR)
