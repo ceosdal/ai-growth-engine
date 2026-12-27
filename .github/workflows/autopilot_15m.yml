@@ -130,7 +130,7 @@ jobs:
           LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
           DISABLED_PLATFORMS: ${{ vars.DISABLED_PLATFORMS }}
         run: |
-          echo 'SAFETY LOCK: Auto-publish disabled until SHA256 idempotency is verified.'
+          python main.py
 
       - name: Commit & Push Radar, Brief and Publish State
         run: |
