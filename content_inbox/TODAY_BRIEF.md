@@ -1,4 +1,4 @@
-<!-- LAST_RADAR_SYNC: 2026-12-27 22:00 TR -->
+<!-- LAST_RADAR_SYNC: 2026-12-27 22:21 TR -->
 # Gunluk Trend & Video Brief (27.12.2026)
 
 ## Bugun Cekime Hazir 3 Kesfet Videosu
@@ -22,5 +22,5 @@
 
 ## Canli Dis Dunya Trendleri
 
-**Google Trends (TR):** suruç hava durumu | al-nassr vs al wasl f.c. standings | oktay kaynarca | الأهرام ضد الزمالك | orhan gencebay | crystal palace - arsenal
+**Google Trends (TR):** umut nayir | bedaş | teşkilat oyuncuları | suruç hava durumu | al-nassr vs al wasl f.c. standings | oktay kaynarca
 **Hacker News (Global Tech):** JSON Huang: an algorithm for parsing JSON on GPUs | Pulling Up the Ladder, Locking Down the Future | Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023 | New Collision Attacks on SHA-512
