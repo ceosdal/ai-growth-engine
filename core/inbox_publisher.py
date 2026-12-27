@@ -1,3 +1,4 @@
+import re
 ﻿from __future__ import annotations
 
 import hashlib
@@ -89,50 +90,62 @@ def _clean_title_from_filename(name: str) -> str:
 
 
 def build_platform_caption(title: str, kind: str, platform: str) -> tuple[str, list[str]]:
-    """Her platformun algoritmasina ozel kesfet caption ve hashtag uretir."""
+    """Her platformun algoritmasina ozel, dosya konusuna duyarli kesfet caption ve hashtag uretir."""
     p = platform.lower()
+    clean_title = re.sub(r"_[0-9a-f]{6,}$", "", title.strip(), flags=re.IGNORECASE)
+    clean_title = clean_title.replace("…", "").replace("_", " ").strip()
+    t_low = clean_title.lower()
+
+    if "eski" in t_low and "çalışan" in t_low:
+        hook = "Eski çalışanın bilgisayarında kalan o tek kritik dosya…"
+        cta_word = "DEVİR"
+        ig_extra = "İşten ayrılma sürecinde hafıza kaybı yaşamamak için kaydet."
+    elif "tedarikçi" in t_low or "teklif" in t_low:
+        hook = "5 farklı tedarikçi teklifini hâlâ tek tek Excel'de mi karşılaştırıyorsun?"
+        cta_word = "TEKLİF"
+        ig_extra = "Satın alma ve onay ekibindeki arkadaşına DM'den gönder."
+    elif "toplantı" in t_low or "özet" in t_low:
+        hook = "1 saatlik toplantı bitti… Kim neyi yapacak yine belli değil."
+        cta_word = "ÖZET"
+        ig_extra = "Pazartesi toplantısından önce bu Reels'i kaydet."
+    else:
+        hook = clean_title
+        cta_word = "ANALİZ"
+        ig_extra = "Kaydet, ekibinle paylaş."
 
     if p == "tiktok":
         tags = ["#kesfet", "#fyp", "#turkiye", "#isdunyasimemes", "#ofis", "#yapayzeka", "#velrixai"]
-        caption = (
-            f"{title} 😂\n"
-            "Bunu ofisteki o tek mantıklı arkadaşına etiketle 👇\n"
-            "Biz bu kaosu yapay zekayla 10 saniyede çözüyoruz."
-        )
+        caption = f"{hook} 😂
+Bunu ofiste bu derdi yaşayan arkadaşına etiketle 👇
+Biz bu kaosu yapay zekayla 10 saniyede çözüyoruz. Yorumlara '{cta_word}' yaz."
     elif p == "youtube":
         tags = ["#shorts", "#yapayzeka", "#otomasyon", "#isdunyasi", "#turkiye", "#velrixai"]
-        caption = (
-            f"{title} | 2026'da Hâlâ Manuel mi?\n\n"
-            "Ofislerde ve fabrikalarda her gün yaşanan o klasik sahne. "
-            "Süreçlerini tek akışta otomatikleştirmek için yorumlara 'ANALİZ' yaz."
-        )
+        caption = f"{hook} | 2026'da Hâlâ Manuel mi?
+
+Ofislerde ve fabrikalarda her gün yaşanan o klasik sahne. Otomasyon akışını görmek için yorumlara '{cta_word}' yaz."
     elif p == "linkedin":
         tags = ["#yapayzeka", "#otomasyon", "#dijitaldonusum", "#sanayi", "#verimlilik", "#velrixai"]
-        caption = (
-            f"{title}\n\n"
-            "Birçok işletmede sorun ekip değil; manuel onay zincirleri ve dağınık dosyalar.\n"
-            "Sizde de aynı darboğazlar yaşanıyorsa yorumlarda paylaşın, hangi adımların otomatikleşebileceğini konuşalım."
-        )
+        caption = f"{hook}
+
+Birçok işletmede sorun ekip değil; manuel onay zincirleri ve dağınık dosyalar.
+Sizde de benzer darboğazlar varsa yorumlarda paylaşın, hangi adımların otomatikleşebileceğini konuşalım."
     elif p == "facebook":
         tags = ["#yapayzeka", "#otomasyon", "#isdunyasi", "#kesfet", "#velrixai"]
-        caption = (
-            f"{title} 😅\n\n"
-            "Sizin iş yerinde de böyle oluyor mu? Yorumlara yazın, bakalım en çok kimde aynı kriz var!"
-        )
-    else:  # instagram
-        tags = ["#velrixai", "#yapayzeka", "#otomasyon", "#isdunyasimemes", "#kurumsalhayat", "#excel", "#fabrika", "#kesfet"]
+        caption = f"{hook} 😅
+
+Sizin iş yerinde de böyle oluyor mu? Yorumlara yazın, bakalım en çok kimde aynı kriz var!"
+    else:
+        tags = ["#velrixai", "#yapayzeka", "#otomasyon", "#isdunyasimemes", "#kurumsalhayat", "#kesfet", "#verimlilik"]
         if kind == "video":
-            caption = (
-                f"{title} 😅\n\n"
-                "2026'da hâlâ aynı döngüdeysen bu Reels'i ofisteki arkadaşına DM'den at.\n"
-                "Kaydetmeyi unutma, yoruma 'EXCEL' yaz örnek akışı gönderelim."
-            )
+            caption = f"{hook} 😅
+
+{ig_extra}
+Yoruma '{cta_word}' yaz, örnek otomasyon akışını DM'den atalım."
         else:
-            caption = (
-                f"{title} — 2026'da hâlâ böyle mi ilerliyoruz?\n\n"
-                "Kaydet, pazartesi toplantısında masaya koyarsın.\n"
-                "Yoruma 'ANALİZ' yaz, hangi süreçleriniz otomatikleşir bakalım."
-            )
+            caption = f"{hook} — 2026'da hâlâ böyle mi ilerliyoruz?
+
+{ig_extra}
+Yoruma '{cta_word}' yaz, hangi süreçleriniz otomatikleşir bakalım."
 
     return caption, tags
 
