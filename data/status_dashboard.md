@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 12:01 TR
+**Son Güncelleme:** 2026-12-27 12:18 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1932
-- **Toplam Etkileşim:** 151 (❤️ 0 | 💬 151 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1952
+- **Toplam Etkileşim:** 152 (❤️ 0 | 💬 152 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 - **Ortalama Director Skoru:** 0.0/10
 - **Ortalama Novelty Skoru:** 0.0/10
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 55 | 93% |
-| INSTAGRAM | 19 | 10 | 97 | 66% |
+| FACEBOOK | 14 | 1 | 56 | 93% |
+| INSTAGRAM | 19 | 10 | 99 | 66% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 17 | 1 | 54 | 94% |
+| YOUTUBE | 17 | 1 | 55 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -69,16 +69,16 @@
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 23 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 19 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 24 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 20 kez
 - Before-after süreç dönüşümleri — 17 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 16 kez
 - Yapay zeka değil, ölçülebilir süreç kazancı — 16 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 69 kez
-- before_after — 64 kez
-- diagnostic_question — 63 kez
+- pattern_interrupt — 71 kez
+- before_after — 65 kez
+- diagnostic_question — 64 kez
 - myth_breaker — 48 kez
 - cost_comparison — 34 kez
 
