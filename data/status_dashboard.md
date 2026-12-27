@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 09:32 TR
+**Son Güncelleme:** 2026-12-27 09:46 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1894
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 45 | 93% |
-| INSTAGRAM | 18 | 7 | 81 | 72% |
+| FACEBOOK | 14 | 1 | 46 | 93% |
+| INSTAGRAM | 18 | 9 | 81 | 67% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 1 | 45 | 94% |
+| YOUTUBE | 16 | 1 | 46 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -49,38 +49,38 @@
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-27 09:27 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
-| 2026-12-27 09:27 | INSTAGRAM | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | 2026-12-27 09:35 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 09:52 | INSTAGRAM | short_video | Satın alma tekliflerinin onay ve tedarikçi eşleştirme sürecinin otomatikleştirilmesi |
 | 2026-12-27 09:54 | YOUTUBE | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
+| 2026-12-27 12:07 | INSTAGRAM | short_video | Yeni personelin ilk hafta kaybolduğu süreçler |
 | 2026-12-27 12:11 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 12:12 | FACEBOOK | short_video | ERP ile Excel arasında yapılan çift veri girişinin hata riski |
 | 2026-12-27 12:14 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 12:17 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 12:18 | INSTAGRAM | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
+| 2026-12-27 12:18 | INSTAGRAM | short_video | Hızlı süreç teşhisi ve ücretsiz analiz çağrısı |
 
 ## Son Başarısız Gönderiler
+- `2026-12-27 09:45` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
+- `2026-12-27 09:45` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
 - `2026-12-27 09:31` **INSTAGRAM** — Stok/hammadde kritik eşik uyarılarının geç fark edilmesi  \n  Boş sahne listesi döndü.
 - `2026-12-27 09:31` **YOUTUBE** — Hızlı süreç teşhisi ve ücretsiz analiz çağrısı  \n  Boş sahne listesi döndü.
-- `2026-12-27 09:15` **INSTAGRAM** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar  \n  Boş sahne listesi döndü.
-- `2026-12-27 09:15` **INSTAGRAM** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 09:14` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
+- `2026-12-27 09:27` **INSTAGRAM** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 20 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 21 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 16 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 15 kez
 - Before-after süreç dönüşümleri — 14 kez
 - ERP ile Excel arasında yapılan çift veri girişinin hata riski — 12 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 61 kez
+- pattern_interrupt — 62 kez
+- diagnostic_question — 57 kez
 - before_after — 56 kez
-- diagnostic_question — 56 kez
-- myth_breaker — 39 kez
-- cost_comparison — 26 kez
+- myth_breaker — 40 kez
+- cost_comparison — 27 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
