@@ -228,14 +228,28 @@ def scan_and_report_inbox(single_item_only: bool = True) -> dict[str, Any]:
 def mark_as_published(path: Path) -> Path:
     PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(TR_TZ)
-    target = PUBLISHED_DIR / f"{now.strftime('%Y%m%d_%H%M%S')}_{path.name}"
+    stamp = now.strftime('%Y%m%d_%H%M%S')
+    target = PUBLISHED_DIR / f"{stamp}_{path.name}"
     shutil.move(str(path), str(target))
+
+    # Sidecar kapak, LinkedIn PDF ve meta dosyalarini da birlikte arsivle
+    if ASSETS_SUBDIR.exists():
+        pub_assets = PUBLISHED_DIR / "_assets"
+        pub_assets.mkdir(parents=True, exist_ok=True)
+        for side in ASSETS_SUBDIR.glob(f"{path.stem}.*"):
+            try:
+                shutil.move(str(side), str(pub_assets / f"{stamp}_{side.name}"))
+            except Exception:
+                pass
 
     log = _load_log()
     digest = file_sha256(target)
     hashes = list(dict.fromkeys((log.get("published_hashes") or []) + [digest]))
     log["published_hashes"] = hashes
     log["last_published_at"] = now.isoformat()
+    slot_info = _active_slot_info(now)
+    if slot_info is not None:
+        log["last_slot"] = slot_info[0]
     slot_info = _active_slot_info(now)
     if slot_info is not None:
         log["last_slot"] = slot_info[0]

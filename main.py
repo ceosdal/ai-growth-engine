@@ -376,11 +376,23 @@ def _render_instagram_carousel(pub, brand: dict, row: dict, payload: dict, hasht
 
 
 def publish_inbox_files(brand: dict, publishers: dict) -> int:
-    """content_inbox/ icindeki gercek ChatGPT/Gemini/Veo video ve gorsellerini insan gibi slotlara yayarak yayinlar."""
-    ok, reason = can_publish_now()
+    """content_inbox/ icindeki video ve gorselleri ayni dakikada 5 platforma + Story + Ilk Yorum olarak yayinlar."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    import subprocess
+    from core.analytics_loop import record_published_drop, run_analytics_and_lead_scan
+
+    force_env = os.getenv("FORCE_INBOX_PUBLISH", "").strip().lower() in {"1", "true", "yes"}
+    ok, reason = can_publish_now(force=force_env)
     if not ok:
         print(f"[Inbox Slot] Beklemede: {reason}")
+        try:
+            a_res = run_analytics_and_lead_scan(publishers)
+            if a_res.get("polled") or a_res.get("new_leads"):
+                print(f"[Analytics] polled={a_res['polled']} | new_leads={a_res['new_leads']}")
+        except Exception as a_exc:
+            print(f"[Analytics] Atlandi: {a_exc}")
         return 0
+
     print(f"[Inbox Slot] Yayin penceresi acik: {reason}")
     report = scan_and_report_inbox(single_item_only=True)
     items = report.get("items", [])
@@ -392,67 +404,125 @@ def publish_inbox_files(brand: dict, publishers: dict) -> int:
         media_path = Path(item["file"])
         kind = item["kind"]
         title = item["title"]
-        caption = item["caption"]
-        hashtags = item["hashtags"]
-        any_ok = False
+        assets_dir = media_path.parent / "_assets"
 
-        for platform, pub in publishers.items():
-            if platform.lower() in DISABLED_PLATFORMS or not pub:
-                continue
-            caption, hashtags = build_platform_caption(title, kind, platform)
+        # Sidecar meta/kapak/LinkedIn PDF dosyalarini oku
+        meta: dict = {}
+        meta_path = assets_dir / f"{media_path.stem}.meta.json"
+        if meta_path.exists():
             try:
-                if kind == "video" and hasattr(pub, "publish_video"):
-                    ext_id = pub.publish_video(
-                        video_path=media_path,
-                        title=title,
-                        caption=caption,
-                        hashtags=hashtags,
-                    )
-                    print(f"[Inbox Video] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
-                    any_ok = True
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            except Exception:
+                meta = {}
+
+        meta_caps = meta.get("captions") or {}
+        meta_tags = meta.get("hashtags") or []
+        first_comment = str(meta.get("first_comment") or "").strip()
+        meta_title = str(meta.get("title") or title).strip() or title
+        linkedin_pdf = assets_dir / f"{media_path.stem}.linkedin.pdf"
+        cover_916 = assets_dir / f"{media_path.stem}.cover_9x16.png"
+
+        active_pubs = [
+            (plat, pub)
+            for plat, pub in publishers.items()
+            if plat.lower() not in DISABLED_PLATFORMS and pub
+        ]
+        platform_ids: dict[str, str] = {}
+
+        def _drop_one(platform: str, pub) -> tuple[str, str | None]:
+            p_low = platform.lower()
+            base_cap, base_tags = build_platform_caption(meta_title, kind, platform)
+            cap = str(meta_caps.get(p_low) or base_cap)
+            tags = list(meta_tags or base_tags)
+            ext_id = None
+            try:
+                if kind == "video":
+                    if p_low == "linkedin":
+                        if linkedin_pdf.exists() and hasattr(pub, "publish_document"):
+                            ext_id = pub.publish_document(linkedin_pdf, meta_title, cap, tags)
+                            print(f"[Inbox LinkedIn PDF] Yayinlandi -> {platform} ({linkedin_pdf.name}): {ext_id}")
+                        elif hasattr(pub, "publish_text"):
+                            ext_id = pub.publish_text(cap, tags)
+                            print(f"[Inbox LinkedIn Metin] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
+                    elif hasattr(pub, "publish_video"):
+                        ext_id = pub.publish_video(
+                            video_path=media_path,
+                            title=meta_title,
+                            caption=cap,
+                            hashtags=tags,
+                        )
+                        print(f"[Inbox Video] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
                 elif kind == "image":
-                    if platform == "instagram" and hasattr(pub, "publish_carousel"):
-                        ext_id = pub.publish_carousel([media_path], caption, hashtags)
+                    if p_low == "instagram" and hasattr(pub, "publish_carousel"):
+                        ext_id = pub.publish_carousel([media_path], cap, tags)
                         print(f"[Inbox Gorsel] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
-                        any_ok = True
                     elif hasattr(pub, "publish_image"):
-                        ext_id = pub.publish_image(media_path, caption, hashtags)
+                        ext_id = pub.publish_image(media_path, cap, tags)
                         print(f"[Inbox Gorsel] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
-                        any_ok = True
-                    elif platform == "linkedin" and hasattr(pub, "publish_text"):
-                        ext_id = pub.publish_text(caption, hashtags)
+                    elif p_low == "linkedin" and hasattr(pub, "publish_text"):
+                        ext_id = pub.publish_text(cap, tags)
                         print(f"[Inbox Metin] Yayinlandi -> {platform} ({media_path.name}): {ext_id}")
-                        any_ok = True
+
+                if ext_id and first_comment and hasattr(pub, "post_first_comment"):
+                    try:
+                        pub.post_first_comment(str(ext_id), first_comment)
+                        print(f"[FirstComment] {platform} ilk yorum eklendi.")
+                    except Exception as c_exc:
+                        print(f"[FirstComment] {platform} atlandi: {c_exc}")
             except Exception as exc:
                 print(f"[Inbox Hata] {platform} ({media_path.name}): {exc}")
+            return p_low, (str(ext_id) if ext_id else None)
 
-        if any_ok:
-            # Instagram ve Facebook icin otomatik Story paylas
-            for st_plat in ('instagram', 'facebook'):
-                st_pub = publishers.get(st_plat)
-                if st_pub and hasattr(st_pub, 'publish_story'):
-                    try:
-                        st_jpg = None
-                        if kind == 'video':
-                            import subprocess
-                            st_jpg = media_path.with_name(f'story_{media_path.stem}.jpg')
-                            subprocess.run(
-                                ['ffmpeg', '-y', '-ss', '00:00:01', '-i', str(media_path), '-frames:v', '1', '-q:v', '2', str(st_jpg)],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
-                            )
-                            target_img = st_jpg if st_jpg.exists() else None
-                        else:
-                            target_img = media_path
-                        if target_img and target_img.exists():
-                            st_pub.publish_story(target_img)
-                            print(f'[Story] {st_plat} inbox Story olarak paylasildi.')
-                        if st_jpg and st_jpg.exists():
-                            st_jpg.unlink(missing_ok=True)
-                    except Exception as st_exc:
-                        print(f'[Story] {st_plat} inbox Story hatasi (atlandi): {st_exc}')
+        # Tum aktif platformlarda AYNI DAKIKADA eszamanli yayin
+        with ThreadPoolExecutor(max_workers=max(1, len(active_pubs))) as pool:
+            futs = [pool.submit(_drop_one, plat, pub) for plat, pub in active_pubs]
+            for fut in as_completed(futs):
+                plat_name, eid = fut.result()
+                if eid:
+                    platform_ids[plat_name] = eid
+
+        if platform_ids:
+            # Markali 9:16 kapak varsa dogrudan onu, yoksa 1. sn karesini IG/FB Story olarak paylas
+            story_tmp_jpg = None
+            target_story_img = cover_916 if cover_916.exists() else None
+            if target_story_img is None:
+                if kind == "video":
+                    story_tmp_jpg = media_path.with_name(f"story_{media_path.stem}.jpg")
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-ss", "00:00:01", "-i", str(media_path), "-frames:v", "1", "-q:v", "2", str(story_tmp_jpg)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+                    )
+                    if story_tmp_jpg.exists():
+                        target_story_img = story_tmp_jpg
+                else:
+                    target_story_img = media_path
+
+            if target_story_img and target_story_img.exists():
+                for st_plat in ("instagram", "facebook"):
+                    st_pub = publishers.get(st_plat)
+                    if st_pub and st_plat not in DISABLED_PLATFORMS and hasattr(st_pub, "publish_story"):
+                        try:
+                            st_pub.publish_story(target_story_img)
+                            print(f"[Story] {st_plat} markali Story paylasildi ({target_story_img.name}).")
+                        except Exception as st_exc:
+                            print(f"[Story] {st_plat} Story hatasi (atlandi): {st_exc}")
+            if story_tmp_jpg and story_tmp_jpg.exists():
+                story_tmp_jpg.unlink(missing_ok=True)
+
+            try:
+                record_published_drop(media_path.name, meta, platform_ids)
+            except Exception as rec_exc:
+                print(f"[Analytics] Kayit atlandi: {rec_exc}")
+
             moved = mark_as_published(media_path)
-            print(f"[Inbox] Arsivlendi -> {moved}")
+            print(f"[Inbox] Arsivlendi -> {moved} | Platformlar: {sorted(platform_ids.keys())}")
             published_total += 1
+
+    try:
+        a_res = run_analytics_and_lead_scan(publishers)
+        print(f"[Analytics] polled={a_res['polled']} | new_leads={a_res['new_leads']}")
+    except Exception as a_exc:
+        print(f"[Analytics] Atlandi: {a_exc}")
 
     return published_total
 

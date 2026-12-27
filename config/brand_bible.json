@@ -1,0 +1,86 @@
+{
+  "brand": {
+    "name": "Velrix AI",
+    "tagline": "Kurumsal Kaosa Son. Saniyeler İçinde Netlik.",
+    "website": "velrixai.com",
+    "handle": "@velrixai",
+    "industry_focus": [
+      "Sanayi ve Üretim Fabrikaları",
+      "KOBİ ve Kurumsal Şirketler",
+      "Satın Alma, Tedarik, Finans ve Operasyon Ekipleri"
+    ],
+    "core_solutions": [
+      "Otomatik PDF/Excel/Fatura/Teklif Belge İşleme",
+      "Kurum İçi Yapay Zeka Bilgi Arama (Eski dosya/arşiv saniyede bulunur)",
+      "WhatsApp & Mail Dağınıklığını Bitiren Akıllı Onay Akışları"
+    ]
+  },
+  "visual_identity": {
+    "palette": {
+      "bg_obsidian": "#080412",
+      "surface_deep": "#140A26",
+      "purple_dark": "#3B0764",
+      "purple_metallic": "#6D28D9",
+      "purple_glow": "#A855F7",
+      "purple_highlight": "#D8B4FE",
+      "silver_metallic": "#E2E8F0",
+      "text_primary": "#F8FAFC",
+      "text_muted": "#CBD5E1"
+    },
+    "veo_style_lock": "Ultra-cinematic commercial film aesthetic, dark obsidian shadows (#080412) illuminated by brushed metallic dark purple (#3B0764 and #6D28D9) rim lighting and subtle amethyst light reflections (#A855F7), sleek anodized titanium and frosted glass surfaces, high-contrast shallow depth of field, anamorphic lens flare, Apple-keynote meets luxury industrial tech commercial feel, hyper-realistic 4K motion. STRICT RULE: ZERO readable text, ZERO letters, ZERO watermarks, ZERO invented logos inside the generated video frames.",
+    "imagen_style_lock": "High-budget dark luxury tech commercial photography, obsidian dark studio lighting, metallic dark purple (#3B0764, #6D28D9) liquid-metal and brushed titanium accents, dramatic rim light, ultra-sharp focal subject, clean negative space in center-top for typography overlay. STRICT RULE: NO text, NO words, NO logos."
+  },
+  "duration_profiles": [
+    {
+      "id": "punch_humor",
+      "label": "Kurumsal Kaos Mizahı (Duolingo Etkisi)",
+      "target_seconds": [11, 15],
+      "scene_count": 3,
+      "cut_rhythm": "fast",
+      "weight": 0.30
+    },
+    {
+      "id": "micro_shock_demo",
+      "label": "Öncesi/Sonrası Hız Şoku",
+      "target_seconds": [17, 22],
+      "scene_count": 3,
+      "cut_rhythm": "snap_reveal",
+      "weight": 0.28
+    },
+    {
+      "id": "roi_awakening",
+      "label": "Kayıp Maliyet & Patron Uyanışı",
+      "target_seconds": [24, 30],
+      "scene_count": 4,
+      "cut_rhythm": "authority",
+      "weight": 0.22
+    },
+    {
+      "id": "trend_hijack",
+      "label": "Canlı Türkiye / AI Gündem Tepkisi",
+      "target_seconds": [14, 19],
+      "scene_count": 3,
+      "cut_rhythm": "news_punch",
+      "weight": 0.20
+    }
+  ],
+  "psychology_hooks": [
+    "relatable_office_chaos",
+    "speed_shock_transformation",
+    "invisible_money_bleed",
+    "forbidden_insider_secret",
+    "live_trend_bridge"
+  ],
+  "publish_slots_tr": [
+    "09:30",
+    "13:00",
+    "18:30",
+    "21:15"
+  ],
+  "guardrails": {
+    "max_daily_veo_videos": 2,
+    "max_daily_motion_videos": 2,
+    "min_qa_score": 8.0,
+    "simultaneous_platform_drop": true
+  }
+}

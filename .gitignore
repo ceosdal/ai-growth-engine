@@ -4,3 +4,4 @@ __pycache__/
 cikti/
 .env
 *.log
+output/studio_preview/
