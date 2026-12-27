@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 10:03 TR
+**Son Güncelleme:** 2026-12-27 10:16 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1894
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 47 | 93% |
-| INSTAGRAM | 19 | 10 | 81 | 66% |
+| FACEBOOK | 14 | 1 | 48 | 93% |
+| INSTAGRAM | 19 | 10 | 83 | 66% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 17 | 1 | 46 | 94% |
+| YOUTUBE | 17 | 1 | 47 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -61,11 +61,11 @@
 | 2026-12-27 12:19 | YOUTUBE | short_video | ISO / kalite denetimi öncesinde dağınık evrak toplama paniği |
 
 ## Son Başarısız Gönderiler
+- `2026-12-27 10:15` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
+- `2026-12-27 10:15` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
 - `2026-12-27 10:01` **INSTAGRAM** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
 - `2026-12-27 10:01` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 09:45` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
 - `2026-12-27 09:45` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 09:35` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
@@ -73,14 +73,14 @@
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 16 kez
 - Before-after süreç dönüşümleri — 15 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 15 kez
-- Yapay zeka değil, ölçülebilir süreç kazancı — 13 kez
+- Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 13 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 62 kez
-- before_after — 57 kez
-- diagnostic_question — 57 kez
+- pattern_interrupt — 63 kez
+- before_after — 58 kez
+- diagnostic_question — 58 kez
 - myth_breaker — 42 kez
-- cost_comparison — 28 kez
+- cost_comparison — 29 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
