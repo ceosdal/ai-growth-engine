@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 11:31 TR
+**Son Güncelleme:** 2026-12-27 11:46 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1932
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 53 | 93% |
-| INSTAGRAM | 19 | 10 | 93 | 66% |
+| FACEBOOK | 14 | 1 | 54 | 93% |
+| INSTAGRAM | 19 | 10 | 95 | 66% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 17 | 1 | 52 | 94% |
+| YOUTUBE | 17 | 1 | 53 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -53,12 +53,12 @@
 | 2026-12-27 12:08 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 12:11 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 12:12 | FACEBOOK | short_video | ERP ile Excel arasında yapılan çift veri girişinin hata riski |
+| 2026-12-27 12:12 | INSTAGRAM | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
 | 2026-12-27 12:14 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 12:14 | INSTAGRAM | short_video | Yeni personelin ilk hafta kaybolduğu süreçler |
 | 2026-12-27 12:17 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 12:18 | INSTAGRAM | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
 | 2026-12-27 12:18 | INSTAGRAM | short_video | Hızlı süreç teşhisi ve ücretsiz analiz çağrısı |
-| 2026-12-27 12:18 | INSTAGRAM | short_video | ISO / kalite denetimi öncesinde dağınık evrak toplama paniği |
 
 ## Son Başarısız Gönderiler
 - `2026-12-27 10:46` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
@@ -69,18 +69,18 @@
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 22 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 18 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 23 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 19 kez
 - Before-after süreç dönüşümleri — 16 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 16 kez
 - Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 15 kez
 
 **Tekrarlayan hook formülleri:**
 - pattern_interrupt — 68 kez
-- before_after — 63 kez
-- diagnostic_question — 61 kez
-- myth_breaker — 46 kez
-- cost_comparison — 32 kez
+- before_after — 64 kez
+- diagnostic_question — 62 kez
+- myth_breaker — 47 kez
+- cost_comparison — 33 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
