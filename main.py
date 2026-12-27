@@ -690,9 +690,9 @@ def run_tick(brand: dict, publishers: dict) -> None:
     schedule_weekly_digest_if_due(brand, list(publishers.keys()))
     send_weekly_telegram_summary_if_due()
     write_status_dashboard()
-    recover_failed_posts()
-    plan_daily_posts(brand, publishers)
-    publish_due_posts(brand, publishers)
+    # SAFETY: Kendi kendine video uretimi ve eski kuyruk tekrari kapatildi.
+    # Sadece content_inbox/ icindeki SHA256-kilitli gercek dosyalar yayinlanir.
+    publish_inbox_files(brand, publishers)
     collect_stats(publishers)
     process_comments(brand, publishers)
     write_status_report(list(publishers.keys()))
