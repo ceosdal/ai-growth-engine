@@ -270,15 +270,80 @@ def render_caption_overlay(text: str, out_path: Path, width: int = 1080, height:
     return out_path
 
 
+FULL_LOGO_PATH = Path("assets/brand/velrix_full_logo.png")
+
+
 def render_outro_card(cta_text: str, out_path: Path) -> Path:
     brand = load_brand()
-    return render_branded_cover(
-        headline=brand["brand"]["name"],
-        subheadline=cta_text,
-        tag=brand["brand"]["tagline"],
-        out_path=out_path,
-        aspect="9:16",
+    if not FULL_LOGO_PATH.exists():
+        return render_branded_cover(
+            headline=brand["brand"]["name"],
+            subheadline=cta_text,
+            tag=brand["brand"]["tagline"],
+            out_path=out_path,
+            aspect="9:16",
+        )
+
+    pal = brand["visual_identity"]["palette"]
+    width, height = 1080, 1920
+    canvas = _make_metallic_bg(width, height, pal)
+    ov = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+
+    # Guvenli alan icinde cam efektli Outro cercevesi
+    d.rounded_rectangle(
+        [72, 240, width - 72, height - 300],
+        radius=48,
+        fill=(14, 7, 28, 190),
+        outline=hex_to_rgb(pal["purple_glow"]) + (205,),
+        width=4,
     )
+
+    # Gercek tam VELRIX AI logosunu ortala
+    logo = Image.open(FULL_LOGO_PATH).convert("RGBA")
+    max_lw, max_lh = 760, 760
+    sc = min(max_lw / max(1, logo.width), max_lh / max(1, logo.height))
+    lw, lh = int(logo.width * sc), int(logo.height * sc)
+    logo = logo.resize((lw, lh), Image.Resampling.LANCZOS)
+    logo_x = (width - lw) // 2
+    logo_y = 330
+    ov.alpha_composite(logo, (logo_x, logo_y))
+
+    # Vurgu cizgisi + slogan + CTA
+    y = logo_y + lh + 44
+    d.rounded_rectangle([(width // 2) - 130, y, (width // 2) + 130, y + 7], radius=4, fill=hex_to_rgb(pal["purple_glow"]) + (255,))
+    y += 42
+
+    f_tag = load_font(34, bold=True)
+    for line in wrap_text(d, brand["brand"]["tagline"], f_tag, width - 220)[:2]:
+        bb = d.textbbox((0, 0), line, font=f_tag)
+        d.text(((width - (bb[2] - bb[0])) // 2, y), line, fill=hex_to_rgb(pal["purple_highlight"]) + (245,), font=f_tag)
+        y += 48
+
+    y += 26
+    f_cta = load_font(44, bold=True)
+    for line in wrap_text(d, cta_text, f_cta, width - 220)[:2]:
+        bb = d.textbbox((0, 0), line, font=f_cta)
+        d.text(((width - (bb[2] - bb[0])) // 2, y), line, fill=(255, 255, 255, 255), font=f_cta)
+        y += 58
+
+    pill_y = height - 430
+    d.rounded_rectangle(
+        [140, pill_y, width - 140, pill_y + 92],
+        radius=28,
+        fill=hex_to_rgb(pal["purple_metallic"]) + (242,),
+        outline=hex_to_rgb(pal["purple_highlight"]) + (215,),
+        width=2,
+    )
+    pill_txt = f"{brand['brand']['handle']}  •  {brand['brand']['website']}"
+    f_pill = load_font(32, bold=True)
+    pb = d.textbbox((0, 0), pill_txt, font=f_pill)
+    d.text(((width - (pb[2] - pb[0])) // 2, pill_y + 26), pill_txt, fill=(255, 255, 255, 255), font=f_pill)
+
+    final = Image.alpha_composite(canvas, ov).convert("RGB")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    final.save(out_path, "PNG", optimize=True)
+    return out_path
 
 
 def assemble_branded_video(
