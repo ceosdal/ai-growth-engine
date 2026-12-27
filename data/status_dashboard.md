@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 11:16 TR
+**Son Güncelleme:** 2026-12-27 11:31 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1894
-- **Toplam Etkileşim:** 145 (❤️ 0 | 💬 145 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1932
+- **Toplam Etkileşim:** 151 (❤️ 0 | 💬 151 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 - **Ortalama Director Skoru:** 0.0/10
 - **Ortalama Novelty Skoru:** 0.0/10
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 52 | 93% |
-| INSTAGRAM | 19 | 10 | 91 | 66% |
+| FACEBOOK | 14 | 1 | 53 | 93% |
+| INSTAGRAM | 19 | 10 | 93 | 66% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 17 | 1 | 51 | 94% |
+| YOUTUBE | 17 | 1 | 52 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -72,14 +72,14 @@
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 22 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 18 kez
 - Before-after süreç dönüşümleri — 16 kez
-- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 15 kez
-- Yapay zeka değil, ölçülebilir süreç kazancı — 15 kez
+- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 16 kez
+- Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 15 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 67 kez
-- before_after — 62 kez
-- diagnostic_question — 60 kez
-- myth_breaker — 45 kez
+- pattern_interrupt — 68 kez
+- before_after — 63 kez
+- diagnostic_question — 61 kez
+- myth_breaker — 46 kez
 - cost_comparison — 32 kez
 
 ## Operasyon Notu
