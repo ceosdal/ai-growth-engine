@@ -1,12 +1,11 @@
 # Velrix AI Canli Radar & Kesfet Raporu
-- Son Guncelleme (TR): 2026-12-27 19:56:56
-- Kuyruktaki Medya Sayisi: 9
-- Arsivlenen Medya Sayisi: 0
+- Son Guncelleme (TR): 2026-12-27 22:00:33
+- Kuyruktaki Medya Sayisi: 8
+- Arsivlenen Medya Sayisi: 1
 - Aktif Platformlar: TikTok, Instagram, YouTube Shorts, LinkedIn, Facebook
 - Altin Saatler (TR): 09:30, 13:00, 18:30, 21:15
 
 ## Bekleyen Dosyalar
-- AI_analyzes_Excel_reports_in_74f69cd2.mp4
 - Eski_çalışanın_bilgisayarındaki_…_472adbf0.mp4
 - Fabrika_yatırımı_WhatsApp_onay_s…_0fa5094d.jpg
 - Plaza_meeting_corporate_humor_ad_df7c2db3.mp4
