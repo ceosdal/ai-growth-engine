@@ -382,33 +382,45 @@ class InstagramPublisher:
             raise RuntimeError(f"Instagram ilk yorum hatası ({resp.status_code}): {resp.text[:300]}")
         return resp.json().get("id", "")
 
-    def _upload_temp_image(self, image_path: Path) -> str:
+    def _prepare_jpeg_bytes(self, image_path: Path) -> tuple[str, bytes]:
+        import io
+        import uuid
+        from PIL import Image
+
+        with Image.open(image_path) as im:
+            rgb = im.convert("RGB")
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=94, optimize=True)
+            return f"velrix_{uuid.uuid4().hex[:10]}.jpg", buf.getvalue()
+
+    def _upload_temp_image_candidates(self, image_path: Path) -> list[str]:
         p = Path(image_path)
+        fname, jpg_bytes = self._prepare_jpeg_bytes(p)
         errors: list[str] = []
+        urls: list[str] = []
         uploaders = [
-            ("litterbox", "https://litterbox.catbox.moe/resources/internals/api.php", {"reqtype": "fileupload", "time": "1h"}),
             ("catbox", "https://catbox.moe/user/api.php", {"reqtype": "fileupload"}),
             ("tmpfiles", "https://tmpfiles.org/api/v1/upload", None),
+            ("litterbox", "https://litterbox.catbox.moe/resources/internals/api.php", {"reqtype": "fileupload", "time": "1h"}),
         ]
 
         for name, url, data in uploaders:
             try:
-                with open(p, "rb") as f:
-                    if name == "tmpfiles":
-                        resp = requests.post(
-                            url,
-                            files={"file": (p.name, f, "image/png")},
-                            headers={"User-Agent": "Mozilla/5.0"},
-                            timeout=60,
-                        )
-                    else:
-                        resp = requests.post(
-                            url,
-                            data=data,
-                            files={"fileToUpload": (p.name, f, "image/png")},
-                            headers={"User-Agent": "Mozilla/5.0"},
-                            timeout=60,
-                        )
+                if name == "tmpfiles":
+                    resp = requests.post(
+                        url,
+                        files={"file": (fname, jpg_bytes, "image/jpeg")},
+                        headers={"User-Agent": "Mozilla/5.0"},
+                        timeout=60,
+                    )
+                else:
+                    resp = requests.post(
+                        url,
+                        data=data,
+                        files={"fileToUpload": (fname, jpg_bytes, "image/jpeg")},
+                        headers={"User-Agent": "Mozilla/5.0"},
+                        timeout=60,
+                    )
 
                 if not resp.ok:
                     errors.append(f"{name}({resp.status_code})")
@@ -418,39 +430,103 @@ class InstagramPublisher:
                 if name == "tmpfiles":
                     payload = _safe_json(resp)
                     text = payload.get("data", {}).get("url", "").strip()
-                    if text.startswith("https://tmpfiles.org/"):
+                    if text.startswith("http://tmpfiles.org/"):
+                        text = text.replace("http://tmpfiles.org/", "https://tmpfiles.org/dl/", 1)
+                    elif text.startswith("https://tmpfiles.org/"):
                         text = text.replace("https://tmpfiles.org/", "https://tmpfiles.org/dl/", 1)
 
                 if text.startswith("http"):
-                    return text
-
+                    urls.append(text)
+                    continue
                 errors.append(f"{name}(invalid-response)")
             except Exception as exc:
                 errors.append(f"{name}({exc})")
 
-        raise RuntimeError("Gecici gorsel yukleme hatasi: " + ", ".join(errors))
+        if not urls:
+            raise RuntimeError("Gecici gorsel yukleme hatasi: " + ", ".join(errors))
+        return urls
 
-    def publish_carousel(self, image_paths: list[Path], caption: str, hashtags: list[str]) -> str:
-        if len(image_paths) < 2:
-            raise RuntimeError("Instagram carousel için en az 2 görsel gerekir.")
+    def _upload_temp_image(self, image_path: Path) -> str:
+        return self._upload_temp_image_candidates(image_path)[0]
 
+    def _wait_container_ready(self, creation_id: str, timeout_sec: int = 45) -> None:
+        deadline = time.time() + timeout_sec
+        while time.time() < deadline:
+            try:
+                st = requests.get(
+                    f"{self.base}/{creation_id}",
+                    params={"fields": "status_code", "access_token": self.token},
+                    timeout=20,
+                )
+                if st.ok:
+                    code = str(_safe_json(st).get("status_code") or "").upper()
+                    if code in {"FINISHED", "PUBLISHED"}:
+                        return
+                    if code == "ERROR":
+                        raise RuntimeError(f"IG container isleme hatasi: {st.text[:250]}")
+            except RuntimeError:
+                raise
+            except Exception:
+                pass
+            time.sleep(2.5)
+
+    def publish_image(self, image_path: Path, caption: str, hashtags: list[str]) -> str:
         full_caption = _join_text(caption, " ".join(hashtags))
-        child_ids: list[str] = []
-
-        for img_path in image_paths[:10]:
-            img_url = self._upload_temp_image(img_path)
+        last_err = ""
+        for img_url in self._upload_temp_image_candidates(image_path):
             c_resp = requests.post(
                 f"{self.base}/{self.ig_id}/media",
                 data={
                     "image_url": img_url,
-                    "is_carousel_item": "true",
+                    "caption": full_caption[:2150],
                     "access_token": self.token,
                 },
                 timeout=60,
             )
             if not c_resp.ok:
-                raise RuntimeError(f"IG carousel item hatası ({c_resp.status_code}): {c_resp.text[:300]}")
-            child_ids.append(c_resp.json()["id"])
+                last_err = f"IG image container hatasi ({c_resp.status_code}): {c_resp.text[:300]}"
+                continue
+            creation_id = c_resp.json()["id"]
+            self._wait_container_ready(creation_id)
+            pub_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media_publish",
+                data={"creation_id": creation_id, "access_token": self.token},
+                timeout=60,
+            )
+            if not pub_resp.ok:
+                raise RuntimeError(f"IG image publish hatasi ({pub_resp.status_code}): {pub_resp.text[:300]}")
+            return pub_resp.json()["id"]
+        raise RuntimeError(last_err or "IG image yuklenemedi.")
+
+    def publish_carousel(self, image_paths: list[Path], caption: str, hashtags: list[str]) -> str:
+        if len(image_paths) == 1:
+            return self.publish_image(image_paths[0], caption, hashtags)
+        if len(image_paths) < 2:
+            raise RuntimeError("Instagram carousel icin en az 2 gorsel gerekir.")
+
+        full_caption = _join_text(caption, " ".join(hashtags))
+        child_ids: list[str] = []
+
+        for img_path in image_paths[:10]:
+            created = None
+            last_err = ""
+            for img_url in self._upload_temp_image_candidates(img_path):
+                c_resp = requests.post(
+                    f"{self.base}/{self.ig_id}/media",
+                    data={
+                        "image_url": img_url,
+                        "is_carousel_item": "true",
+                        "access_token": self.token,
+                    },
+                    timeout=60,
+                )
+                if c_resp.ok:
+                    created = c_resp.json()["id"]
+                    break
+                last_err = f"IG carousel item hatasi ({c_resp.status_code}): {c_resp.text[:300]}"
+            if not created:
+                raise RuntimeError(last_err)
+            child_ids.append(created)
 
         parent_resp = requests.post(
             f"{self.base}/{self.ig_id}/media",
@@ -463,8 +539,9 @@ class InstagramPublisher:
             timeout=60,
         )
         if not parent_resp.ok:
-            raise RuntimeError(f"IG carousel container hatası ({parent_resp.status_code}): {parent_resp.text[:300]}")
+            raise RuntimeError(f"IG carousel container hatasi ({parent_resp.status_code}): {parent_resp.text[:300]}")
         creation_id = parent_resp.json()["id"]
+        self._wait_container_ready(creation_id)
 
         pub_resp = requests.post(
             f"{self.base}/{self.ig_id}/media_publish",
@@ -472,33 +549,36 @@ class InstagramPublisher:
             timeout=60,
         )
         if not pub_resp.ok:
-            raise RuntimeError(f"IG carousel publish hatası ({pub_resp.status_code}): {pub_resp.text[:300]}")
+            raise RuntimeError(f"IG carousel publish hatasi ({pub_resp.status_code}): {pub_resp.text[:300]}")
         return pub_resp.json()["id"]
 
     def publish_story(self, image_path: Path) -> str:
-        img_url = self._upload_temp_image(image_path)
-        c_resp = requests.post(
-            f"{self.base}/{self.ig_id}/media",
-            data={
-                "image_url": img_url,
-                "media_type": "STORIES",
-                "access_token": self.token,
-            },
-            timeout=60,
-        )
-        if not c_resp.ok:
-            raise RuntimeError(f"IG story container hatası ({c_resp.status_code}): {c_resp.text[:300]}")
-        creation_id = c_resp.json()["id"]
-
-        pub_resp = requests.post(
-            f"{self.base}/{self.ig_id}/media_publish",
-            data={"creation_id": creation_id, "access_token": self.token},
-            timeout=60,
-        )
-        if not pub_resp.ok:
-            raise RuntimeError(f"IG story publish hatası ({pub_resp.status_code}): {pub_resp.text[:300]}")
-        return pub_resp.json()["id"]
-
+        last_err = ""
+        for img_url in self._upload_temp_image_candidates(image_path):
+            c_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media",
+                data={
+                    "image_url": img_url,
+                    "media_type": "STORIES",
+                    "access_token": self.token,
+                },
+                timeout=60,
+            )
+            if not c_resp.ok:
+                last_err = f"IG story container hatasi ({c_resp.status_code}): {c_resp.text[:300]}"
+                continue
+            creation_id = c_resp.json()["id"]
+            self._wait_container_ready(creation_id)
+            pub_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media_publish",
+                data={"creation_id": creation_id, "access_token": self.token},
+                timeout=60,
+            )
+            if not pub_resp.ok:
+                last_err = f"IG story publish hatasi ({pub_resp.status_code}): {pub_resp.text[:300]}"
+                continue
+            return pub_resp.json()["id"]
+        raise RuntimeError(last_err or "IG story paylasilamadi.")
 
 class FacebookPublisher:
     name = "facebook"
@@ -751,6 +831,23 @@ class TikTokPublisher:
         res = self.upload_video(str(video_path), full_caption, direct_post=True, privacy_level=self._creator_privacy_level())
         return res.get("publish_id", res)
 
+    def _post_tiktok_init(self, endpoint: str, body: dict) -> requests.Response:
+        headers = {
+            "Authorization": f"Bearer {self.access_token}",
+            "Content-Type": "application/json; charset=UTF-8",
+        }
+        resp = requests.post(endpoint, headers=headers, json=body, timeout=30)
+        needs_refresh = resp.status_code == 401
+        if not needs_refresh and resp.status_code == 400:
+            low = resp.text.lower()
+            needs_refresh = "access_token_invalid" in low or "token" in low and "expired" in low
+        if needs_refresh and self.refresh_token and self.client_key and self.client_secret:
+            print("[TikTok] Access token suresi dolmus (401), refresh_token ile yenileniyor...")
+            self.refresh_access_token()
+            headers["Authorization"] = f"Bearer {self.access_token}"
+            resp = requests.post(endpoint, headers=headers, json=body, timeout=30)
+        return resp
+
     def upload_video(
         self,
         video_path: str,
@@ -759,46 +856,60 @@ class TikTokPublisher:
         privacy_level: str = "SELF_ONLY",
     ) -> dict:
         if not os.path.exists(video_path):
-            raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
+            raise FileNotFoundError(f"Video dosyasi bulunamadi: {video_path}")
 
         video_size = os.path.getsize(video_path)
-        endpoint = (
-            f"{self.BASE_URL}/post/publish/video/init/"
-            if direct_post
-            else f"{self.BASE_URL}/post/publish/inbox/video/init/"
-        )
 
-        headers = {
-            "Authorization": f"Bearer {self.access_token}",
-            "Content-Type": "application/json; charset=UTF-8",
-        }
-
-        body = {
-            "source_info": {
-                "source": "FILE_UPLOAD",
-                "video_size": video_size,
-                "chunk_size": video_size,
-                "total_chunk_count": 1,
+        def _make_body(is_direct: bool, priv: str) -> dict:
+            b: dict = {
+                "source_info": {
+                    "source": "FILE_UPLOAD",
+                    "video_size": video_size,
+                    "chunk_size": video_size,
+                    "total_chunk_count": 1,
+                }
             }
-        }
+            if is_direct:
+                b["post_info"] = {
+                    "title": title[:2200],
+                    "privacy_level": priv,
+                    "disable_duet": False,
+                    "disable_comment": False,
+                    "disable_stitch": False,
+                }
+            return b
+
+        attempts: list[tuple[bool, str, str]] = []
         if direct_post:
-            body["post_info"] = {
-                "title": title[:2200],
-                "privacy_level": privacy_level,
-                "disable_duet": False,
-                "disable_comment": False,
-                "disable_stitch": False,
-            }
+            attempts.append((True, privacy_level, f"{self.BASE_URL}/post/publish/video/init/"))
+            if privacy_level != "SELF_ONLY":
+                attempts.append((True, "SELF_ONLY", f"{self.BASE_URL}/post/publish/video/init/"))
+        attempts.append((False, "SELF_ONLY", f"{self.BASE_URL}/post/publish/inbox/video/init/"))
 
-        init_resp = requests.post(endpoint, headers=headers, json=body, timeout=30)
-        init_resp.raise_for_status()
-        init_data = init_resp.json()
+        init_data: dict = {}
+        used_direct = direct_post
+        last_err = ""
+        for is_direct, priv, endpoint in attempts:
+            init_resp = self._post_tiktok_init(endpoint, _make_body(is_direct, priv))
+            if init_resp.ok:
+                parsed = _safe_json(init_resp)
+                err_code = str(((parsed.get("error") or {}).get("code") or "ok")).lower()
+                if err_code in {"", "ok"} and (parsed.get("data") or {}).get("upload_url"):
+                    init_data = parsed
+                    used_direct = is_direct
+                    break
+                last_err = f"{endpoint} -> {parsed}"
+            else:
+                last_err = f"{init_resp.status_code} {init_resp.text[:300]}"
+                if init_resp.status_code == 401:
+                    break
+                print(f"[TikTok] {priv} ({'direct' if is_direct else 'inbox'}) basarisiz, yedek moda geciliyor: {last_err[:160]}")
 
         data = init_data.get("data") or {}
         upload_url = data.get("upload_url")
         publish_id = data.get("publish_id")
         if not upload_url or not publish_id:
-            raise RuntimeError(f"TikTok init cevabı eksik: {init_data}")
+            raise RuntimeError(f"TikTok init hatasi: {last_err or init_data}")
 
         with open(video_path, "rb") as f:
             video_bytes = f.read()
@@ -811,7 +922,7 @@ class TikTokPublisher:
         upload_resp = requests.put(upload_url, headers=upload_headers, data=video_bytes, timeout=120)
         upload_resp.raise_for_status()
 
-        return {"status": "uploaded", "publish_id": publish_id, "mode": "direct_post" if direct_post else "draft_inbox"}
+        return {"status": "uploaded", "publish_id": publish_id, "mode": "direct_post" if used_direct else "draft_inbox"}
 
     def post_first_comment(self, external_id: str, text: str) -> str:
         return ""
