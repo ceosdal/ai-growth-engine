@@ -5,3 +5,6 @@ cikti/
 .env
 *.log
 output/studio_preview/
+
+remotion_studio/node_modules/
+**/node_modules/
