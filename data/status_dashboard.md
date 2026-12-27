@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 04:16 TR
+**Son Güncelleme:** 2026-12-27 04:31 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1762
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 25 | 100% |
-| INSTAGRAM | 15 | 0 | 49 | 100% |
+| FACEBOOK | 14 | 0 | 26 | 100% |
+| INSTAGRAM | 15 | 0 | 51 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 25 | 100% |
+| YOUTUBE | 16 | 0 | 26 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -55,25 +55,25 @@
 | 2026-12-27 07:26 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 07:36 | FACEBOOK | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 07:42 | INSTAGRAM | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar |
+| 2026-12-27 07:43 | INSTAGRAM | short_video | Stok/hammadde kritik eşik uyarılarının geç fark edilmesi |
 | 2026-12-27 07:52 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesi belge toplama kaosu |
 | 2026-12-27 09:08 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 09:10 | INSTAGRAM | short_video | Vardiya devir-tesliminde eksik bilgi ve tekrar işler |
-| 2026-12-27 09:27 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 12 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 10 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 11 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 8 kez
 - Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 8 kez
 - Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 7 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 40 kez
-- before_after — 36 kez
-- diagnostic_question — 34 kez
+- pattern_interrupt — 41 kez
+- before_after — 37 kez
+- diagnostic_question — 35 kez
 - myth_breaker — 30 kez
-- cost_comparison — 14 kez
+- cost_comparison — 15 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
