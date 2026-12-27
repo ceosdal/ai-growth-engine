@@ -1,0 +1,63 @@
+{
+  "episode": 11,
+  "used_combos": [
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
+    "Boss_slams_invoices_on_desk_cba369a2.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Boss_reacts_to_glowing_laptop_44e98e14.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_office_worker_typing_fr…_2da253fc.mp4|Laser_scans_messy_desk_4d91c6f4.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_office_worker_typing_fr…_2da253fc.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Boss_reacts_to_glowing_laptop_44e98e14.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_office_worker_typing_fr…_2da253fc.mp4|Laser_scans_messy_desk_4d91c6f4.mp4|Engineer_sipping_tea_in_chair_677111b2.mp4",
+    "Boss_slams_invoices_on_desk_cba369a2.mp4|Stressed_office_worker_typing_fr…_2da253fc.mp4|Laser_scans_messy_desk_4d91c6f4.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
+    "Executive_tapping_watch_in_board…_cc9fbeb0.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Engineer_sipping_tea_in_chair_677111b2.mp4",
+    "Boss_slams_invoices_on_desk_cba369a2.mp4|Stressed_office_worker_typing_fr…_2da253fc.mp4|pbv_10822.mp4|Engineer_sipping_tea_in_chair_677111b2.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Engineer_sipping_tea_in_chair_677111b2.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|pbv_88223.mp4|Boss_reacts_to_glowing_laptop_44e98e14.mp4"
+  ],
+  "used_titles": [
+    "Cuma 17:55'te Gelen 14 Tedarikci PDF'i",
+    "WhatsApp'ta Kaybolan Acil Fabrika Onayı",
+    "Kayip Sozlesme Krizi #3",
+    "Fatura Mutabakat Kabusu #4",
+    "Gece 23:00 Ithalat Raporu #5",
+    "Cuma 17:55 Tedarikci Krizi #6",
+    "WhatsApp Onay Kaosu #7",
+    "Kayip Sozlesme Krizi #8",
+    "WhatsApp Onay Kaosu #9",
+    "Kayıp Sözleşme Krizi #10",
+    "Fatura Mutabakat Kabusu #11"
+  ],
+  "trend_history": [
+    "Güney Koreli şirketten yeni hamle: Çipte liderlik yarışı kızışıyor",
+    "Vodafone İngiltere'ye siber saldırı: Banka bilgilerine kadar erişildiği iddia edildi",
+    "Türkiye'de 35 ton altın üretilmesi bekleniyor",
+    "Elektrik faturasında daha uygun fiyatlı tarife seçme imkanı genişliyor",
+    "Çin'de ödeme kuruluşlarına yapay zeka destekli siber saldırı"
+  ],
+  "last_run": "2026-12-28T01:20:48",
+  "used_stock_ids": [
+    "pb_9226515",
+    "pb_8459167",
+    "pb_4433572",
+    "pb_4945658",
+    "pb_4255944",
+    "pb_5523630",
+    "pb_4568762",
+    "pb_7300384",
+    "pb_4884852",
+    "pb_9653850",
+    "pb_74078",
+    "pb_1844964",
+    "pb_7347561",
+    "pb_1990365",
+    "pb_1836990",
+    "pb_4359090",
+    "pb_676003",
+    "pb_10215054",
+    "pb_1549096",
+    "pb_2284501"
+  ],
+  "used_video_ids": [
+    "pbv_10822",
+    "pbv_88223"
+  ]
+}
