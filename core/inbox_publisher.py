@@ -1,5 +1,6 @@
 ﻿from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from datetime import datetime, timedelta, timezone
@@ -24,12 +25,32 @@ def _load_log() -> dict[str, Any]:
             return json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             pass
-    return {"last_published_at": None, "history": []}
+    return {"last_published_at": None, "history": [], "published_hashes": []}
 
 
 def _save_log(data: dict[str, Any]) -> None:
     INBOX_DIR.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def is_already_published(path: Path) -> bool:
+    if not path.exists():
+        return True
+    log = _load_log()
+    hashes = set(log.get("published_hashes") or [])
+    if file_sha256(path) in hashes:
+        return True
+    if (PUBLISHED_DIR / path.name).exists():
+        return True
+    return False
 
 
 def can_publish_now(now_tr: datetime | None = None, force: bool = False) -> tuple[bool, str]:
@@ -121,7 +142,7 @@ def list_pending_inbox_files() -> list[Path]:
         return []
     return [
         p for p in sorted(INBOX_DIR.iterdir())
-        if p.is_file() and p.suffix.lower() in MEDIA_EXTS
+        if p.is_file() and p.suffix.lower() in MEDIA_EXTS and not is_already_published(p)
     ]
 
 
@@ -154,9 +175,12 @@ def mark_as_published(path: Path) -> Path:
     shutil.move(str(path), str(target))
 
     log = _load_log()
+    digest = file_sha256(target)
+    hashes = list(dict.fromkeys((log.get("published_hashes") or []) + [digest]))
+    log["published_hashes"] = hashes
     log["last_published_at"] = now.isoformat()
-    log["history"] = (log.get("history") or [])[-49:] + [
-        {"file": path.name, "published_at": now.isoformat()}
+    log["history"] = (log.get("history") or [])[-199:] + [
+        {"file": path.name, "sha256": digest, "published_at": now.isoformat()}
     ]
     _save_log(log)
     return target
