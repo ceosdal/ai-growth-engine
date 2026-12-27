@@ -1,18 +1,18 @@
 {
-  "updated_at_tr": "2026-12-27T22:21:26.959592+03:00",
+  "updated_at_tr": "2026-12-27T22:28:16.331397+03:00",
   "live_signal_count": 20,
   "recommended_queue": [
     {
-      "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
-      "source": "hacker_news",
-      "points": 239,
+      "title": "türkiye de kredi kartı ilk ne zaman kullanıldı",
+      "source": "google_trends_tr",
+      "traffic": "500+",
       "matched_keywords": [
-        "ai"
+        "zam"
       ],
-      "score": 7.4,
+      "score": 8.5,
       "profile_id": "trend_hijack",
       "hook_type": "live_trend_bridge",
-      "velrix_angle": "Gündemdeki 'Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023' konuşulurken Türk şirketlerinde asıl zaman/para kaybını Velrix AI nasıl çözüyor?"
+      "velrix_angle": "Gündemdeki 'türkiye de kredi kartı ilk ne zaman kullanıldı' konuşulurken Türk şirketlerinde asıl zaman/para kaybını Velrix AI nasıl çözüyor?"
     },
     {
       "title": "14 tedarikçi PDF teklifini 4 saat yerine 8 saniyede kıyaslamak",
@@ -44,13 +44,25 @@
   ],
   "top_live_signals": [
     {
+      "title": "türkiye de kredi kartı ilk ne zaman kullanıldı",
+      "source": "google_trends_tr",
+      "traffic": "500+",
+      "matched_keywords": [
+        "zam"
+      ],
+      "score": 8.5,
+      "profile_id": "trend_hijack",
+      "hook_type": "live_trend_bridge",
+      "velrix_angle": "Gündemdeki 'türkiye de kredi kartı ilk ne zaman kullanıldı' konuşulurken Türk şirketlerinde asıl zaman/para kaybını Velrix AI nasıl çözüyor?"
+    },
+    {
       "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
       "source": "hacker_news",
-      "points": 239,
+      "points": 243,
       "matched_keywords": [
         "ai"
       ],
-      "score": 7.4,
+      "score": 7.41,
       "profile_id": "trend_hijack",
       "hook_type": "live_trend_bridge",
       "velrix_angle": "Gündemdeki 'Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023' konuşulurken Türk şirketlerinde asıl zaman/para kaybını Velrix AI nasıl çözüyor?"
@@ -66,6 +78,16 @@
       "profile_id": "trend_hijack",
       "hook_type": "live_trend_bridge",
       "velrix_angle": "Gündemdeki 'Tailremote, a WebRTC desktop streaming that fits on a floppy' konuşulurken Türk şirketlerinde asıl zaman/para kaybını Velrix AI nasıl çözüyor?"
+    },
+    {
+      "title": "kaa gent",
+      "source": "google_trends_tr",
+      "traffic": "200+",
+      "matched_keywords": [],
+      "score": 6.7,
+      "profile_id": "punch_humor",
+      "hook_type": "live_trend_bridge",
+      "velrix_angle": "'kaa gent' gündeminden kanca atıp kurumsal iş akışı / belge kaosuna esprili geçiş."
     },
     {
       "title": "umut nayir",
@@ -146,26 +168,6 @@
       "profile_id": "punch_humor",
       "hook_type": "live_trend_bridge",
       "velrix_angle": "'orhan gencebay' gündeminden kanca atıp kurumsal iş akışı / belge kaosuna esprili geçiş."
-    },
-    {
-      "title": "crystal palace - arsenal",
-      "source": "google_trends_tr",
-      "traffic": "10000+",
-      "matched_keywords": [],
-      "score": 6.7,
-      "profile_id": "punch_humor",
-      "hook_type": "live_trend_bridge",
-      "velrix_angle": "'crystal palace - arsenal' gündeminden kanca atıp kurumsal iş akışı / belge kaosuna esprili geçiş."
-    },
-    {
-      "title": "siyaset",
-      "source": "google_trends_tr",
-      "traffic": "1000+",
-      "matched_keywords": [],
-      "score": 6.7,
-      "profile_id": "punch_humor",
-      "hook_type": "live_trend_bridge",
-      "velrix_angle": "'siyaset' gündeminden kanca atıp kurumsal iş akışı / belge kaosuna esprili geçiş."
     }
   ],
   "evergreen_pool": [
