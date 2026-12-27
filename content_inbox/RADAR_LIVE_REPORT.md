@@ -1,5 +1,5 @@
 # Velrix AI Canli Radar & Kesfet Raporu
-- Son Guncelleme (TR): 2026-12-27 15:58:21
+- Son Guncelleme (TR): 2026-12-27 19:56:56
 - Kuyruktaki Medya Sayisi: 9
 - Arsivlenen Medya Sayisi: 0
 - Aktif Platformlar: TikTok, Instagram, YouTube Shorts, LinkedIn, Facebook

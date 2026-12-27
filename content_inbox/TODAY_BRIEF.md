@@ -1,4 +1,4 @@
-<!-- LAST_RADAR_SYNC: 2026-12-27 15:58 TR -->
+<!-- LAST_RADAR_SYNC: 2026-12-27 19:56 TR -->
 # Gunluk Trend & Video Brief (27.12.2026)
 
 ## Bugun Cekime Hazir 3 Kesfet Videosu
@@ -22,5 +22,5 @@
 
 ## Canli Dis Dunya Trendleri
 
-**Google Trends (TR):** fiyat | anderlecht | modena fc | fib haber | palermo fc | karşıyaka - tofaş
-**Hacker News (Global Tech):** New Collision Attacks on SHA-512 (37- and 38-step practical collisions) | Asahi Linux Progress Linux 7.4 | Dav1d 1.6.0 Concorde | Frontier AI arrives in laptop-sized open models approximately 11 months later
+**Google Trends (TR):** nico gonzalez | milli piyango bilet fiyatları | al nassr fc | carlos forbs | yatsı namazı kaçta | devlet bahçeli
+**Hacker News (Global Tech):** New Collision Attacks on SHA-512 (37- and 38-step practical collisions) | Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023 | Tinyapps.org: catalog of <1.44MB software for Windows and Mac | Model_Citizens: 40th Chaos Communication Congress
