@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 07:17 TR
+**Son Güncelleme:** 2026-12-27 07:31 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1832
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 37 | 100% |
-| INSTAGRAM | 16 | 0 | 72 | 100% |
+| FACEBOOK | 14 | 0 | 38 | 100% |
+| INSTAGRAM | 16 | 0 | 74 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 37 | 100% |
+| YOUTUBE | 16 | 0 | 38 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -24,6 +24,7 @@
 | 2026-12-27 22:54 | INSTAGRAM | queued | Yeni işe başlayan teknisyenin makine geçmişin | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:53 | INSTAGRAM | queued | İrsaliye ve fatura eşleştirmesinde manuel kon | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:50 | INSTAGRAM | queued | Hızlı süreç teşhisi ve ücretsiz analiz çağrıs | 0 | 0 | 10 | cyber_slate |
+| 2026-12-27 22:46 | INSTAGRAM | queued | Bir sonraki vardiyaya eksik geçen bilgi yüzün | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 22:46 | INSTAGRAM | queued | ERP ile Excel arasında yapılan çift veri giri | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 22:46 | INSTAGRAM | queued | ISO ve kalite denetimi öncesi dağınık evrak t | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 22:45 | FACEBOOK | queued | ERP ile Excel arasında yapılan çift veri giri | 0 | 0 | 10 | crimson_alert |
@@ -32,14 +33,13 @@
 | 2026-12-27 22:41 | INSTAGRAM | queued | İrsaliye ve fatura eşleştirmesinde manuel kon | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:41 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:40 | INSTAGRAM | queued | Stok/hammadde kritik eşik uyarılarının geç fa | 0 | 0 | 10 | cyber_slate |
-| 2026-12-27 22:38 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 
 ## En Güçlü Son Çıktılar
+- **INSTAGRAM** — Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — ERP ile Excel arasında yapılan çift veri girişinin hata riski  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Stok/hammadde kritik eşik uyarılarının geç fark edilmesi  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
@@ -62,17 +62,17 @@
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 16 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 17 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 15 kez
-- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 13 kez
+- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 14 kez
 - Before-after süreç dönüşümleri — 11 kez
 - Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 11 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 51 kez
+- pattern_interrupt — 53 kez
 - before_after — 48 kez
-- diagnostic_question — 47 kez
-- myth_breaker — 34 kez
+- diagnostic_question — 48 kez
+- myth_breaker — 35 kez
 - cost_comparison — 22 kez
 
 ## Operasyon Notu
