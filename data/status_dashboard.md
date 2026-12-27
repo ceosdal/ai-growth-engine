@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 02:48 TR
+**Son Güncelleme:** 2026-12-27 03:01 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1762
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 19 | 100% |
-| INSTAGRAM | 15 | 0 | 37 | 100% |
+| FACEBOOK | 14 | 0 | 20 | 100% |
+| INSTAGRAM | 15 | 0 | 39 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 19 | 100% |
+| YOUTUBE | 16 | 0 | 20 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -55,25 +55,25 @@
 | 2026-12-27 07:36 | FACEBOOK | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 07:42 | INSTAGRAM | short_video | Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar |
 | 2026-12-27 07:52 | INSTAGRAM | short_video | ISO ve kalite denetimi öncesi belge toplama kaosu |
+| 2026-12-27 09:08 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 09:10 | INSTAGRAM | short_video | Vardiya devir-tesliminde eksik bilgi ve tekrar işler |
 | 2026-12-27 09:52 | INSTAGRAM | short_video | Satın alma tekliflerinin onay ve tedarikçi eşleştirme sürecinin otomatikleştirilmesi |
 | 2026-12-27 09:54 | YOUTUBE | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
-| 2026-12-27 12:18 | INSTAGRAM | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 12 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 8 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 7 kez
-- Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi — 5 kez
-- Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 5 kez
+- İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı — 6 kez
+- Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 5 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 34 kez
-- before_after — 31 kez
-- diagnostic_question — 28 kez
+- pattern_interrupt — 35 kez
+- before_after — 32 kez
+- diagnostic_question — 29 kez
 - myth_breaker — 26 kez
-- cost_comparison — 11 kez
+- cost_comparison — 12 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
