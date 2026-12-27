@@ -321,7 +321,7 @@ def publish_next_pending_item() -> None:
         if publish_instagram(fpath, kind, caption=caption):
             any_ok = True
         if kind == "REELS":
-            if publish_tiktok(fpath, title=caption):
+            if False and publish_tiktok(fpath, title=caption):
                 any_ok = True
             if publish_youtube_shorts(fpath, title=title, description=caption):
                 any_ok = True
