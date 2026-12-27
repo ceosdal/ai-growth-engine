@@ -11,7 +11,7 @@ import requests
 
 DAILY_ROOT = Path("output/daily_pack")
 MEMORY_FILE = Path("data/apex_memory.json")
-GRAPH_BASE = "https://graph.facebook.com/v21.0"
+GRAPH_BASE = "https://graph.facebook.com/" + (os.getenv("META_GRAPH_VERSION") or "v21.0").strip().lstrip("/")
 
 
 def _load_memory() -> dict[str, Any]:
@@ -61,8 +61,8 @@ def _wait_ig_container(creation_id: str, token: str, max_wait: int = 120) -> boo
 
 
 def publish_instagram(file_path: Path, media_kind: str, caption: str = "") -> str | None:
-    ig_user_id = os.getenv("IG_USER_ID", "").strip()
-    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_BUSINESS_ID", "").strip()
+    token = (os.getenv("META_ACCESS_TOKEN") or os.getenv("FB_PAGE_ACCESS_TOKEN") or "").strip()
     if not ig_user_id or not token:
         print("[Instagram] Secret eksik, atlandi.")
         return None
@@ -103,8 +103,8 @@ def publish_instagram(file_path: Path, media_kind: str, caption: str = "") -> st
 
 
 def sync_instagram_insights() -> None:
-    ig_user_id = os.getenv("IG_USER_ID", "").strip()
-    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_BUSINESS_ID", "").strip()
+    token = (os.getenv("META_ACCESS_TOKEN") or os.getenv("FB_PAGE_ACCESS_TOKEN") or "").strip()
     if not ig_user_id or not token:
         return
     try:
@@ -202,9 +202,9 @@ def publish_tiktok(video_path: Path, title: str) -> str | None:
 
 # ========================== 3. YOUTUBE SHORTS (DATA API v3) ==========================
 def publish_youtube_shorts(video_path: Path, title: str, description: str) -> str | None:
-    cid = os.getenv("YT_CLIENT_ID", "").strip()
-    csec = os.getenv("YT_CLIENT_SECRET", "").strip()
-    rtok = os.getenv("YT_REFRESH_TOKEN", "").strip()
+    cid = os.getenv("YOUTUBE_CLIENT_ID", "").strip()
+    csec = os.getenv("YOUTUBE_CLIENT_SECRET", "").strip()
+    rtok = os.getenv("YOUTUBE_REFRESH_TOKEN", "").strip()
     if not (cid and csec and rtok) or video_path.suffix.lower() != ".mp4":
         return None
     try:
@@ -335,6 +335,22 @@ def publish_next_pending_item() -> None:
         break
 
 
+
+def notify_telegram(msg: str) -> None:
+    tok = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
+    chat = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
+    if not (tok and chat):
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{tok}/sendMessage",
+            json={"chat_id": chat, "text": msg[:4000]},
+            timeout=15,
+        )
+    except Exception:
+        pass
+
 if __name__ == "__main__":
     sync_instagram_insights()
     publish_next_pending_item()
+    notify_telegram("Velrix 7/24 bulut dongusu tamamlandi.")
