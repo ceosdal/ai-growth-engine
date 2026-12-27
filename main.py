@@ -758,7 +758,7 @@ def main() -> None:
     if args.mode in ("tick", "plan"):
         run_tick(brand, publishers)
     elif args.mode == "publish":
-        publish_due_posts(brand, publishers)
+        publish_inbox_files(brand, publishers)  # SAFETY: legacy queue disabled
     elif args.mode == "stats":
         collect_stats(publishers)
         write_status_report(enabled)
