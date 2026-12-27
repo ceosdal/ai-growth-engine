@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 03:16 TR
+**Son Güncelleme:** 2026-12-27 03:32 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1762
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 21 | 100% |
-| INSTAGRAM | 15 | 0 | 41 | 100% |
+| FACEBOOK | 14 | 0 | 22 | 100% |
+| INSTAGRAM | 15 | 0 | 43 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 21 | 100% |
+| YOUTUBE | 16 | 0 | 22 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -50,6 +50,7 @@
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
 | 2026-12-27 07:04 | INSTAGRAM | short_video | Vardiya devir raporları ve operasyonel bilgi aktarımının tek merkezde otomatikleştirilmesi |
+| 2026-12-27 07:22 | INSTAGRAM | short_video | ISO / kalite denetimi öncesinde dağınık evrak toplama paniği |
 | 2026-12-27 07:26 | INSTAGRAM | short_video | Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler |
 | 2026-12-27 07:26 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
 | 2026-12-27 07:36 | FACEBOOK | short_video | Before-after süreç dönüşümleri |
@@ -58,21 +59,20 @@
 | 2026-12-27 09:08 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
 | 2026-12-27 09:10 | INSTAGRAM | short_video | Vardiya devir-tesliminde eksik bilgi ve tekrar işler |
 | 2026-12-27 09:27 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
-| 2026-12-27 09:52 | INSTAGRAM | short_video | Satın alma tekliflerinin onay ve tedarikçi eşleştirme sürecinin otomatikleştirilmesi |
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 12 kez
-- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 8 kez
+- Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 9 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 7 kez
+- Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 6 kez
 - Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 6 kez
-- İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı — 6 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 36 kez
-- before_after — 32 kez
-- diagnostic_question — 30 kez
-- myth_breaker — 27 kez
+- pattern_interrupt — 37 kez
+- before_after — 33 kez
+- diagnostic_question — 31 kez
+- myth_breaker — 28 kez
 - cost_comparison — 13 kez
 
 ## Operasyon Notu
