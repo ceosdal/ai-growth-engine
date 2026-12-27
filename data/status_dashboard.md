@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 12:18 TR
+**Son Güncelleme:** 2026-12-27 12:33 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1952
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 56 | 93% |
-| INSTAGRAM | 19 | 10 | 99 | 66% |
+| FACEBOOK | 16 | 2 | 54 | 89% |
+| INSTAGRAM | 20 | 17 | 93 | 54% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 17 | 1 | 55 | 94% |
+| YOUTUBE | 17 | 1 | 56 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -49,23 +49,23 @@
 ## Sıradaki Planlı Gönderiler
 | Tarih / Saat (TR) | Platform | Format | Konu |
 | :--- | :--- | :--- | :--- |
-| 2026-12-27 12:07 | INSTAGRAM | short_video | Yeni personelin ilk hafta kaybolduğu süreçler |
-| 2026-12-27 12:08 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
-| 2026-12-27 12:11 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
-| 2026-12-27 12:12 | FACEBOOK | short_video | ERP ile Excel arasında yapılan çift veri girişinin hata riski |
-| 2026-12-27 12:12 | INSTAGRAM | short_video | WhatsApp gruplarında onay bekleyen bakım ve parça talepleri |
-| 2026-12-27 12:14 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
-| 2026-12-27 12:14 | INSTAGRAM | short_video | Yeni personelin ilk hafta kaybolduğu süreçler |
-| 2026-12-27 12:17 | INSTAGRAM | short_video | Before-after süreç dönüşümleri |
-| 2026-12-27 12:18 | INSTAGRAM | short_video | Stok ve hammadde kritik eşik uyarılarının geç fark edilmesi |
 | 2026-12-27 12:18 | INSTAGRAM | short_video | Hızlı süreç teşhisi ve ücretsiz analiz çağrısı |
+| 2026-12-27 12:18 | INSTAGRAM | short_video | ISO / kalite denetimi öncesinde dağınık evrak toplama paniği |
+| 2026-12-27 12:19 | INSTAGRAM | short_video | Yapay zeka değil, ölçülebilir süreç kazancı |
+| 2026-12-27 12:19 | YOUTUBE | short_video | ISO / kalite denetimi öncesinde dağınık evrak toplama paniği |
+| 2026-12-27 12:20 | INSTAGRAM | short_video | Yeni personelin ilk hafta kaybolduğu süreçler |
+| 2026-12-27 12:22 | YOUTUBE | short_video | Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler |
+| 2026-12-27 12:24 | INSTAGRAM | short_video | Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk |
+| 2026-12-27 12:25 | YOUTUBE | short_video | ISO / kalite denetimi öncesinde dağınık evrak toplama paniği |
+| 2026-12-27 12:29 | INSTAGRAM | short_video | İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı |
+| 2026-12-27 12:30 | INSTAGRAM | short_video | Yapay zeka değil, ölçülebilir süreç kazancı |
 
 ## Son Başarısız Gönderiler
-- `2026-12-27 10:46` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 10:46` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
-- `2026-12-27 10:31` **INSTAGRAM** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 10:31` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 10:15` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
+- `2026-12-27 12:17` **INSTAGRAM** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
+- `2026-12-27 12:14` **INSTAGRAM** — İrsaliye ve fatura eşleştirmesinde manuel kontrol darboğazı  \n  Boş sahne listesi döndü.
+- `2026-12-27 12:14` **INSTAGRAM** — Yeni personelin ilk hafta kaybolduğu süreçler  \n  Boş sahne listesi döndü.
+- `2026-12-27 12:12` **FACEBOOK** — ERP ile Excel arasında yapılan çift veri girişinin hata riski  \n  Boş sahne listesi döndü.
+- `2026-12-27 12:12` **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  \n  Boş sahne listesi döndü.
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
@@ -76,10 +76,10 @@
 - Yapay zeka değil, ölçülebilir süreç kazancı — 16 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 71 kez
-- before_after — 65 kez
-- diagnostic_question — 64 kez
-- myth_breaker — 48 kez
+- pattern_interrupt — 72 kez
+- before_after — 66 kez
+- diagnostic_question — 65 kez
+- myth_breaker — 49 kez
 - cost_comparison — 34 kez
 
 ## Operasyon Notu
