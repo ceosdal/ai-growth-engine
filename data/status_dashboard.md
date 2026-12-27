@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 08:31 TR
+**Son Güncelleme:** 2026-12-27 08:46 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 1874
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 1 | 41 | 93% |
-| INSTAGRAM | 17 | 5 | 76 | 77% |
+| FACEBOOK | 14 | 1 | 42 | 93% |
+| INSTAGRAM | 17 | 5 | 78 | 77% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 1 | 41 | 94% |
+| YOUTUBE | 16 | 1 | 42 | 94% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -61,26 +61,26 @@
 | 2026-12-27 12:12 | FACEBOOK | short_video | ERP ile Excel arasında yapılan çift veri girişinin hata riski |
 
 ## Son Başarısız Gönderiler
+- `2026-12-27 08:46` **INSTAGRAM** — Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler  \n  Boş sahne listesi döndü.
+- `2026-12-27 08:46` **YOUTUBE** — Hızlı süreç teşhisi ve ücretsiz analiz çağrısı  \n  Boş sahne listesi döndü.
 - `2026-12-27 08:31` **INSTAGRAM** — Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar  \n  Boş sahne listesi döndü.
 - `2026-12-27 08:31` **INSTAGRAM** — Stok/hammadde kritik eşik uyarılarının geç fark edilmesi  \n  Boş sahne listesi döndü.
 - `2026-12-27 08:15` **FACEBOOK** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 08:15` **INSTAGRAM** — Before-after süreç dönüşümleri  \n  Boş sahne listesi döndü.
-- `2026-12-27 08:01` **INSTAGRAM** — Bir sonraki vardiyaya eksik geçen bilgi yüzünden çıkan tekrar işler  \n  Boş sahne listesi döndü.
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
 - WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 18 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 15 kez
-- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 14 kez
-- Before-after süreç dönüşümleri — 13 kez
+- Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 15 kez
+- Before-after süreç dönüşümleri — 14 kez
 - Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 11 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 57 kez
+- pattern_interrupt — 58 kez
+- diagnostic_question — 53 kez
 - before_after — 52 kez
-- diagnostic_question — 52 kez
-- myth_breaker — 37 kez
-- cost_comparison — 24 kez
+- myth_breaker — 38 kez
+- cost_comparison — 25 kez
 
 ## Operasyon Notu
 - Public-ready varsayılanlar aktif olmalı.
