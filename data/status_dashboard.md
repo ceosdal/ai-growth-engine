@@ -1,10 +1,10 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 05:03 TR
+**Son Güncelleme:** 2026-12-27 05:16 TR
 
 ## Son 7 Gün Özeti
-- **Görüntülenme:** 1762
-- **Toplam Etkileşim:** 127 (❤️ 0 | 💬 127 | 🔁 0 | 🔖 0)
+- **Görüntülenme:** 1812
+- **Toplam Etkileşim:** 135 (❤️ 0 | 💬 135 | 🔁 0 | 🔖 0)
 - **Yakalanan Sıcak Talep (Lead):** 0
 - **Ortalama Director Skoru:** 0.0/10
 - **Ortalama Novelty Skoru:** 0.0/10
@@ -13,10 +13,10 @@
 ## Platform Bazlı Başarı Oranı (Son 7 Gün)
 | Platform | Yayınlanan | Başarısız | Kuyrukta | Başarı % |
 | :--- | :---: | :---: | :---: | :---: |
-| FACEBOOK | 14 | 0 | 28 | 100% |
-| INSTAGRAM | 15 | 0 | 55 | 100% |
+| FACEBOOK | 14 | 0 | 29 | 100% |
+| INSTAGRAM | 15 | 0 | 57 | 100% |
 | LINKEDIN | 8 | 0 | 1 | 100% |
-| YOUTUBE | 16 | 0 | 28 | 100% |
+| YOUTUBE | 16 | 0 | 29 | 100% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
@@ -62,17 +62,17 @@
 
 ## Tekrar Risk Sinyalleri (Son 14 Gün)
 **Tekrarlayan konular:**
-- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 13 kez
+- WhatsApp gruplarında onay bekleyen bakım ve parça talepleri — 14 kez
 - Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk — 11 kez
 - Vardiya devir-tesliminde unutulan arıza ve üretim notlarının yarattığı duruşlar — 10 kez
+- Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 9 kez
 - Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler — 9 kez
-- Hızlı süreç teşhisi ve ücretsiz analiz çağrısı — 8 kez
 
 **Tekrarlayan hook formülleri:**
-- pattern_interrupt — 43 kez
-- before_after — 39 kez
-- diagnostic_question — 37 kez
-- myth_breaker — 30 kez
+- pattern_interrupt — 44 kez
+- before_after — 40 kez
+- diagnostic_question — 38 kez
+- myth_breaker — 31 kez
 - cost_comparison — 17 kez
 
 ## Operasyon Notu
