@@ -1,6 +1,6 @@
 # Velrix AI — Otopilot Sağlık Paneli
 
-**Son Güncelleme:** 2026-12-27 22:28 TR
+**Son Güncelleme:** 2026-12-28 00:13 TR
 
 ## Son 7 Gün Özeti
 - **Görüntülenme:** 2074
@@ -15,12 +15,13 @@
 | :--- | :---: | :---: | :---: | :---: |
 | FACEBOOK | 16 | 2 | 55 | 89% |
 | INSTAGRAM | 21 | 27 | 84 | 44% |
-| LINKEDIN | 8 | 0 | 1 | 100% |
+| LINKEDIN | 8 | 0 | 2 | 100% |
 | YOUTUBE | 17 | 4 | 54 | 81% |
 
 ## Kalite Lider Tablosu (Son 12 Gönderi)
 | Zaman | Platform | Durum | Konu | Director | Novelty | Hook | Tema |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| 2026-12-28 10:15 | LINKEDIN | queued | Haftalık Otomasyon Raporu (2026-W52) | 0 | 0 | 0 | cyber_slate |
 | 2026-12-27 22:54 | INSTAGRAM | queued | Yeni işe başlayan teknisyenin makine geçmişin | 0 | 0 | 10 | cyber_slate |
 | 2026-12-27 22:53 | INSTAGRAM | queued | Müşteri şikayeti ve garanti taleplerinde depa | 0 | 0 | 10 | executive_emerald |
 | 2026-12-27 22:53 | INSTAGRAM | queued | ERP ile Excel arasında yapılan çift veri giri | 0 | 0 | 10 | crimson_alert |
@@ -32,18 +33,17 @@
 | 2026-12-27 22:46 | INSTAGRAM | queued | Bir sonraki vardiyaya eksik geçen bilgi yüzün | 0 | 0 | 10 | industrial_amber |
 | 2026-12-27 22:46 | INSTAGRAM | queued | ERP ile Excel arasında yapılan çift veri giri | 0 | 0 | 10 | crimson_alert |
 | 2026-12-27 22:46 | INSTAGRAM | queued | ISO ve kalite denetimi öncesi dağınık evrak t | 0 | 0 | 10 | crimson_alert |
-| 2026-12-27 22:45 | INSTAGRAM | queued | Before-after süreç dönüşümleri | 0 | 0 | 10 | crimson_alert |
 
 ## En Güçlü Son Çıktılar
 - **INSTAGRAM** — Satın alma ve tedarikçi teklif karşılaştırmasında kaybedilen saatler  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — Müşteri şikayeti ve garanti taleplerinde departmanlar arası kopukluk  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
-- **INSTAGRAM** — Before-after süreç dönüşümleri  
-  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — WhatsApp gruplarında onay bekleyen bakım ve parça talepleri  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 - **INSTAGRAM** — ERP ile Excel arasında yapılan çift veri girişinin hata riski  
+  Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
+- **INSTAGRAM** — Yeni işe başlayan teknisyenin makine geçmişine ulaşamaması  
   Director 0/10 | Novelty 0/10 | Hook 10/10 | Bu kayıp sessizce büyüyor
 
 ## Sıradaki Planlı Gönderiler
