@@ -427,6 +427,29 @@ def publish_inbox_files(brand: dict, publishers: dict) -> int:
                 print(f"[Inbox Hata] {platform} ({media_path.name}): {exc}")
 
         if any_ok:
+            # Instagram ve Facebook icin otomatik Story paylas
+            for st_plat in ('instagram', 'facebook'):
+                st_pub = publishers.get(st_plat)
+                if st_pub and hasattr(st_pub, 'publish_story'):
+                    try:
+                        st_jpg = None
+                        if kind == 'video':
+                            import subprocess
+                            st_jpg = media_path.with_name(f'story_{media_path.stem}.jpg')
+                            subprocess.run(
+                                ['ffmpeg', '-y', '-ss', '00:00:01', '-i', str(media_path), '-frames:v', '1', '-q:v', '2', str(st_jpg)],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+                            )
+                            target_img = st_jpg if st_jpg.exists() else None
+                        else:
+                            target_img = media_path
+                        if target_img and target_img.exists():
+                            st_pub.publish_story(target_img)
+                            print(f'[Story] {st_plat} inbox Story olarak paylasildi.')
+                        if st_jpg and st_jpg.exists():
+                            st_jpg.unlink(missing_ok=True)
+                    except Exception as st_exc:
+                        print(f'[Story] {st_plat} inbox Story hatasi (atlandi): {st_exc}')
             moved = mark_as_published(media_path)
             print(f"[Inbox] Arsivlendi -> {moved}")
             published_total += 1
