@@ -55,7 +55,7 @@ jobs:
 
       - name: Secret Durum Kontrolu (Maskeli)
         run: |
-          for k in IG_USER_ID IG_ACCESS_TOKEN TIKTOK_ACCESS_TOKEN YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN LINKEDIN_ACCESS_TOKEN LINKEDIN_PERSON_URN; do
+          for k in IG_BUSINESS_ID META_ACCESS_TOKEN FB_PAGE_ACCESS_TOKEN TIKTOK_ACCESS_TOKEN YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN LINKEDIN_ACCESS_TOKEN LINKEDIN_PERSON_URN TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
             val="${!k}"
             if [ -n "$val" ]; then echo "$k = VAR (len=${#val})"; else echo "$k = YOK"; fi
           done
