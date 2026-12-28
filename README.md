@@ -1,22 +1,23 @@
 # Velrix AI Growth Engine
 
-Automated content planning, video generation, publishing, and analytics for Velrix AI.
+Automated content planning, premium video generation, publishing, and analytics for Velrix AI.
 
 ## What it does
 
 - Builds daily content plans from live trend signals
 - Generates short-form video and text drafts
 - Tightens hooks, captions, visuals, and CTA rules
-- Adds an agency-style editorial layer for more premium outputs
-- Uses a director gate to compare multiple variants and keep the strongest one
+- Applies an agency-style editorial layer for more premium outputs
+- Uses a director gate to compare variants and keep the strongest one
 - Uses a novelty gate to avoid repeated angles and push fresh variants higher
+- Uses a quality gate to score and upgrade content before publishing
 - Runs a growth command center that sets mode, caps, and experiment plans from performance
 - Applies a platform playbook layer so each platform gets its own tempo, theme, CTA, and editing language
-- Applies a premium video quality layer for cleaner renders, more natural narration, and better final export polish
+- Applies a premium video quality layer for cleaner renders, more natural narration, and better export polish
 - Queues content before publishing
 - Publishes to enabled platforms when credentials are ready
 - Collects metrics and improves future output
-- Writes a health dashboard with quality, novelty, and repetition signals
+- Writes health dashboards with quality, novelty, repetition, and readiness signals
 
 ## Public-ready defaults
 
@@ -35,6 +36,7 @@ Automated content planning, video generation, publishing, and analytics for Velr
 - `VELRIX_VIDEO_EXPORT_PRESET=slow` and `VELRIX_VIDEO_EXPORT_CRF=18` control final encode quality
 - `VELRIX_VIDEO_SHARPEN=1` and `VELRIX_VIDEO_DENOISE=1` keep exports crisp and clean
 - The growth command center writes `data/growth_command_center.md` and `data/growth_command_center.json`
+- The readiness gate writes `data/readiness_report.json` and `data/readiness_report.md`
 
 ## Quick start
 
@@ -53,8 +55,9 @@ python autopilot.py
 
 ## Main files
 
-- `autopilot.py` — orchestration layer
-- `main.py` — planning, publishing, scheduling, state handling
+- `autopilot.py` — orchestration layer and premium quality gate wrapper
+- `main.py` — planning, publishing, scheduling, and state handling
+- `core/quality_gate.py` — content scoring and upgrade layer
 - `core/publishers.py` — platform adapters
 - `core/content_factory.py` — content tightening
 - `core/trend_patch.py` — content and cadence patching
@@ -66,7 +69,7 @@ python autopilot.py
 - `core/video_quality_patch.py` — premium render preset, narration, and export polish
 - `core/growth_command_center.py` — adaptive caps, priorities, and experiment planning
 - `core/status_dashboard.py` — health, quality, and repetition dashboard
-- `core/public_readiness.py` — preflight checks
+- `core/public_readiness.py` — preflight checks and readiness report
 - `brand_memory.json` — content policy and cadence
 - `docs/VELRIX_GROWTH_AUTOPILOT_BLUEPRINT.md` — architecture blueprint
 - `docs/VELRIX_GROWTH_API_SPEC.md` — internal API ideas
@@ -109,3 +112,15 @@ python autopilot.py
 - `VELRIX_VIDEO_AUDIO_COMPRESS=1`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
+
+## Automation
+
+- The main scheduled workflow runs every 15 minutes.
+- It performs a readiness gate before the premium autopilot starts.
+- It commits updated analytics and state back to the repository.
+
+## Operating model
+
+The engine is designed to be aggressive in volume, but strict in quality. The quality gate upgrades weak drafts, normalizes hashtags, enforces CTA structure, and scores outputs before they are published.
+
+The best results still depend on proper secrets, platform access, and consistent brand memory. The system is built to keep running continuously and to improve from performance signals over time.
