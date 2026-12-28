@@ -105,7 +105,7 @@
     "Ekonomi güven endeksi geriledi",
     "Trump, Tayvan'dan Çin'in parçası olarak bahsetti"
   ],
-  "last_run": "2026-12-28T23:23:47.065016+03:00",
+  "last_run": "2026-12-29T00:25:03.172083+03:00",
   "used_stock_ids": [
     "pb_9226515",
     "pb_8459167",
@@ -182,7 +182,7 @@
   ],
   "schema_version": 2,
   "created_at": "2026-12-28T23:12:11.244757+03:00",
-  "updated_at": "2026-12-28T23:23:47.065026+03:00",
+  "updated_at": "2026-12-29T00:25:03.172097+03:00",
   "topic_history": [
     {
       "package_id": "20261228_231216_sanayi_sirketlerinde_belge_arama_ve_onay",
@@ -205,19 +205,33 @@
       "format": "Reels / Kısa Video",
       "created_at": "2026-12-28T23:21:47.598446+03:00",
       "hash": "f3e6d76dfb6d"
+    },
+    {
+      "package_id": "20261229_002216_ep01_lojistik_ve_tedarik_zinciri_fatura_",
+      "signature": "0be44fe31b84",
+      "topic": "Lojistik ve Tedarik Zinciri Fatura Onay Krizi ve AI Otomasyonu",
+      "hook": "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅",
+      "title": "Mesai Savaşları — Bölüm 1 #1: Lojistik ve Tedarik Zinciri Fatura Onay Krizi ve AI Otomasyonu",
+      "pillar": "Viral Kurumsal Komedi & AI Çözümü",
+      "format": "Ultra-Kısa Dikey Dizi (Shorts/Reels)",
+      "created_at": "2026-12-29T00:23:19.287321+03:00",
+      "hash": "20f9b38016a6"
     }
   ],
   "used_topics": [
     "Sanayi Şirketlerinde Belge Arama ve Onay Süreçlerinin Otomasyonu",
-    "Üretim Tesislerinde Satınalma Onay Süreçlerinin Yavaşlığı ve Maliyeti"
+    "Üretim Tesislerinde Satınalma Onay Süreçlerinin Yavaşlığı ve Maliyeti",
+    "Lojistik ve Tedarik Zinciri Fatura Onay Krizi ve AI Otomasyonu"
   ],
   "used_hooks": [
     "Mühendisleriniz her gün saatlerini kayıp dosya aramakla mı harcıyor?",
-    "Onay imzasını beklerken duran üretim hattının faturasını kim ödüyor?"
+    "Onay imzasını beklerken duran üretim hattının faturasını kim ödüyor?",
+    "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅"
   ],
   "used_hashes": [
     "ab35d45aa3dd",
-    "f3e6d76dfb6d"
+    "f3e6d76dfb6d",
+    "20f9b38016a6"
   ],
   "published_map": {
     "41f35bb6948a": {
@@ -335,9 +349,81 @@
         "attempts": 1,
         "updated_at": "2026-12-28T23:23:47.063530+03:00"
       }
+    },
+    "0be44fe31b84": {
+      "IG-Reel": {
+        "status": "published",
+        "external_id": "18103016441655890",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:24:33.985226+03:00"
+      },
+      "IG-Post": {
+        "status": "published",
+        "external_id": "18137698735683673",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:24:48.086521+03:00"
+      },
+      "IG-Story": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "IG media_publish hatasi (400): {\"error\":{\"message\":\"Media ID is not available\",\"code\":9007,\"type\":\"OAuthException\",\"error_subcode\":2207027,\"is_transient\":false,\"error_user_msg\":\"Me",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:24:54.910664+03:00"
+      },
+      "TikTok": {
+        "status": "published",
+        "external_id": "inbox:v_inbox_file~v2.7724468780298160134",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:25:00.261960+03:00"
+      },
+      "YouTube": {
+        "status": "published",
+        "external_id": "AiB35B5yZf0",
+        "url": "https://youtube.com/shorts/AiB35B5yZf0",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:25:01.826992+03:00"
+      },
+      "LinkedIn": {
+        "status": "published",
+        "external_id": "urn:li:share:7543426814036156417",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:25:02.917101+03:00"
+      },
+      "X": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "X yayin hatasi (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-deplet",
+        "attempts": 1,
+        "updated_at": "2026-12-29T00:25:03.170595+03:00"
+      }
     }
   },
   "top_insights": [
+    {
+      "id": "18044008418657236",
+      "type": "IMAGE",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Acil bir parça lazım ama onay süreci günlerce sürüyor mu? 🏭\n\nVelrix AI ile satın alma onaylarını saniyeler içinde otomatikleştirin, üretim k"
+    },
+    {
+      "id": "18138338950687160",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Acil bir parça lazım ama onay süreci günlerce sürüyor mu? 🏭\n\nVelrix AI ile satın alma onaylarını saniyeler içinde otomatikleştirin, üretim k"
+    },
     {
       "id": "18347160763274960",
       "type": "VIDEO",
@@ -358,22 +444,41 @@
       "likes": 0,
       "comments": 0,
       "caption": "Ai analyzes excel reports in 74f69cd2 😅\n\n2026'da hâlâ aynı döngüdeysen bu Reels'i ofisteki arkadaşına DM'den at.\nKaydetmeyi unutma, yoruma '"
-    },
-    {
-      "id": "17908062645655363",
-      "type": "VIDEO",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Depo sayım farkı ve kritik stok uyarılarının WhatsApp trafiğinde kaybolmasına son verin. Yoruma 'ANALİZ' yazın, süreç analizini DM'den\nYorum"
-    },
-    {
-      "id": "18156304153481011",
-      "type": "VIDEO",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Ai analyzes excel reports in 74f69cd2 😅\n\n2026'da hâlâ aynı döngüdeysen bu Reels'i ofisteki arkadaşına DM'den at.\nKaydetmeyi unutma, yoruma '"
     }
   ],
-  "notes": [],
-  "last_package_id": "20261228_232107_uretim_tesislerinde_satinalma_onay_surec"
+  "notes": [
+    {
+      "at": "2026-12-29T00:22:05.619596+03:00",
+      "note": "qa_retry_1:20261229_002041_ep01_lojistik_ve_tedarik_zinciri_fatura_:video QA basarisiz: error:duration_out_of_range:47.93"
+    }
+  ],
+  "last_package_id": "20261229_002216_ep01_lojistik_ve_tedarik_zinciri_fatura_",
+  "radar_history": [
+    {
+      "at": "2026-12-29T00:20:32.084579+03:00",
+      "score": 80,
+      "notes": [
+        "ig=15",
+        "gtrends_tr=10",
+        "yt_shorts=10"
+      ],
+      "top_trends": [
+        "resmi gazete",
+        "muğla",
+        "ester",
+        "porto"
+      ],
+      "top_shorts": [
+        "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
+        "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai",
+        "AI Agents Invented Middle Management #shorts"
+      ]
+    }
+  ],
+  "winning_patterns": [
+    "Acil bir parça lazım ama onay süreci günlerce sürüyor mu? 🏭",
+    "Acil bir parça lazım ama onay süreci günlerce sürüyor mu? 🏭",
+    "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅"
+  ],
+  "episode_counter": 1
 }
