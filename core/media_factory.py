@@ -97,7 +97,7 @@ class MediaFactory:
         # 2) Her sahne klibi birebir kendi ses suresine (sr.duration) kilitlenir -> SIFIR KAYMA
         for sc, sr in zip(package.scenes, scene_results):
             clip_dur = sr.duration
-            asset = self.pexels.get_scene_clip(sc.index, sc.image_prompt or sc.headline, sc.mood, clip_dur, tmp)
+            asset = self.pexels.get_scene_clip(sc.index, f"{sc.headline} {sc.voiceover} {sc.image_prompt}", sc.mood, clip_dur, tmp)
             video_sources.append(asset.source)
 
             if hero_frame is None and asset.source in {"pexels_video", "pixabay_video"}:

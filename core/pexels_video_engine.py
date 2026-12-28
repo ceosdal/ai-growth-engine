@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +25,21 @@ def _ffmpeg(cmd: list[str], cwd: Path | None = None) -> None:
         raise RuntimeError(f"Video FFmpeg hatasi: {err[-1000:]}")
 
 
+# Konusmadaki somut kavram -> Pixabay/Pexels'te yuksek isabetli gorsel sorgular
+SEMANTIC_RULES: list[tuple[tuple[str, ...], list[str]]] = [
+    (("excel", "tablo", "satır", "kopyala", "veri girişi", "rapor"), ["spreadsheet computer", "typing laptop", "data analytics"]),
+    (("tl", "maliyet", "zarar", "para", "bütçe", "kâr", "ciro", "tasarruf", "fatura"), ["finance calculator", "money business", "financial chart"]),
+    (("sözleşme", "madde", "ceza", "hukuk", "imza", "belge", "pdf", "evrak"), ["signing contract", "business documents", "reading paper"]),
+    (("fabrika", "üretim", "hat", "makine", "cnc", "vardiya", "sanayi"), ["factory robot", "manufacturing machine", "industrial plant"]),
+    (("depo", "palet", "irsaliye", "sevkiyat", "lojistik", "kargo", "stok"), ["warehouse forklift", "logistics warehouse", "shipping boxes"]),
+    (("kriz", "stres", "gecik", "hata", "yetiş", "cuma", "mesai", "bekle"), ["stressed office", "working late night", "clock time"]),
+    (("yapay zeka", "velrix", "otomasyon", "otonom", "algoritma", "sistem"), ["artificial intelligence", "digital network", "futuristic data"]),
+    (("hız", "saniye", "anında", "dakika", "otomatik"), ["fast technology", "fiber optic", "data stream"]),
+    (("onay", "yönetici", "patron", "ekip", "toplantı", "müdür"), ["business meeting", "executive office", "team discussion"]),
+    (("pilot", "test", "demo", "yorum", "başla", "ücretsiz", "iletişim"), ["business handshake", "confident executive", "modern office building"]),
+]
+
+
 @dataclass(slots=True)
 class SceneVideoAsset:
     scene_index: int
@@ -39,94 +55,125 @@ class PexelsVideoEngine:
         self.memory = memory or ApexMemory.load(self.cfg.paths.memory_path)
         self.pexels_key = _env("PEXELS_API_KEY")
         self.pixabay_key = _env("PIXABAY_API_KEY")
+        self._session_used: set[str] = set()
 
     def _used_ids(self) -> set[str]:
-        raw = self.memory.data.get("used_stock_video_ids") or self.memory.data.get("used_pexels_ids") or []
-        return {str(x) for x in raw if str(x).strip()}
+        raw = self.memory.data.get("used_stock_video_ids") or []
+        return {str(x) for x in raw if str(x).strip()} | self._session_used
 
     def _remember_id(self, vid: str) -> None:
         if not vid:
             return
+        self._session_used.add(vid)
         arr = list(self.memory.data.get("used_stock_video_ids") or [])
         if vid not in arr:
             arr.append(vid)
-        self.memory.data["used_stock_video_ids"] = arr[-80:]
+        self.memory.data["used_stock_video_ids"] = arr[-500:]
         self.memory.save()
 
-    def _queries_for_scene(self, prompt: str, mood: str) -> list[str]:
+    def _queries_for_scene(self, prompt: str, mood: str, scene_index: int) -> list[str]:
         low = (prompt or "").lower()
-        if any(k in low for k in ("warehouse", "depo", "palet", "logistics", "truck", "forklift")):
-            return ["warehouse logistics", "industrial warehouse", "modern office"]
-        if any(k in low for k in ("factory", "fabrika", "manufacturing", "cnc", "pres", "uretim", "üretim")):
-            return ["factory robotics", "industrial manufacturing", "technology server"]
-        if any(k in low for k in ("contract", "sozlesme", "sözleşme", "invoice", "fatura", "document")):
-            return ["business office laptop", "corporate meeting", "typing computer"]
-        if mood == "crisis":
-            return ["corporate office night", "business stress laptop", "city night office"]
-        if mood == "solution":
-            return ["futuristic technology data", "modern glass office", "businesswoman office"]
-        return ["modern corporate office", "technology data screen", "business team office"]
+        queries: list[str] = []
+
+        for keywords, mapped in SEMANTIC_RULES:
+            if any(k in low for k in keywords):
+                for q in mapped:
+                    if q not in queries:
+                        queries.append(q)
+
+        # Mood'a gore destekleyici sorgular
+        mood_pool = {
+            "crisis": ["stressed office", "working late night", "busy desk"],
+            "tension": ["financial chart", "business documents", "typing laptop"],
+            "solution": ["artificial intelligence", "data analytics", "modern glass office"],
+            "cta": ["business handshake", "modern skyline", "confident executive"],
+        }
+        for q in mood_pool.get(mood, ["data analytics", "modern office"]):
+            if q not in queries:
+                queries.append(q)
+
+        # Sahne indeksine gore hafif rotasyon (ayni video icinde farkli acilar)
+        if len(queries) > 2 and scene_index > 1:
+            shift = (scene_index - 1) % min(3, len(queries))
+            queries = queries[shift:] + queries[:shift]
+        return queries[:6]
+
+    def _score_tags(self, query: str, tags_str: str) -> int:
+        q_words = {w for w in re.findall(r"[a-z]+", query.lower()) if len(w) > 2}
+        t_words = {w for w in re.findall(r"[a-z]+", (tags_str or "").lower()) if len(w) > 2}
+        return len(q_words & t_words)
 
     def _search_pexels(self, query: str, used: set[str]) -> tuple[str, str] | None:
         if not self.pexels_key:
             return None
-        try:
-            r = requests.get(
-                "https://api.pexels.com/videos/search",
-                headers={"Authorization": self.pexels_key},
-                params={"query": query, "orientation": "portrait", "size": "medium", "per_page": 12},
-                timeout=15,
-            )
-            if not r.ok:
-                return None
-            for v in (r.json().get("videos") or []):
-                vid = f"px_{v.get('id', '')}"
-                if not vid or vid in used:
-                    continue
-                best_url, best_score = "", -1
-                for f in (v.get("video_files") or []):
-                    w, h = int(f.get("width") or 0), int(f.get("height") or 0)
-                    link = str(f.get("link") or "").strip()
-                    if not link or h <= w or w < 540:
+        for page in (1, 2):
+            try:
+                r = requests.get(
+                    "https://api.pexels.com/videos/search",
+                    headers={"Authorization": self.pexels_key},
+                    params={"query": query, "orientation": "portrait", "size": "medium", "per_page": 15, "page": page},
+                    timeout=15,
+                )
+                if not r.ok:
+                    return None
+                for v in (r.json().get("videos") or []):
+                    vid = f"px_{v.get('id', '')}"
+                    if not vid or vid in used:
                         continue
-                    score = min(h, 1920)
-                    if score > best_score:
-                        best_score, best_url = score, link
-                if best_url:
-                    return vid, best_url
-        except Exception:
-            return None
+                    best_url, best_score = "", -1
+                    for f in (v.get("video_files") or []):
+                        w, h = int(f.get("width") or 0), int(f.get("height") or 0)
+                        link = str(f.get("link") or "").strip()
+                        if not link or h <= w or w < 540:
+                            continue
+                        score = min(h, 1920)
+                        if score > best_score:
+                            best_score, best_url = score, link
+                    if best_url:
+                        return vid, best_url
+            except Exception:
+                return None
         return None
 
     def _search_pixabay(self, query: str, used: set[str]) -> tuple[str, str] | None:
         if not self.pixabay_key:
             return None
-        try:
-            r = requests.get(
-                "https://pixabay.com/api/videos/",
-                params={"key": self.pixabay_key, "q": query, "per_page": 15, "safesearch": "true"},
-                timeout=15,
-            )
-            if not r.ok:
+        for page in (1, 2, 3):
+            try:
+                r = requests.get(
+                    "https://pixabay.com/api/videos/",
+                    params={"key": self.pixabay_key, "q": query, "per_page": 20, "page": page, "safesearch": "true"},
+                    timeout=15,
+                )
+                if not r.ok:
+                    return None
+                hits = r.json().get("hits") or []
+                if not hits:
+                    break
+                scored: list[tuple[int, str, str]] = []
+                for hit in hits:
+                    vid = f"pb_{hit.get('id', '')}"
+                    if not vid or vid in used:
+                        continue
+                    rel = self._score_tags(query, str(hit.get("tags") or ""))
+                    vids = hit.get("videos") or {}
+                    for tier in ("large", "medium", "small"):
+                        item = vids.get(tier) or {}
+                        url = str(item.get("url") or "").strip()
+                        w = int(item.get("width") or 0)
+                        if url and w >= 720:
+                            scored.append((rel * 1000 + min(w, 1920), vid, url))
+                            break
+                if scored:
+                    scored.sort(key=lambda x: x[0], reverse=True)
+                    return scored[0][1], scored[0][2]
+            except Exception:
                 return None
-            for hit in (r.json().get("hits") or []):
-                vid = f"pb_{hit.get('id', '')}"
-                if not vid or vid in used:
-                    continue
-                vids = hit.get("videos") or {}
-                for tier in ("large", "medium", "small"):
-                    item = vids.get(tier) or {}
-                    url = str(item.get("url") or "").strip()
-                    w = int(item.get("width") or 0)
-                    if url and w >= 720:
-                        return vid, url
-        except Exception:
-            return None
         return None
 
     def _download(self, url: str, dest: Path) -> bool:
         try:
-            with requests.get(url, stream=True, timeout=45, headers={"User-Agent": "VelrixCinema/3.1"}) as r:
+            with requests.get(url, stream=True, timeout=45, headers={"User-Agent": "VelrixCinema/3.2"}) as r:
                 if not r.ok:
                     return False
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -144,8 +191,8 @@ class PexelsVideoEngine:
             "-t", f"{seconds:.3f}",
             "-vf", (
                 "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-                "eq=contrast=1.08:brightness=-0.05:saturation=0.90,"
-                "colorbalance=bs=0.05:bm=0.03:rs=-0.02,"
+                "eq=contrast=1.09:brightness=-0.04:saturation=0.92,"
+                "colorbalance=bs=0.04:bm=0.02:rs=-0.02,"
                 "vignette=PI/5,format=yuv420p"
             ),
             "-r", "30", "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", "-an",
@@ -188,7 +235,7 @@ class PexelsVideoEngine:
         raw_mp4 = work_dir / f"bg_{scene_index:02d}_raw.mp4"
         used = self._used_ids()
 
-        for q in self._queries_for_scene(prompt, mood):
+        for q in self._queries_for_scene(prompt, mood, scene_index):
             for src_name, finder in (("pexels_video", self._search_pexels), ("pixabay_video", self._search_pixabay)):
                 found = finder(q, used)
                 if not found:

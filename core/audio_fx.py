@@ -187,8 +187,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             if not grp:
                 continue
             st, en = grp[0].start, grp[-1].end
-            txt = " ".join(_esc_ass(w.word) for w in grp)
-            lines.append(f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Velrix,,0,0,0,,{txt}")
+            for active_i, aw in enumerate(grp):
+                parts = []
+                for j, w in enumerate(grp):
+                    esc = _esc_ass(w.word)
+                    parts.append(f"{{\\c&H00EED322&}}{esc}{{\\c&H00FFFFFF&}}" if j == active_i else esc)
+                lines.append(f"Dialogue: 0,{_fmt_ass_time(aw.start)},{_fmt_ass_time(aw.end)},Velrix,,0,0,0,,{' '.join(parts)}")
     out_ass.write_text("\n".join(lines), encoding="utf-8")
     return out_ass
 
