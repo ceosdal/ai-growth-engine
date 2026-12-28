@@ -139,7 +139,7 @@ class MediaFactory:
             asset = self.pexels.get_scene_clip(sc.index, sc.image_prompt or sc.headline, sc.mood, clip_dur, tmp)
             video_sources.append(asset.source)
 
-            if hero_frame is None and asset.source == "pexels_video":
+            if hero_frame is None and asset.source in {"pexels_video", "pixabay_video"}:
                 hf = tmp / "hero_frame.png"
                 try:
                     _run(["ffmpeg", "-y", "-ss", "0.5", "-i", asset.clip_path.name, "-vframes", "1", hf.name], cwd=tmp)
