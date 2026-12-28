@@ -156,7 +156,7 @@ class PublisherHub:
 
         if self.fb and ig_copy:
             lines.append(self._run_channel(memory, sig, "FB-Video", lambda: self.fb.publish_video(bundle.video, ig_copy.title, ig_copy.caption, ig_copy.hashtags)))
-            lines.append(self._run_channel(memory, sig, "FB-Story", lambda: self.fb.publish_story(bundle.story)))
+            lines.append(self._run_channel(memory, sig, "FB-Story", lambda: self.fb.publish_story(getattr(bundle, "story", None) or bundle.post)))
         else:
             lines.append("FB: SECRET_EKSIK")
 

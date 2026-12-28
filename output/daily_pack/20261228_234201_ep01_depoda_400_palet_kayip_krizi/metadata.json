@@ -1,0 +1,228 @@
+{
+  "package_id": "20261228_234201_ep01_depoda_400_palet_kayip_krizi",
+  "created_at": "2026-12-28T23:42:01.824010+03:00",
+  "topic": "Depoda 400 Palet Kayıp Krizi",
+  "pillar": "Mesai Savaşları",
+  "format": "mini_series",
+  "hook": "Depoda 400 palet eksik! Sevkiyat durdu!",
+  "problem": "Gelen irsaliyeler ERP kayıtlarıyla elle karşılaştırıldığı için 400 paletlik stok farkı ancak tır kapıdayken fark edildi.",
+  "solution": "Velrix AI son 30 günün tüm irsaliye fotoğraflarını 12 saniyede okuyup hatalı raf girişini nokta atışı buldu.",
+  "metric": "6 SAAT → 12 SN",
+  "roi": "Sevkiyat cezası 0 TL",
+  "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+  "scenes": [
+    {
+      "index": 1,
+      "stage": "KANCA",
+      "headline": "400 PALET KAYIP!",
+      "subtext": "Tır kapıda bekliyor",
+      "voiceover": "Selin! Depoda dört yüz palet eksik çıkıyor, müşteri tırı kapıda bekliyor, yandık!",
+      "seconds": 3.4,
+      "speaker": "kenan",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "Depo Müdürü • şimdi | ACİL: B-Blok Sayımda 400 Palet Açık Var!",
+      "kpi_badge": "SEVKİYAT DURDU",
+      "image_prompt": "Dramatic cinematic shot of huge dark industrial warehouse with glowing red warning lights, stressed manager on phone. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "smoothleft",
+      "sfx": "boom",
+      "mood": "crisis"
+    },
+    {
+      "index": 2,
+      "stage": "GERİLİM",
+      "headline": "KLASÖRLER DOLUSU İRSALİYE",
+      "subtext": "Elle bulmak imkansız",
+      "voiceover": "Üç yüz tane kağıt irsaliye var, tek tek ERP ile karşılaştırmamız sabaha kadar sürer!",
+      "seconds": 3.3,
+      "speaker": "kenan",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "",
+      "kpi_badge": "",
+      "image_prompt": "Stacks of paper delivery notes on industrial metal desk under harsh spotlight, high tension. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "fadeblack",
+      "sfx": "whoosh",
+      "mood": "tension"
+    },
+    {
+      "index": 3,
+      "stage": "HAMLE",
+      "headline": "KAMERAYI AÇTIM",
+      "subtext": "Velrix AI tarıyor",
+      "voiceover": "Sabaha kalmıyoruz Kenan Bey. İrsaliyeleri Velrix AI’a attım, on iki saniyede tüm ERP’yi eşleştirdi.",
+      "seconds": 3.6,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • şimdi | 312 İrsaliye ERP ile Eşleştirildi",
+      "kpi_badge": "12 SANİYE",
+      "image_prompt": "Smart female operations director holding tablet in modern logistics warehouse, glowing cyan interface light. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "wipeleft",
+      "sfx": "ping",
+      "mood": "solution"
+    },
+    {
+      "index": 4,
+      "stage": "KANIT",
+      "headline": "RAF KODU YANLIŞ",
+      "subtext": "Mallar C-14'te çıktı",
+      "voiceover": "Mallar kayıp değil. Geçen Salı dört yüz palet yanlışlıkla C-14 rafına işlenmiş. Konum ekranda!",
+      "seconds": 3.8,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • şimdi | EŞLEŞME BULUNDU: 400 Palet -> C-14 Koridoru",
+      "kpi_badge": "0 TL CEZA",
+      "image_prompt": "High-tech warehouse aisle with forklifts and bright cyan digital beam aesthetic, cinematic photography. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "zoomin",
+      "sfx": "cash",
+      "mood": "solution"
+    },
+    {
+      "index": 5,
+      "stage": "ŞOK",
+      "headline": "TIRI KURTARDIK!",
+      "subtext": "Patron şokta",
+      "voiceover": "Bir saniye... Altı saatlik sayım krizini on iki saniyede mi kapattık? Bu sistem bana şart!",
+      "seconds": 3.2,
+      "speaker": "kenan",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "",
+      "kpi_badge": "6 SAAT → 12 SN",
+      "image_prompt": "Relieved Turkish factory owner smiling in disbelief looking at tablet inside modern warehouse. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "smoothleft",
+      "sfx": "whoosh",
+      "mood": "solution"
+    },
+    {
+      "index": 6,
+      "stage": "FİNAL",
+      "headline": "SIRADAKİ KRİZ",
+      "subtext": "Sözleşmede gizli ceza maddesi",
+      "voiceover": "Yarın 120 sayfalık sözleşmedeki gizli ceza maddesini yakalıyoruz, takip et! Ücretsiz pilot için yoruma VELRIX yaz.",
+      "seconds": 4.6,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • 48 Saat Ücretsiz Pilot",
+      "kpi_badge": "YORUMA: VELRIX",
+      "image_prompt": "Sleek modern logistics truck departing glowing industrial facility at dusk, cinematic wide shot. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "fadeblack",
+      "sfx": "riser",
+      "mood": "cta"
+    }
+  ],
+  "title": "Mesai Savaşları #1: Depoda 400 Palet Kayıp Krizi",
+  "narration": "Selin! Depoda dört yüz palet eksik çıkıyor, müşteri tırı kapıda bekliyor, yandık! Üç yüz tane kağıt irsaliye var, tek tek ERP ile karşılaştırmamız sabaha kadar sürer! Sabaha kalmıyoruz Kenan Bey. İrsaliyeleri Velrix AI’a attım, on iki saniyede tüm ERP’yi eşleştirdi. Mallar kayıp değil. Geçen Salı dört yüz palet yanlışlıkla C-14 rafına işlenmiş. Konum ekranda! Bir saniye... Altı saatlik sayım krizini on iki saniyede mi kapattık? Bu sistem bana şart! Yarın 120 sayfalık sözleşmedeki gizli ceza maddesini yakalıyoruz, takip et! Ücretsiz pilot için yoruma VELRIX yaz.",
+  "platform_texts": {
+    "instagram": {
+      "title": "Depoda 400 Palet Kayıp Krizi",
+      "caption": "Depoda 400 palet eksik! Sevkiyat durdu!\n\nMesai Savaşları • Bölüm 1\nVelrix AI son 30 günün tüm irsaliye fotoğraflarını 12 saniyede okuyup hatalı raf girişini nokta atışı buldu.\nSonuç: 6 SAAT → 12 SN (Sevkiyat cezası 0 TL).\n\nBunu hemen ofis grubuna veya patronuna gönder!\n48 saatlik ücretsiz pilot için yoruma VELRIX yaz.",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Lojistik",
+        "#YapayZeka",
+        "#Sanayi"
+      ],
+      "first_comment": "Deponuzda irsaliye kontrolü günde kaç saat sürüyor?"
+    },
+    "tiktok": {
+      "title": "Depoda 400 Palet Kayıp Krizi",
+      "caption": "Depoda 400 palet eksik! Sevkiyat durdu! 6 SAAT → 12 SN! 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Lojistik",
+        "#YapayZeka"
+      ],
+      "first_comment": ""
+    },
+    "youtube": {
+      "title": "Mesai Savaşları Bölüm 1: Depoda 400 Palet Kayıp Krizi | Velrix AI",
+      "caption": "Depoda 400 palet eksik! Sevkiyat durdu!\n\nMesai Savaşları • Bölüm 1\nVelrix AI son 30 günün tüm irsaliye fotoğraflarını 12 saniyede okuyup hatalı raf girişini nokta atışı buldu.\nSonuç: 6 SAAT → 12 SN (Sevkiyat cezası 0 TL).\n\nBunu hemen ofis grubuna veya patronuna gönder!\n48 saatlik ücretsiz pilot için yoruma VELRIX yaz.\n\n#VelrixAI #MesaiSavaslari #Lojistik #YapayZeka #Sanayi #Shorts",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Lojistik",
+        "#YapayZeka",
+        "#Sanayi"
+      ],
+      "first_comment": ""
+    },
+    "linkedin": {
+      "title": "Depoda 400 Palet Kayıp Krizi",
+      "caption": "Depoda 400 palet eksik! Sevkiyat durdu!\n\nOperasyonel Darboğaz: Gelen irsaliyeler ERP kayıtlarıyla elle karşılaştırıldığı için 400 paletlik stok farkı ancak tır kapıdayken fark edildi.\nVelrix AI Çözümü: Velrix AI son 30 günün tüm irsaliye fotoğraflarını 12 saniyede okuyup hatalı raf girişini nokta atışı buldu.\n\nÖlçülen Etki: 6 SAAT → 12 SN — Sevkiyat cezası 0 TL.\n\nKendi şirket verinizle 48 saatlik ücretsiz pilot kurulumu için yorumlara 'VELRIX' yazabilir veya mesaj atabilirsiniz.",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Lojistik",
+        "#YapayZeka",
+        "#Sanayi"
+      ],
+      "first_comment": ""
+    },
+    "x": {
+      "title": "Depoda 400 palet eksik! Sevkiyat durdu! 6 SAAT → 12 SN (Sevkiyat cezası 0 TL). 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "caption": "Depoda 400 palet eksik! Sevkiyat durdu! 6 SAAT → 12 SN (Sevkiyat cezası 0 TL). 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari"
+      ],
+      "first_comment": ""
+    }
+  },
+  "hashtags": [
+    "#VelrixAI",
+    "#MesaiSavaslari",
+    "#Lojistik",
+    "#YapayZeka",
+    "#Sanayi"
+  ],
+  "metadata": {
+    "brand": "Velrix AI",
+    "source": "series_library",
+    "series_name": "Mesai Savaşları",
+    "episode_number": 1,
+    "radar_score": 30,
+    "visual_sources": [
+      "pollinations",
+      "procedural_cinema",
+      "procedural_cinema",
+      "procedural_cinema",
+      "procedural_cinema",
+      "procedural_cinema"
+    ],
+    "actual_duration": 18.65
+  },
+  "file_name": "20261228_234201_ep01_depoda_400_palet_kayip_krizi.json",
+  "signature": "e3764344aa99",
+  "quality": {
+    "video": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "duration": 18.65,
+        "max_volume_db": -1.5
+      }
+    },
+    "post": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1350
+        ]
+      }
+    },
+    "story": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1920
+        ]
+      }
+    }
+  },
+  "dry_run": true,
+  "attempt": 1
+}

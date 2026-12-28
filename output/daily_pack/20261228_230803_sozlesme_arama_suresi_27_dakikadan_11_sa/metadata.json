@@ -1,0 +1,161 @@
+{
+  "package_id": "20261228_230803_sozlesme_arama_suresi_27_dakikadan_11_sa",
+  "created_at": "2026-12-28T23:08:03.065538+03:00",
+  "topic": "Sözleşme arama süresi 27 dakikadan 11 saniyeye",
+  "pillar": "Kriz Anatomisi",
+  "format": "reel",
+  "hook": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor?",
+  "problem": "Klasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor.",
+  "solution": "Velrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır.",
+  "metric": "27 dk → 11 sn",
+  "roi": "Arama maliyeti %95 düşüş",
+  "cta": "Kurumsal demo için VELRIX yaz",
+  "scenes": [
+    {
+      "index": 1,
+      "stage": "KANCA",
+      "headline": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor?",
+      "subtext": "Klasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor.",
+      "voiceover": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor? Klasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor.",
+      "seconds": 4.8
+    },
+    {
+      "index": 2,
+      "stage": "DARBOĞAZ",
+      "headline": "Görünmeyen bekleme, sessiz maliyet.",
+      "subtext": "Tekrarlayan manuel takip ekibin odağını ve hızını tüketir.",
+      "voiceover": "Görünmeyen bekleme, en büyük sessiz maliyettir. Tekrarlayan manuel takip ekibin hızını tüketir.",
+      "seconds": 4.8
+    },
+    {
+      "index": 3,
+      "stage": "ETKİ",
+      "headline": "27 dk → 11 sn",
+      "subtext": "Arama maliyeti %95 düşüş",
+      "voiceover": "Sonuç net: 27 dk → 11 sn. Arama maliyeti %95 düşüş.",
+      "seconds": 4.8
+    },
+    {
+      "index": 4,
+      "stage": "VELRİX ÇÖZÜMÜ",
+      "headline": "Tek akış, tam kontrol.",
+      "subtext": "Velrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır.",
+      "voiceover": "Velrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır.",
+      "seconds": 4.8
+    },
+    {
+      "index": 5,
+      "stage": "AKSİYON",
+      "headline": "Kurumsal demo için VELRIX yaz",
+      "subtext": "Kurumsal süreçlerinizi bugün hızlandırın.",
+      "voiceover": "Kurumsal demo için VELRIX yaz. Kurumsal süreçlerinizi bugün hızlandırın.",
+      "seconds": 4.4
+    }
+  ],
+  "title": "Sözleşme arama süresi 27 dakikadan 11 saniyeye",
+  "narration": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor? Klasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor. Görünmeyen bekleme, en büyük sessiz maliyettir. Tekrarlayan manuel takip ekibin hızını tüketir. Sonuç net: 27 dk → 11 sn. Arama maliyeti %95 düşüş. Velrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır. Kurumsal demo için VELRIX yaz. Kurumsal süreçlerinizi bugün hızlandırın.",
+  "platform_texts": {
+    "instagram": {
+      "title": "Sözleşme arama süresi 27 dakikadan 11 saniyeye",
+      "caption": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor?\n\nKlasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor.\nVelrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır.\n\nSonuç: 27 dk → 11 sn (Arama maliyeti %95 düşüş).\nKurumsal demo için VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#DokumanYonetimi",
+        "#KurumsalArama",
+        "#Operasyon",
+        "#YapayZeka"
+      ],
+      "first_comment": "Eski bir sözleşmeyi bulmak ekibinizin kaç dakikasını alıyor?"
+    },
+    "tiktok": {
+      "title": "Sözleşme arama süresi 27 dakikadan 11 saniyeye",
+      "caption": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor? 27 dk → 11 sn! Kurumsal demo için VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#DokumanYonetimi",
+        "#KurumsalArama",
+        "#Operasyon",
+        "#YapayZeka"
+      ],
+      "first_comment": ""
+    },
+    "youtube": {
+      "title": "Sözleşme arama süresi 27 dakikadan 11 saniyeye | Velrix AI",
+      "caption": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor?\n\nKlasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor.\nVelrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır.\n\nSonuç: 27 dk → 11 sn (Arama maliyeti %95 düşüş).\nKurumsal demo için VELRIX yaz\n\n#VelrixAI #DokumanYonetimi #KurumsalArama #Operasyon #YapayZeka #Shorts",
+      "hashtags": [
+        "#VelrixAI",
+        "#DokumanYonetimi",
+        "#KurumsalArama",
+        "#Operasyon",
+        "#YapayZeka"
+      ],
+      "first_comment": ""
+    },
+    "linkedin": {
+      "title": "Sözleşme arama süresi 27 dakikadan 11 saniyeye",
+      "caption": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor?\n\nDarboğaz: Klasörler dağınık, doğru revizyon bulunamıyor, ekip aynı sözleşmeyi üç kişiye birden soruyor.\nÇözüm: Velrix AI tüm kurumsal arşivi anında tarar, ilgili maddeyi saniyeler içinde öne çıkarır.\n\nÖlçülen Etki: 27 dk → 11 sn — Arama maliyeti %95 düşüş.\n\nKurumsal demo için VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#DokumanYonetimi",
+        "#KurumsalArama",
+        "#Operasyon",
+        "#YapayZeka"
+      ],
+      "first_comment": ""
+    },
+    "x": {
+      "title": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor? 27 dk → 11 sn (Arama maliyeti %95 düşüş). Kurumsal demo için VELRIX yaz",
+      "caption": "Bir sözleşmeyi bulmak neden 27 dakika sürüyor? 27 dk → 11 sn (Arama maliyeti %95 düşüş). Kurumsal demo için VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#DokumanYonetimi"
+      ],
+      "first_comment": ""
+    }
+  },
+  "hashtags": [
+    "#VelrixAI",
+    "#DokumanYonetimi",
+    "#KurumsalArama",
+    "#Operasyon",
+    "#YapayZeka"
+  ],
+  "metadata": {
+    "brand": "Velrix AI",
+    "source": "library",
+    "question": "Eski bir sözleşmeyi bulmak ekibinizin kaç dakikasını alıyor?"
+  },
+  "file_name": "20261228_230803_sozlesme_arama_suresi_27_dakikadan_11_sa.json",
+  "signature": "ac9c35fae01d",
+  "quality": {
+    "video": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "duration": 35.07
+      }
+    },
+    "post": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1350
+        ]
+      }
+    },
+    "story": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1920
+        ]
+      }
+    }
+  },
+  "dry_run": true,
+  "attempt": 1
+}

@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "architecture": "polyglot-oss-cinema",
+  "languages": ["Python", "TypeScript", "React", "FFmpeg"],
+  "repositories": {
+    "video_composition": {
+      "repo": "remotion-dev/remotion",
+      "role": "After Effects / CapCut Pro seviyesi React/TypeScript kinetik tipografi ve sinematik kurgu motoru",
+      "status": "active"
+    },
+    "word_alignment": {
+      "repo": "SYSTRAN/faster-whisper",
+      "role": "Milisaniyelik kelime zamanlamasi ve otomatik altyazi senkronu",
+      "status": "registered"
+    },
+    "voice_cloning": {
+      "repo": "coqui-ai/TTS",
+      "role": "XTTS-v2 ile sifir robotik, 6 saniyelik gercek insan sesinden Turkce oyunculuklu dublaj",
+      "status": "gpu_optional"
+    },
+    "lip_sync": {
+      "repo": "bytedance/LatentSync",
+      "role": "Karakterlerin dudaklarini Turkce sese birebir senkronize oynatma (Colab/GPU)",
+      "status": "gpu_optional"
+    },
+    "media_ingest": {
+      "repo": "yt-dlp/yt-dlp",
+      "role": "Telifsiz sinema/trend fon muzigi ve referans analiz motoru",
+      "status": "registered"
+    }
+  }
+}

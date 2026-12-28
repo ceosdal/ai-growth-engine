@@ -1,0 +1,229 @@
+{
+  "package_id": "20261229_004721_ep03_120_sayfalik_sozlesmede_gizli_ceza_",
+  "created_at": "2026-12-29T00:47:21.580507+03:00",
+  "topic": "120 Sayfalık Sözleşmede Gizli Ceza Maddesi",
+  "pillar": "Mesai Savaşları",
+  "format": "mini_series",
+  "hook": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var!",
+  "problem": "120 sayfalık müşteri şartnamesinin 94. sayfasına gizlenmiş tek satırlık gecikme cezası gözden kaçmak üzereydi.",
+  "solution": "Velrix AI 120 sayfayı 14 saniyede tarayıp tüm finansal riskleri ve gizli maddeleri kırmızı tabloyla çıkardı.",
+  "metric": "3 SAAT → 14 SN",
+  "roi": "2.000.000 TL risk önlendi",
+  "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+  "scenes": [
+    {
+      "index": 1,
+      "stage": "KANCA",
+      "headline": "SAKIN İMZALAMA!",
+      "subtext": "94. sayfada tuzak var",
+      "voiceover": "Kenan Bey kalemi bırakın! O sözleşmeyi imzalarsanız iki milyon lira ceza ödeyeceğiz!",
+      "seconds": 3.4,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • şimdi | KRİTİK RİSK: Sayfa 94, Madde 18.4 Cezai Şart!",
+      "kpi_badge": "2M TL RİSK",
+      "image_prompt": "Dramatic close-up of businessman's hand holding luxury pen about to sign thick contract, tense cinematic light. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "smoothleft",
+      "sfx": "boom",
+      "mood": "crisis"
+    },
+    {
+      "index": 2,
+      "stage": "GERİLİM",
+      "headline": "120 SAYFA BELGE",
+      "subtext": "Kim okuyacaktı bunu?",
+      "voiceover": "Yüz yirmi sayfalık şartnameyi iki saatte nasıl okuyayım Selin? Müşteri imza bekliyor!",
+      "seconds": 3.2,
+      "speaker": "kenan",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "",
+      "kpi_badge": "",
+      "image_prompt": "Stressed executive sitting at dark conference table with thick printed contract stack, amber shadows. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "fadeblack",
+      "sfx": "whoosh",
+      "mood": "tension"
+    },
+    {
+      "index": 3,
+      "stage": "HAMLE",
+      "headline": "14 SANİYEDE TARANDI",
+      "subtext": "Tek tek tüm maddeler",
+      "voiceover": "Siz okumayın diye Velrix AI’a yükledim. On dört saniyede tüm yüz yirmi sayfayı analiz etti.",
+      "seconds": 3.5,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • şimdi | 120 Sayfa Tarandı: 3 Yüksek Risk Bulundu",
+      "kpi_badge": "14 SANİYE",
+      "image_prompt": "Focused Turkish woman showing glowing tablet screen with highlighted red warning lines, dark luxury office. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "wipeleft",
+      "sfx": "ping",
+      "mood": "solution"
+    },
+    {
+      "index": 4,
+      "stage": "KANIT",
+      "headline": "GİZLİ GECİKME CEZASI",
+      "subtext": "Kârın tamamını yiyor",
+      "voiceover": "Doksan dördüncü sayfaya tek günlük gecikmede yüzde beş ceza koymuşlar. Revize metni bile hazır!",
+      "seconds": 3.6,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "",
+      "kpi_badge": "3 SAAT → 14 SN",
+      "image_prompt": "Modern dark glass office desk with sleek tablet glowing cyan and emerald green, shallow depth of field. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "zoomin",
+      "sfx": "cash",
+      "mood": "solution"
+    },
+    {
+      "index": 5,
+      "stage": "ŞOK",
+      "headline": "ŞİRKETİ KURTARDIN!",
+      "subtext": "Bu nasıl teknoloji?",
+      "voiceover": "İki milyonluk hatadan on dört saniyede döndük! Bundan sonra Velrix görmeden tek imza atmıyorum!",
+      "seconds": 3.4,
+      "speaker": "kenan",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "",
+      "kpi_badge": "0 RİSK",
+      "image_prompt": "Turkish CEO exhaling in huge relief and smiling warmly in executive office, cinematic warm rim light. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "smoothleft",
+      "sfx": "whoosh",
+      "mood": "solution"
+    },
+    {
+      "index": 6,
+      "stage": "FİNAL",
+      "headline": "TAKİP ET KAÇIRMA",
+      "subtext": "Bölüm 4: Vardiya krizi",
+      "voiceover": "Bir sonraki bölümde gece vardiyasındaki arıza krizini çözüyoruz, takip et! Pilot için yoruma VELRIX yaz.",
+      "seconds": 4.4,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • 48 Saat Ücretsiz Pilot",
+      "kpi_badge": "YORUMA: VELRIX",
+      "image_prompt": "Confident executive team walking down sleek dark modern glass hallway, Netflix commercial aesthetic. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "fadeblack",
+      "sfx": "riser",
+      "mood": "cta"
+    }
+  ],
+  "title": "Mesai Savaşları #3: 120 Sayfalık Sözleşmede Gizli Ceza Maddesi",
+  "narration": "Kenan Bey kalemi bırakın! O sözleşmeyi imzalarsanız iki milyon lira ceza ödeyeceğiz! Yüz yirmi sayfalık şartnameyi iki saatte nasıl okuyayım Selin? Müşteri imza bekliyor! Siz okumayın diye Velrix AI’a yükledim. On dört saniyede tüm yüz yirmi sayfayı analiz etti. Doksan dördüncü sayfaya tek günlük gecikmede yüzde beş ceza koymuşlar. Revize metni bile hazır! İki milyonluk hatadan on dört saniyede döndük! Bundan sonra Velrix görmeden tek imza atmıyorum! Bir sonraki bölümde gece vardiyasındaki arıza krizini çözüyoruz, takip et! Pilot için yoruma VELRIX yaz.",
+  "platform_texts": {
+    "instagram": {
+      "title": "120 Sayfalık Sözleşmede Gizli Ceza Maddesi",
+      "caption": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var!\n\nMesai Savaşları • Bölüm 3\nVelrix AI 120 sayfayı 14 saniyede tarayıp tüm finansal riskleri ve gizli maddeleri kırmızı tabloyla çıkardı.\nSonuç: 3 SAAT → 14 SN (2.000.000 TL risk önlendi).\n\nBunu hemen ofis grubuna veya patronuna gönder!\n48 saatlik ücretsiz pilot için yoruma VELRIX yaz.",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Sozlesme",
+        "#YapayZeka",
+        "#B2B"
+      ],
+      "first_comment": "Uzun sözleşmeleri imzalamadan önce kaç saat inceliyorsunuz?"
+    },
+    "tiktok": {
+      "title": "120 Sayfalık Sözleşmede Gizli Ceza Maddesi",
+      "caption": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var! 3 SAAT → 14 SN! 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Sozlesme",
+        "#YapayZeka"
+      ],
+      "first_comment": ""
+    },
+    "youtube": {
+      "title": "Mesai Savaşları Bölüm 3: 120 Sayfalık Sözleşmede Gizli Ceza Maddesi | Velrix AI",
+      "caption": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var!\n\nMesai Savaşları • Bölüm 3\nVelrix AI 120 sayfayı 14 saniyede tarayıp tüm finansal riskleri ve gizli maddeleri kırmızı tabloyla çıkardı.\nSonuç: 3 SAAT → 14 SN (2.000.000 TL risk önlendi).\n\nBunu hemen ofis grubuna veya patronuna gönder!\n48 saatlik ücretsiz pilot için yoruma VELRIX yaz.\n\n#VelrixAI #MesaiSavaslari #Sozlesme #YapayZeka #B2B #Shorts",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Sozlesme",
+        "#YapayZeka",
+        "#B2B"
+      ],
+      "first_comment": ""
+    },
+    "linkedin": {
+      "title": "120 Sayfalık Sözleşmede Gizli Ceza Maddesi",
+      "caption": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var!\n\nOperasyonel Darboğaz: 120 sayfalık müşteri şartnamesinin 94. sayfasına gizlenmiş tek satırlık gecikme cezası gözden kaçmak üzereydi.\nVelrix AI Çözümü: Velrix AI 120 sayfayı 14 saniyede tarayıp tüm finansal riskleri ve gizli maddeleri kırmızı tabloyla çıkardı.\n\nÖlçülen Etki: 3 SAAT → 14 SN — 2.000.000 TL risk önlendi.\n\nKendi şirket verinizle 48 saatlik ücretsiz pilot kurulumu için yorumlara 'VELRIX' yazabilir veya mesaj atabilirsiniz.",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari",
+        "#Sozlesme",
+        "#YapayZeka",
+        "#B2B"
+      ],
+      "first_comment": ""
+    },
+    "x": {
+      "title": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var! 3 SAAT → 14 SN (2.000.000 TL risk önlendi). 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "caption": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var! 3 SAAT → 14 SN (2.000.000 TL risk önlendi). 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#MesaiSavaslari"
+      ],
+      "first_comment": ""
+    }
+  },
+  "hashtags": [
+    "#VelrixAI",
+    "#MesaiSavaslari",
+    "#Sozlesme",
+    "#YapayZeka",
+    "#B2B"
+  ],
+  "metadata": {
+    "brand": "Velrix AI",
+    "source": "series_library",
+    "series_name": "Mesai Savaşları",
+    "episode_number": 3,
+    "radar_score": 30,
+    "video_sources": [
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video"
+    ],
+    "post_template": "a",
+    "actual_duration": 38.67
+  },
+  "file_name": "20261229_004721_ep03_120_sayfalik_sozlesmede_gizli_ceza_.json",
+  "signature": "a8b5925f00db",
+  "quality": {
+    "video": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "duration": 38.7,
+        "max_volume_db": -1.4
+      }
+    },
+    "post": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1350
+        ]
+      }
+    },
+    "story": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1920
+        ]
+      }
+    }
+  },
+  "dry_run": true,
+  "attempt": 1
+}

@@ -1,0 +1,32 @@
+{
+  "acts": [
+    {
+      "stage": "01_kriz",
+      "clip": "act_0.mp4",
+      "badge": "PATRON • CUMA 17:55",
+      "text": "14 tedarikçi PDF'ini 10 dakikada kıyasla yoksa çıkış yok",
+      "durationFrames": 78
+    },
+    {
+      "stage": "02_kaos",
+      "clip": "act_1.mp4",
+      "badge": "İÇ SES",
+      "text": "4 saatlik Excel işi bu çayım bile soğudu",
+      "durationFrames": 78
+    },
+    {
+      "stage": "03_velrix",
+      "clip": "act_2.mp4",
+      "badge": "VELRIX AI • 8 SANİYE",
+      "text": "Tek tıkla tarandı en kârlı teklif hazır",
+      "durationFrames": 78
+    },
+    {
+      "stage": "04_final",
+      "clip": "act_3.mp4",
+      "badge": "PATRON ŞOKTA",
+      "text": "8 saniye mi çayını tazele erken çıkıyorsun",
+      "durationFrames": 78
+    }
+  ]
+}

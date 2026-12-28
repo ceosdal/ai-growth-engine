@@ -1,0 +1,229 @@
+{
+  "package_id": "20261229_004301_ep02_aylik_185000_tl_gizli_excel_zarari",
+  "created_at": "2026-12-29T00:43:01.248020+03:00",
+  "topic": "Aylık 185.000 TL Gizli Excel Zararı",
+  "pillar": "Patrona Açık Fatura",
+  "format": "roi_expose",
+  "hook": "Her ay 185.000 TL’yi çöpe atıyorsunuz!",
+  "problem": "5 kişilik operasyon ekibi günde 3 saatini sadece PDF'den Excel'e veri kopyalayarak ve onay maili bekleyerek harcıyor.",
+  "solution": "Velrix AI tekrarlayan veri girişini ve onay takibini otonom yöneterek ekibe ayda 330 saat geri kazandırır.",
+  "metric": "185.000 TL / AY",
+  "roi": "Yıllık 2.2M TL tasarruf",
+  "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+  "scenes": [
+    {
+      "index": 1,
+      "stage": "KANCA",
+      "headline": "185.000 TL ÇÖPTE!",
+      "subtext": "Her ay sessizce yanıyor",
+      "voiceover": "Şirketiniz her ay yüz seksen beş bin lirayı fark etmeden çöpe atıyor. İspatlayayım!",
+      "seconds": 3.4,
+      "speaker": "narrator",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "Finans Özeti • şimdi | Gizli Operasyon Maliyeti: -185.000 TL/Ay",
+      "kpi_badge": "-185.000 TL",
+      "image_prompt": "Moody dark boardroom with glowing red financial chart reflection on dark glass table, dramatic lighting. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "smoothleft",
+      "sfx": "boom",
+      "mood": "crisis"
+    },
+    {
+      "index": 2,
+      "stage": "GERİLİM",
+      "headline": "GÜNDE 3 SAAT KAYIP",
+      "subtext": "PDF'den Excel'e kopyala",
+      "voiceover": "Beş kişilik operasyon ekibiniz günde üç saatini sadece PDF’den Excel’e veri aktarmakla geçiriyor.",
+      "seconds": 3.6,
+      "speaker": "narrator",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "",
+      "kpi_badge": "",
+      "image_prompt": "Exhausted office workers late at night surrounded by glowing spreadsheet monitors, dark moody atmosphere. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "fadeblack",
+      "sfx": "whoosh",
+      "mood": "tension"
+    },
+    {
+      "index": 3,
+      "stage": "HESAP",
+      "headline": "AYDA 330 SAAT",
+      "subtext": "Maaşlı kopyala-yapıştır",
+      "voiceover": "Bu ayda tam üç yüz otuz saat demek. Ekibiniz üretim büyütmek yerine dijital sekreterlik yapıyor!",
+      "seconds": 3.5,
+      "speaker": "narrator",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "Maliyet Alarmı • şimdi | Aylık 330 Saat Manuel Veri Girişi",
+      "kpi_badge": "330 SAAT KAYIP",
+      "image_prompt": "Close-up of glowing red timer clock over dark corporate office background, suspenseful film look. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "wipeleft",
+      "sfx": "ping",
+      "mood": "crisis"
+    },
+    {
+      "index": 4,
+      "stage": "ÇÖZÜM",
+      "headline": "VELRİX AI FARKI",
+      "subtext": "Otonom belge & onay",
+      "voiceover": "Velrix AI gelen her belgeyi, faturayı ve talebi saniyeler içinde işleyip doğrudan sisteminize yazar.",
+      "seconds": 3.6,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "Velrix AI • şimdi | Otomasyon Aktif: %94 Daha Hızlı Akış",
+      "kpi_badge": "%94 HIZLANMA",
+      "image_prompt": "Sleek dark futuristic AI command center screen in modern executive office, bright cyan ambient glow. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "zoomin",
+      "sfx": "cash",
+      "mood": "solution"
+    },
+    {
+      "index": 5,
+      "stage": "KANIT",
+      "headline": "YILDA 2.2M TL",
+      "subtext": "Sıfır ekstra personel",
+      "voiceover": "Yeni personel almadan ekibinizin kapasitesini üç katına çıkarın. Hata oranı sıfıra insin.",
+      "seconds": 3.3,
+      "speaker": "selin",
+      "voice_id": "tr-TR-EmelNeural",
+      "notification_toast": "",
+      "kpi_badge": "3X KAPASİTE",
+      "image_prompt": "Confident Turkish executives celebrating successful project in luxury modern glass office, cinematic light. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "smoothleft",
+      "sfx": "whoosh",
+      "mood": "solution"
+    },
+    {
+      "index": 6,
+      "stage": "FİNAL",
+      "headline": "48 SAAT ÜCRETSİZ",
+      "subtext": "Kendi verinle test et",
+      "voiceover": "Kendi şirket verinizle kırk sekiz saatlik ücretsiz pilot kurulumu için hemen yoruma VELRIX yazın!",
+      "seconds": 4.2,
+      "speaker": "narrator",
+      "voice_id": "tr-TR-AhmetNeural",
+      "notification_toast": "Velrix AI • Kurumsal Pilot",
+      "kpi_badge": "YORUMA: VELRIX",
+      "image_prompt": "Minimalist dark luxury tech headquarters at night with subtle glowing blue light, premium commercial feel. Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark.",
+      "transition": "fadeblack",
+      "sfx": "riser",
+      "mood": "cta"
+    }
+  ],
+  "title": "Patrona Açık Fatura #2: Aylık 185.000 TL Gizli Excel Zararı",
+  "narration": "Şirketiniz her ay yüz seksen beş bin lirayı fark etmeden çöpe atıyor. İspatlayayım! Beş kişilik operasyon ekibiniz günde üç saatini sadece PDF’den Excel’e veri aktarmakla geçiriyor. Bu ayda tam üç yüz otuz saat demek. Ekibiniz üretim büyütmek yerine dijital sekreterlik yapıyor! Velrix AI gelen her belgeyi, faturayı ve talebi saniyeler içinde işleyip doğrudan sisteminize yazar. Yeni personel almadan ekibinizin kapasitesini üç katına çıkarın. Hata oranı sıfıra insin. Kendi şirket verinizle kırk sekiz saatlik ücretsiz pilot kurulumu için hemen yoruma VELRIX yazın!",
+  "platform_texts": {
+    "instagram": {
+      "title": "Aylık 185.000 TL Gizli Excel Zararı",
+      "caption": "Her ay 185.000 TL’yi çöpe atıyorsunuz!\n\nPatrona Açık Fatura • Bölüm 2\nVelrix AI tekrarlayan veri girişini ve onay takibini otonom yöneterek ekibe ayda 330 saat geri kazandırır.\nSonuç: 185.000 TL / AY (Yıllık 2.2M TL tasarruf).\n\nBunu hemen ofis grubuna veya patronuna gönder!\n48 saatlik ücretsiz pilot için yoruma VELRIX yaz.",
+      "hashtags": [
+        "#VelrixAI",
+        "#B2B",
+        "#YapayZeka",
+        "#Verimlilik",
+        "#KurumsalAI"
+      ],
+      "first_comment": "Ekibiniz günde kaç saatini kopyala-yapıştır işlere harcıyor?"
+    },
+    "tiktok": {
+      "title": "Aylık 185.000 TL Gizli Excel Zararı",
+      "caption": "Her ay 185.000 TL’yi çöpe atıyorsunuz! 185.000 TL / AY! 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#B2B",
+        "#YapayZeka",
+        "#Verimlilik"
+      ],
+      "first_comment": ""
+    },
+    "youtube": {
+      "title": "Patrona Açık Fatura Bölüm 2: Aylık 185.000 TL Gizli Excel Zararı | Velrix AI",
+      "caption": "Her ay 185.000 TL’yi çöpe atıyorsunuz!\n\nPatrona Açık Fatura • Bölüm 2\nVelrix AI tekrarlayan veri girişini ve onay takibini otonom yöneterek ekibe ayda 330 saat geri kazandırır.\nSonuç: 185.000 TL / AY (Yıllık 2.2M TL tasarruf).\n\nBunu hemen ofis grubuna veya patronuna gönder!\n48 saatlik ücretsiz pilot için yoruma VELRIX yaz.\n\n#VelrixAI #B2B #YapayZeka #Verimlilik #KurumsalAI #Shorts",
+      "hashtags": [
+        "#VelrixAI",
+        "#B2B",
+        "#YapayZeka",
+        "#Verimlilik",
+        "#KurumsalAI"
+      ],
+      "first_comment": ""
+    },
+    "linkedin": {
+      "title": "Aylık 185.000 TL Gizli Excel Zararı",
+      "caption": "Her ay 185.000 TL’yi çöpe atıyorsunuz!\n\nOperasyonel Darboğaz: 5 kişilik operasyon ekibi günde 3 saatini sadece PDF'den Excel'e veri kopyalayarak ve onay maili bekleyerek harcıyor.\nVelrix AI Çözümü: Velrix AI tekrarlayan veri girişini ve onay takibini otonom yöneterek ekibe ayda 330 saat geri kazandırır.\n\nÖlçülen Etki: 185.000 TL / AY — Yıllık 2.2M TL tasarruf.\n\nKendi şirket verinizle 48 saatlik ücretsiz pilot kurulumu için yorumlara 'VELRIX' yazabilir veya mesaj atabilirsiniz.",
+      "hashtags": [
+        "#VelrixAI",
+        "#B2B",
+        "#YapayZeka",
+        "#Verimlilik",
+        "#KurumsalAI"
+      ],
+      "first_comment": ""
+    },
+    "x": {
+      "title": "Her ay 185.000 TL’yi çöpe atıyorsunuz! 185.000 TL / AY (Yıllık 2.2M TL tasarruf). 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "caption": "Her ay 185.000 TL’yi çöpe atıyorsunuz! 185.000 TL / AY (Yıllık 2.2M TL tasarruf). 48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
+      "hashtags": [
+        "#VelrixAI",
+        "#B2B"
+      ],
+      "first_comment": ""
+    }
+  },
+  "hashtags": [
+    "#VelrixAI",
+    "#B2B",
+    "#YapayZeka",
+    "#Verimlilik",
+    "#KurumsalAI"
+  ],
+  "metadata": {
+    "brand": "Velrix AI",
+    "source": "series_library",
+    "series_name": "Patrona Açık Fatura",
+    "episode_number": 2,
+    "radar_score": 30,
+    "video_sources": [
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video",
+      "pixabay_video"
+    ],
+    "post_template": "c",
+    "actual_duration": 34.67
+  },
+  "file_name": "20261229_004301_ep02_aylik_185000_tl_gizli_excel_zarari.json",
+  "signature": "e67e63a538b8",
+  "quality": {
+    "video": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "duration": 34.7,
+        "max_volume_db": -2.5
+      }
+    },
+    "post": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1350
+        ]
+      }
+    },
+    "story": {
+      "ok": true,
+      "issues": [],
+      "details": {
+        "size": [
+          1080,
+          1920
+        ]
+      }
+    }
+  },
+  "dry_run": true,
+  "attempt": 1
+}

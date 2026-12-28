@@ -2,7 +2,7 @@ name: Velrix 15m Autopilot & Radar
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "15 8,20 * * *"
   push:
     branches: [ main ]
     paths:
