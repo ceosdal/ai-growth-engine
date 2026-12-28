@@ -5,7 +5,6 @@ import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import requests
 from PIL import Image, ImageDraw, ImageFilter
@@ -22,7 +21,7 @@ def _ffmpeg(cmd: list[str], cwd: Path | None = None) -> None:
     proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, text=True, capture_output=True, check=False)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "").strip()
-        raise RuntimeError(f"Pexels FFmpeg hatasi: {err[-1000:]}")
+        raise RuntimeError(f"Video FFmpeg hatasi: {err[-1000:]}")
 
 
 @dataclass(slots=True)
@@ -38,74 +37,96 @@ class PexelsVideoEngine:
     def __init__(self, memory: ApexMemory | None = None) -> None:
         self.cfg = load_config()
         self.memory = memory or ApexMemory.load(self.cfg.paths.memory_path)
-        self.api_key = _env("PEXELS_API_KEY")
+        self.pexels_key = _env("PEXELS_API_KEY")
+        self.pixabay_key = _env("PIXABAY_API_KEY")
 
     def _used_ids(self) -> set[str]:
-        raw = self.memory.data.get("used_pexels_ids") or []
+        raw = self.memory.data.get("used_stock_video_ids") or self.memory.data.get("used_pexels_ids") or []
         return {str(x) for x in raw if str(x).strip()}
 
     def _remember_id(self, vid: str) -> None:
         if not vid:
             return
-        arr = list(self.memory.data.get("used_pexels_ids") or [])
+        arr = list(self.memory.data.get("used_stock_video_ids") or [])
         if vid not in arr:
             arr.append(vid)
-        self.memory.data["used_pexels_ids"] = arr[-80:]
+        self.memory.data["used_stock_video_ids"] = arr[-80:]
         self.memory.save()
 
     def _queries_for_scene(self, prompt: str, mood: str) -> list[str]:
         low = (prompt or "").lower()
         if any(k in low for k in ("warehouse", "depo", "palet", "logistics", "truck", "forklift")):
-            return ["logistics warehouse industrial", "warehouse forklift night", "modern corporate office dark"]
+            return ["warehouse logistics", "industrial warehouse", "modern office"]
         if any(k in low for k in ("factory", "fabrika", "manufacturing", "cnc", "pres", "uretim", "üretim")):
-            return ["factory automation robotics", "industrial manufacturing machine", "modern corporate office dark"]
+            return ["factory robotics", "industrial manufacturing", "technology server"]
         if any(k in low for k in ("contract", "sozlesme", "sözleşme", "invoice", "fatura", "document")):
-            return ["executive signing document office", "business laptop dark office", "modern corporate office dark"]
+            return ["business office laptop", "corporate meeting", "typing computer"]
         if mood == "crisis":
-            return ["stressed executive office night", "dark modern office laptop", "corporate building night"]
+            return ["corporate office night", "business stress laptop", "city night office"]
         if mood == "solution":
-            return ["futuristic technology data screen", "confident businesswoman modern office", "glass corporate office"]
-        return ["modern corporate office dark", "business executive tablet office", "technology server room blue"]
+            return ["futuristic technology data", "modern glass office", "businesswoman office"]
+        return ["modern corporate office", "technology data screen", "business team office"]
 
-    def _search_video(self, query: str, used: set[str]) -> tuple[str, str] | None:
-        if not self.api_key:
+    def _search_pexels(self, query: str, used: set[str]) -> tuple[str, str] | None:
+        if not self.pexels_key:
             return None
         try:
             r = requests.get(
                 "https://api.pexels.com/videos/search",
-                headers={"Authorization": self.api_key},
+                headers={"Authorization": self.pexels_key},
                 params={"query": query, "orientation": "portrait", "size": "medium", "per_page": 12},
                 timeout=15,
             )
             if not r.ok:
                 return None
-            videos = r.json().get("videos") or []
-            for v in videos:
-                vid = str(v.get("id") or "")
+            for v in (r.json().get("videos") or []):
+                vid = f"px_{v.get('id', '')}"
                 if not vid or vid in used:
                     continue
-                files = v.get("video_files") or []
-                best_url = ""
-                best_score = -1
-                for f in files:
-                    w = int(f.get("width") or 0)
-                    h = int(f.get("height") or 0)
+                best_url, best_score = "", -1
+                for f in (v.get("video_files") or []):
+                    w, h = int(f.get("width") or 0), int(f.get("height") or 0)
                     link = str(f.get("link") or "").strip()
                     if not link or h <= w or w < 540:
                         continue
-                    score = h if h <= 1920 else 1920
+                    score = min(h, 1920)
                     if score > best_score:
-                        best_score = score
-                        best_url = link
+                        best_score, best_url = score, link
                 if best_url:
                     return vid, best_url
         except Exception:
             return None
         return None
 
+    def _search_pixabay(self, query: str, used: set[str]) -> tuple[str, str] | None:
+        if not self.pixabay_key:
+            return None
+        try:
+            r = requests.get(
+                "https://pixabay.com/api/videos/",
+                params={"key": self.pixabay_key, "q": query, "per_page": 15, "safesearch": "true"},
+                timeout=15,
+            )
+            if not r.ok:
+                return None
+            for hit in (r.json().get("hits") or []):
+                vid = f"pb_{hit.get('id', '')}"
+                if not vid or vid in used:
+                    continue
+                vids = hit.get("videos") or {}
+                for tier in ("large", "medium", "small"):
+                    item = vids.get(tier) or {}
+                    url = str(item.get("url") or "").strip()
+                    w = int(item.get("width") or 0)
+                    if url and w >= 720:
+                        return vid, url
+        except Exception:
+            return None
+        return None
+
     def _download(self, url: str, dest: Path) -> bool:
         try:
-            with requests.get(url, stream=True, timeout=45, headers={"User-Agent": "VelrixCinema/3.0"}) as r:
+            with requests.get(url, stream=True, timeout=45, headers={"User-Agent": "VelrixCinema/3.1"}) as r:
                 if not r.ok:
                     return False
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -168,20 +189,21 @@ class PexelsVideoEngine:
         used = self._used_ids()
 
         for q in self._queries_for_scene(prompt, mood):
-            found = self._search_video(q, used)
-            if not found:
-                continue
-            vid, url = found
-            if self._download(url, raw_mp4):
-                try:
-                    self._grade_clip(raw_mp4, out_mp4, seconds)
-                    self._remember_id(vid)
-                    with contextlib.suppress(Exception):
-                        raw_mp4.unlink()
-                    return SceneVideoAsset(scene_index, out_mp4, "pexels_video", vid, q)
-                except Exception:
-                    with contextlib.suppress(Exception):
-                        raw_mp4.unlink()
+            for src_name, finder in (("pexels_video", self._search_pexels), ("pixabay_video", self._search_pixabay)):
+                found = finder(q, used)
+                if not found:
+                    continue
+                vid, url = found
+                if self._download(url, raw_mp4):
+                    try:
+                        self._grade_clip(raw_mp4, out_mp4, seconds)
+                        self._remember_id(vid)
+                        with contextlib.suppress(Exception):
+                            raw_mp4.unlink()
+                        return SceneVideoAsset(scene_index, out_mp4, src_name, vid, q)
+                    except Exception:
+                        with contextlib.suppress(Exception):
+                            raw_mp4.unlink()
 
         self._fallback_obsidian_clip(out_mp4, seconds, mood, scene_index)
         return SceneVideoAsset(scene_index, out_mp4, "obsidian_fallback", "", "fallback")
