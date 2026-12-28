@@ -215,9 +215,10 @@ def produce_master_audio(scenes: list[Any], work_dir: Path) -> MasterAudioBundle
         raw_mp3 = work_dir / f"raw_vo_{idx:02d}.mp3"
         clean_wav = work_dir / f"vo_{idx:02d}.wav"
 
+        tts_text = text.replace("Velrix AI", "Velriks Ey Ay").replace("Velrix", "Velriks").replace("VELRIX", "Velriks")
         ok = False
         try:
-            ok = asyncio.run(_synth_tts(text, voice_id, raw_mp3))
+            ok = asyncio.run(_synth_tts(tts_text, voice_id, raw_mp3))
         except Exception:
             ok = False
 
@@ -228,7 +229,7 @@ def produce_master_audio(scenes: list[Any], work_dir: Path) -> MasterAudioBundle
                 "-af", (
                     "silenceremove=start_periods=1:start_duration=0.03:start_threshold=-46dB,"
                     "areverse,silenceremove=start_periods=1:start_duration=0.03:start_threshold=-46dB,areverse,"
-                    f"apad=pad_dur={gap_sec:.2f},aresample=48000,aformat=channel_layouts=stereo"
+                    f"apad=pad_dur={(gap_sec + (0.45 if idx == len(scenes) else 0.0)):.2f},aresample=48000,aformat=channel_layouts=stereo"
                 ),
                 str(clean_wav),
             ])

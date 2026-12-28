@@ -142,7 +142,7 @@ class PexelsVideoEngine:
             try:
                 r = requests.get(
                     "https://pixabay.com/api/videos/",
-                    params={"key": self.pixabay_key, "q": query, "per_page": 20, "page": page, "safesearch": "true"},
+                    params={"key": self.pixabay_key, "q": query, "video_type": "film", "per_page": 20, "page": page, "safesearch": "true"},
                     timeout=15,
                 )
                 if not r.ok:
@@ -155,7 +155,10 @@ class PexelsVideoEngine:
                     vid = f"pb_{hit.get('id', '')}"
                     if not vid or vid in used:
                         continue
-                    rel = self._score_tags(query, str(hit.get("tags") or ""))
+                    tags_l = str(hit.get("tags") or "").lower()
+                    if any(bad in tags_l for bad in ("piggy", "cartoon", "animation", "3d", "illustration", "abstract", "dollar", "bitcoin", "crypto", "happy", "celebrat")):
+                        continue
+                    rel = self._score_tags(query, tags_l)
                     vids = hit.get("videos") or {}
                     for tier in ("large", "medium", "small"):
                         item = vids.get(tier) or {}
