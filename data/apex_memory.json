@@ -1,5 +1,5 @@
 {
-  "episode": 29,
+  "episode": 32,
   "used_combos": [
     "Factory_director_staring_at_phone_6e8ac1e1.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
     "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
@@ -29,7 +29,10 @@
     "Boss_slams_invoices_on_desk_cba369a2.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Engineer_sipping_tea_in_chair_677111b2.mp4",
     "Executive_tapping_watch_in_board…_cc9fbeb0.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Boss_reacts_to_glowing_laptop_44e98e14.mp4",
     "Boss_slams_invoices_on_desk_cba369a2.mp4|Stressed_office_worker_typing_fr…_2da253fc.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
-    "Executive_tapping_watch_in_board…_cc9fbeb0.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4"
+    "Executive_tapping_watch_in_board…_cc9fbeb0.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4",
+    "Boss_slams_invoices_on_desk_cba369a2.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|Engineer_taps_glowing_tablet_38241caf.mp4|Boss_reacts_to_glowing_laptop_44e98e14.mp4",
+    "Boss_slams_invoices_on_desk_cba369a2.mp4|Exhausted_engineer_holding_tea_6278db2f.mp4|Laser_scans_messy_desk_4d91c6f4.mp4|Engineer_sipping_tea_in_chair_677111b2.mp4",
+    "Factory_director_staring_at_phone_6e8ac1e1.mp4|Stressed_employee_looking_at_sma…_cb3a2d1b.mp4|Engineer_tapping_laptop_key_e5211606.mp4|Executive_closing_laptop_in_office_b8dfce45.mp4"
   ],
   "used_titles": [
     "Cuma 17:55'te Gelen 14 Tedarikci PDF'i",
@@ -60,16 +63,19 @@
     "Gece 23:00 İthalat Raporu #26",
     "Stok Sayım Paniği #27",
     "Kalite Denetim Sürprizi #28",
-    "Cuma 17:55 Tedarikçi Krizi #29"
+    "Cuma 17:55 Tedarikçi Krizi #29",
+    "WhatsApp Onay Kaosu #30",
+    "Kayıp Sözleşme Krizi #31",
+    "Fatura Mutabakat Kabusu #32"
   ],
   "trend_history": [
     "SPK: Tasfiye edilen yatırım fonlarında 199,5 milyar TL ödeme yapıldı",
     "Altın haftaya düşüşle başladı: İşte 28 Aralık 2026 çeyrek, gram ve yarım altın satış fiyatları",
     "Trump çip ihracatını kısıtlayan tasarıyı imzalamayacak",
-    "Ekonomik güven 2 yılın en düşük seviyesinde",
-    "IBAN'a para göndermek zamlanıyor: Yeni ücretler belli oldu"
+    "IBAN'a para göndermek zamlanıyor: Yeni ücretler belli oldu",
+    "Ekonomi güven endeksi geriledi"
   ],
-  "last_run": "2026-12-28T09:09:32",
+  "last_run": "2026-12-28T09:15:45",
   "used_stock_ids": [
     "pb_9226515",
     "pb_8459167",
@@ -138,5 +144,5 @@
       "score": 0
     }
   ],
-  "last_analytics_sync": "2026-12-28T09:09:33"
+  "last_analytics_sync": "2026-12-28T09:15:46"
 }
