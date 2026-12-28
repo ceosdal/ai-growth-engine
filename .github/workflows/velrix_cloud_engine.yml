@@ -69,6 +69,23 @@ jobs:
           fi
           python -m core.velrix_publisher_analytics
 
+      - name: Uretilen Videolari Artifact Olarak Yukle
+
+        if: always()
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: velrix-videos-${{ github.run_number }}
+
+          path: output/daily_pack/
+
+          retention-days: 3
+
+          if-no-files-found: ignore
+
+
       - name: Hafiza ve Analiz Verisini Kaydet
         run: |
           git config user.name "Velrix Cloud Bot"

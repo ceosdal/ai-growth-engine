@@ -87,7 +87,7 @@ def _upload_temp_public_url(file_path: Path) -> str:
 
 
 # ========================== 1. INSTAGRAM (META GRAPH API) ==========================
-def _wait_ig_container(creation_id: str, token: str, max_wait: int = 120) -> bool:
+def _wait_ig_container(creation_id: str, token: str, max_wait: int = 300) -> bool:
     for _ in range(max_wait // 5):
         r = requests.get(
             f"{GRAPH_BASE}/{creation_id}",
