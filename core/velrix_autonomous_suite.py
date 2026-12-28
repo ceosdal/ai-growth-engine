@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from pathlib import Path
 from typing import Any
 
 from .config import load_config
@@ -11,6 +10,7 @@ from .content_brain import ContentBrain
 from .media_factory import MediaFactory
 from .memory_store import ApexMemory
 from .qa_gate import QualityGate, QualityGateError
+from .trend_competitor_radar import TrendCompetitorRadar
 
 
 def _quality_dict(reports: dict[str, Any]) -> dict[str, Any]:
@@ -23,18 +23,30 @@ def _quality_dict(reports: dict[str, Any]) -> dict[str, Any]:
 def build_package(*, dry_run: bool = False) -> dict[str, Any]:
     cfg = load_config()
     memory = ApexMemory.load(cfg.paths.memory_path)
+    radar_brief = TrendCompetitorRadar(memory).collect()
+    print(f"[VelrixRadar] Kaynaklar: {radar_brief.source_notes} | Skor: {radar_brief.radar_score}")
+
     brain = ContentBrain(memory)
     factory = MediaFactory()
     gate = QualityGate()
 
     for attempt in range(1, 4):
-        package = brain.build_with_gemini() if cfg.brain.use_gemini and cfg.brain.gemini_api_key else brain.build_package()
+        package = (
+            brain.build_with_gemini(radar_brief=radar_brief)
+            if cfg.brain.use_gemini and cfg.brain.gemini_api_key
+            else brain.build_package(radar_brief=radar_brief)
+        )
         pack_dir = cfg.paths.pack_dir / package.package_id
         pack_dir.mkdir(parents=True, exist_ok=True)
         try:
             bundle = factory.render_package(package, pack_dir)
             quality = gate.validate_bundle(bundle)
             signature = memory.record_generated(package.to_dict())
+
+            ep_num = int((package.metadata or {}).get("episode_number") or 0)
+            if ep_num > int(memory.data.get("episode_counter") or 0):
+                memory.data["episode_counter"] = ep_num
+                memory.save()
 
             meta_path = bundle["metadata"]
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -62,7 +74,7 @@ def build_package(*, dry_run: bool = False) -> dict[str, Any]:
         except Exception:
             factory.cleanup_temp(pack_dir)
             raise
-    raise RuntimeError("Paket üretimi tamamlanamadı.")
+    raise RuntimeError("Paket uretimi tamamlanamadi.")
 
 
 def main(argv: list[str] | None = None) -> int:

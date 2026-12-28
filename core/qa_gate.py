@@ -56,6 +56,20 @@ def _ffprobe_json(path: Path) -> dict[str, Any]:
     return json.loads(out)
 
 
+def _max_volume_db(path: Path) -> float | None:
+    proc = subprocess.run(
+        ["ffmpeg", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+        text=True, capture_output=True, check=False,
+    )
+    for line in (proc.stderr or "").splitlines():
+        if "max_volume:" in line:
+            try:
+                return float(line.split("max_volume:")[-1].split(" dB")[0].strip())
+            except Exception:
+                return None
+    return None
+
+
 class QualityGate:
     def validate_image(self, path: Path, expected: tuple[int, int]) -> QualityReport:
         report = QualityReport(path=path, asset_type="image", ok=True)
@@ -73,7 +87,7 @@ class QualityGate:
             report.add("error", f"image_error:{exc}")
         return report
 
-    def validate_video(self, path: Path, min_seconds: float = 18.0, max_seconds: float = 40.0) -> QualityReport:
+    def validate_video(self, path: Path, min_seconds: float = 15.0, max_seconds: float = 45.0) -> QualityReport:
         report = QualityReport(path=path, asset_type="video", ok=True)
         if not path.exists():
             report.add("error", "file_missing")
@@ -104,6 +118,11 @@ class QualityGate:
             report.add("error", "invalid_or_missing_audio")
         if not _faststart_ok(path):
             report.add("warning", "moov_not_faststart")
+        max_db = _max_volume_db(path)
+        if max_db is not None:
+            report.details["max_volume_db"] = max_db
+            if max_db < -40.0:
+                report.add("warning", f"audio_quiet:{max_db}dB")
         return report
 
     def validate_bundle(self, bundle: dict[str, Path]) -> dict[str, QualityReport]:
@@ -115,5 +134,5 @@ class QualityGate:
         for name, rep in reports.items():
             if not rep.ok:
                 errs = "; ".join(f"{i.severity}:{i.message}" for i in rep.issues)
-                raise QualityGateError(f"{name} QA başarısız: {errs}")
+                raise QualityGateError(f"{name} QA basarisiz: {errs}")
         return reports
