@@ -105,7 +105,7 @@
     "Ekonomi güven endeksi geriledi",
     "Trump, Tayvan'dan Çin'in parçası olarak bahsetti"
   ],
-  "last_run": "2026-12-28T20:01:12",
+  "last_run": "2026-12-28T23:14:52.629166+03:00",
   "used_stock_ids": [
     "pb_9226515",
     "pb_8459167",
@@ -179,5 +179,129 @@
     "2026-12-28_1814_UniquePack/REEL_1_Bolum_039.mp4",
     "2026-12-28_1932_UniquePack/REEL_1_Bolum_042.mp4",
     "2026-12-28_1959_UniquePack/REEL_1_Bolum_045.mp4"
-  ]
+  ],
+  "schema_version": 2,
+  "created_at": "2026-12-28T23:12:11.244757+03:00",
+  "updated_at": "2026-12-28T23:14:52.629175+03:00",
+  "topic_history": [
+    {
+      "package_id": "20261228_231216_sanayi_sirketlerinde_belge_arama_ve_onay",
+      "signature": "41f35bb6948a",
+      "topic": "Sanayi Şirketlerinde Belge Arama ve Onay Süreçlerinin Otomasyonu",
+      "hook": "Mühendisleriniz her gün saatlerini kayıp dosya aramakla mı harcıyor?",
+      "title": "Sanayide Kağıt Kaosa Son: Velrix AI ile Akıllı Onay Otomasyonu",
+      "pillar": "Verimlilik ve Maliyet Tasarrufu",
+      "format": "Kısa Video / Reel",
+      "created_at": "2026-12-28T23:13:00.715800+03:00",
+      "hash": "ab35d45aa3dd"
+    }
+  ],
+  "used_topics": [
+    "Sanayi Şirketlerinde Belge Arama ve Onay Süreçlerinin Otomasyonu"
+  ],
+  "used_hooks": [
+    "Mühendisleriniz her gün saatlerini kayıp dosya aramakla mı harcıyor?"
+  ],
+  "used_hashes": [
+    "ab35d45aa3dd"
+  ],
+  "published_map": {
+    "41f35bb6948a": {
+      "IG-Reel": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "Gecici HTTPS medya yukleme basarisiz: litterbox:http500 | uguu:HTTPSConnectionPool(host='uguu.se', port=443): Max retries e | 0x0:('Connection aborted.', TimeoutError('The write op",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:36.529838+03:00"
+      },
+      "IG-Post": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "Gecici HTTPS medya yukleme basarisiz: litterbox:http500 | uguu:HTTPSConnectionPool(host='uguu.se', port=443): Max retries e | 0x0:http503 | tmpfiles:http200:text/html; charset=utf-",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:43.137399+03:00"
+      },
+      "IG-Story": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "Gecici HTTPS medya yukleme basarisiz: litterbox:http500 | uguu:HTTPSConnectionPool(host='uguu.se', port=443): Max retries e | 0x0:http503 | tmpfiles:http200:text/html; charset=utf-",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:48.416842+03:00"
+      },
+      "TikTok": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "TikTok init hatasi (403): {\"error\":{\"code\":\"unaudited_client_can_only_post_to_private_accounts\",\"message\":\"Please review our integration guidelines at https://developers.tiktok.com",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:49.823631+03:00"
+      },
+      "YouTube": {
+        "status": "published",
+        "external_id": "FPapwc1Ku2w",
+        "url": "https://youtube.com/shorts/FPapwc1Ku2w",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:51.568949+03:00"
+      },
+      "LinkedIn": {
+        "status": "published",
+        "external_id": "urn:li:share:7543409154858614785",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:52.551020+03:00"
+      },
+      "X": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "X yayin hatasi (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-deplet",
+        "attempts": 1,
+        "updated_at": "2026-12-28T23:14:52.628325+03:00"
+      }
+    }
+  },
+  "top_insights": [
+    {
+      "id": "18347160763274960",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅\n\nİşten ayrılma sürecinde hafıza kaybı yaşamamak için kaydet.\nYoruma 'DEVİR' yaz, ö"
+    },
+    {
+      "id": "17921162544552276",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Eksik devir notları yüzünden makineler durmasın. Yoruma 'ANALİZ' yaz, süreç analizini DM'den atalım. Detay: https://velrixai.com\nYoruma ANAL"
+    },
+    {
+      "id": "18228022819343069",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Ai analyzes excel reports in 74f69cd2 😅\n\n2026'da hâlâ aynı döngüdeysen bu Reels'i ofisteki arkadaşına DM'den at.\nKaydetmeyi unutma, yoruma '"
+    },
+    {
+      "id": "17908062645655363",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Depo sayım farkı ve kritik stok uyarılarının WhatsApp trafiğinde kaybolmasına son verin. Yoruma 'ANALİZ' yazın, süreç analizini DM'den\nYorum"
+    },
+    {
+      "id": "18156304153481011",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Ai analyzes excel reports in 74f69cd2 😅\n\n2026'da hâlâ aynı döngüdeysen bu Reels'i ofisteki arkadaşına DM'den at.\nKaydetmeyi unutma, yoruma '"
+    }
+  ],
+  "notes": [],
+  "last_package_id": "20261228_231216_sanayi_sirketlerinde_belge_arama_ve_onay"
 }
