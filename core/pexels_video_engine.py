@@ -156,7 +156,7 @@ class PexelsVideoEngine:
                     if not vid or vid in used:
                         continue
                     tags_l = str(hit.get("tags") or "").lower()
-                    if any(bad in tags_l for bad in ("piggy", "cartoon", "animation", "3d", "illustration", "abstract", "dollar", "bitcoin", "crypto", "happy", "celebrat")):
+                    if any(bad in tags_l for bad in ("piggy", "cartoon", "animation", "3d", "illustration", "abstract", "dollar", "bitcoin", "crypto", "happy", "celebrat", "party", "dance", "funny", "meme", "neon", "fractal", "confetti", "emoji")):
                         continue
                     rel = self._score_tags(query, tags_l)
                     vids = hit.get("videos") or {}
@@ -255,5 +255,4 @@ class PexelsVideoEngine:
                         with contextlib.suppress(Exception):
                             raw_mp4.unlink()
 
-        self._fallback_obsidian_clip(out_mp4, seconds, mood, scene_index)
-        return SceneVideoAsset(scene_index, out_mp4, "obsidian_fallback", "", "fallback")
+        raise RuntimeError(f"Kalite Kilidi: Sahne {scene_index} icin gercek HD film klibi bulunamadi; bos ekranla yayin engellendi.")

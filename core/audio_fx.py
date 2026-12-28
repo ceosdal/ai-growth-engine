@@ -147,7 +147,7 @@ def _gen_sfx(name: str, out_wav: Path, sr: int = 44100) -> Path:
 async def _synth_tts(text: str, voice: str, out_mp3: Path) -> bool:
     try:
         import edge_tts
-        comm = edge_tts.Communicate(text=text, voice=voice, rate="+6%", pitch="-2Hz")
+        comm = edge_tts.Communicate(text=text, voice=voice, rate="+4%", pitch="-3Hz")
         await comm.save(str(out_mp3))
         return out_mp3.exists() and out_mp3.stat().st_size > 1000
     except Exception:
@@ -215,7 +215,23 @@ def produce_master_audio(scenes: list[Any], work_dir: Path) -> MasterAudioBundle
         raw_mp3 = work_dir / f"raw_vo_{idx:02d}.mp3"
         clean_wav = work_dir / f"vo_{idx:02d}.wav"
 
-        tts_text = text.replace("Velrix AI", "Velriks Ey Ay").replace("Velrix", "Velriks").replace("VELRIX", "Velriks")
+        tts_text = text
+        for _src, _dst in [
+            ("Velrix AI", "Velriks Ey Ay"),
+            ("VELRIX AI", "Velriks Ey Ay"),
+            ("Velrix", "Velriks"),
+            ("VELRIX", "Velriks"),
+            ("ROI", "Ar O Ay"),
+            ("ERP", "E Re Pe"),
+            ("CRM", "Si Ar Em"),
+            ("KPI", "Key Pi Ay"),
+            ("PDF", "Pe De Fe"),
+            ("CEO", "Si ? O"),
+            ("CFO", "Si Ef O"),
+            ("B2B", "Bi Tu Bi"),
+            ("AI", "Ey Ay"),
+        ]:
+            tts_text = tts_text.replace(_src, _dst)
         ok = False
         try:
             ok = asyncio.run(_synth_tts(tts_text, voice_id, raw_mp3))
