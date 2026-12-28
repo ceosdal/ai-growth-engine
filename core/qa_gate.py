@@ -1,161 +1,119 @@
 from __future__ import annotations
 
-import base64
 import json
-import os
-import shutil
 import subprocess
-import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-import requests
-from PIL import Image, ImageStat
 
-MIN_QA_SCORE = float(os.getenv("MIN_QA_SCORE", "8.0"))
+from PIL import Image, UnidentifiedImageError
 
 
-def probe_video(video_path: Path) -> dict[str, Any]:
-    if not video_path.exists():
-        return {"ok": False, "error": "Dosya bulunamadi"}
-    size_kb = video_path.stat().st_size / 1024.0
-    if not shutil.which("ffprobe"):
-        return {"ok": size_kb > 120, "size_kb": round(size_kb, 1), "duration": 0.0, "width": 0, "height": 0, "has_audio": True}
-    cmd = [
-        "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video_path)
-    ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if res.returncode != 0:
-        return {"ok": False, "error": res.stderr[-200:]}
-    data = json.loads(res.stdout or "{}")
-    streams = data.get("streams", [])
-    v_stream = next((s for s in streams if s.get("codec_type") == "video"), None)
-    a_stream = next((s for s in streams if s.get("codec_type") == "audio"), None)
-    duration = float((data.get("format") or {}).get("duration") or 0.0)
-    w = int((v_stream or {}).get("width") or 0)
-    h = int((v_stream or {}).get("height") or 0)
-    ok = bool(v_stream and w == 1080 and h == 1920 and 9.0 <= duration <= 45.0 and size_kb >= 120.0 and a_stream)
-    return {
-        "ok": ok,
-        "width": w,
-        "height": h,
-        "duration": round(duration, 2),
-        "has_audio": bool(a_stream),
-        "size_kb": round(size_kb, 1),
-    }
+@dataclass(slots=True)
+class QualityIssue:
+    severity: str
+    message: str
 
 
-def _extract_keyframes(video_path: Path, duration: float, out_dir: Path) -> list[Path]:
-    frames: list[Path] = []
-    if not shutil.which("ffmpeg"):
-        return frames
-    times = [0.8, max(1.5, duration * 0.48), max(2.0, duration - 1.1)]
-    for idx, t in enumerate(times, 1):
-        out = out_dir / f"kf_{idx}.jpg"
-        subprocess.run(
-            ["ffmpeg", "-y", "-ss", f"{t:.2f}", "-i", str(video_path), "-frames:v", "1", "-q:v", "3", str(out)],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
-        )
-        if out.exists():
-            frames.append(out)
-    return frames
+@dataclass(slots=True)
+class QualityReport:
+    path: Path
+    asset_type: str
+    ok: bool
+    issues: list[QualityIssue] = field(default_factory=list)
+    details: dict[str, Any] = field(default_factory=dict)
+
+    def add(self, severity: str, message: str) -> None:
+        self.issues.append(QualityIssue(severity=severity, message=message))
+        if severity == "error":
+            self.ok = False
 
 
-def _pixel_brand_audit(frames: list[Path]) -> tuple[float, list[str]]:
-    if not frames:
-        return 6.0, ["Kare cikarilamadi"]
-    notes: list[str] = []
-    score = 8.4
-    purple_hits = 0
-    for f in frames:
-        im = Image.open(f).convert("RGB").resize((270, 480))
-        st = ImageStat.Stat(im)
-        r_m, g_m, b_m = st.mean
-        contrast = sum(st.stddev) / 3.0
-        if contrast < 18:
-            score -= 0.8
-            notes.append(f"{f.name}: dusuk kontrast ({contrast:.1f})")
-        # Koyu mor / obsidyen marka dengesi: mavi ve kirmizi kanali yesile gore guclu olmali
-        if b_m >= g_m * 1.05:
-            purple_hits += 1
-    if purple_hits >= 2:
-        score += 0.6
-        notes.append("Metalik koyu mor marka tonu dogrulandi")
-    else:
-        score -= 0.5
-        notes.append("Marka renk tonu zayif")
-    return round(min(9.8, max(4.0, score)), 2), notes
+class QualityGateError(RuntimeError):
+    pass
 
 
-def _vision_gemini_audit(frames: list[Path], script_meta: dict[str, Any]) -> dict[str, Any] | None:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or not frames:
-        return None
-    model = os.getenv("GEMINI_QA_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
-    parts: list[dict[str, Any]] = [
-        {
-            "text": (
-                "Sen dunya capinda bir B2B reklam yonetmenisin. Velrix AI (metalik koyu mor + obsidyen marka kimligi) "
-                "icin uretilen bu dikey kisa videonun 3 karesini denetle.\n"
-                f"Baslik: {script_meta.get('title', '')}\n"
-                f"Kanca: {script_meta.get('hook', '')}\n"
-                "Sadece JSON don: "
-                '{"score": 0-10 arasi sayi, "brand_lock_ok": true/false, "issues": ["..."], "fix_hint": "..."}'
-            )
-        }
-    ]
-    for f in frames[:3]:
-        parts.append({
-            "inline_data": {
-                "mime_type": "image/jpeg",
-                "data": base64.b64encode(f.read_bytes()).decode("ascii"),
-            }
-        })
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+def _faststart_ok(path: Path) -> bool:
     try:
-        resp = requests.post(
-            url,
-            json={
-                "contents": [{"parts": parts}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
-            },
-            timeout=35,
-        )
-        if resp.status_code != 200:
-            return None
-        txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        return json.loads(txt)
+        head = path.read_bytes()[:2_000_000]
+        moov = head.find(b"moov")
+        mdat = head.find(b"mdat")
+        return moov != -1 and mdat != -1 and moov < mdat
     except Exception:
-        return None
+        return False
 
 
-def evaluate_video(video_path: Path, script_meta: dict[str, Any]) -> dict[str, Any]:
-    tech = probe_video(video_path)
-    if not tech.get("ok"):
-        return {"passed": False, "score": 0.0, "tech": tech, "issues": [tech.get("error", "Teknik kosul saglanmadi")]}
+def _ffprobe_json(path: Path) -> dict[str, Any]:
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate,channels",
+            "-show_entries", "format=duration,size",
+            "-of", "json", str(path),
+        ],
+        text=True, stderr=subprocess.DEVNULL,
+    )
+    return json.loads(out)
 
-    with tempfile.TemporaryDirectory(prefix="velrix_qa_") as td:
-        frames = _extract_keyframes(video_path, float(tech.get("duration") or 12.0), Path(td))
-        px_score, px_notes = _pixel_brand_audit(frames)
-        vision = _vision_gemini_audit(frames, script_meta)
 
-    if vision and isinstance(vision.get("score"), (int, float)):
-        final_score = round((float(vision["score"]) * 0.7) + (px_score * 0.3), 2)
-        issues = list(vision.get("issues") or [])
-        fix_hint = str(vision.get("fix_hint") or "")
-        mode = "gemini_vision+pixel"
-    else:
-        final_score = px_score
-        issues = [n for n in px_notes if "dogrulandi" not in n]
-        fix_hint = ""
-        mode = "pixel_audit"
+class QualityGate:
+    def validate_image(self, path: Path, expected: tuple[int, int]) -> QualityReport:
+        report = QualityReport(path=path, asset_type="image", ok=True)
+        if not path.exists():
+            report.add("error", "file_missing")
+            return report
+        try:
+            with Image.open(path) as img:
+                img.verify()
+            with Image.open(path) as img2:
+                report.details["size"] = img2.size
+                if img2.size != expected:
+                    report.add("error", f"unexpected_size:{img2.size}")
+        except (UnidentifiedImageError, Exception) as exc:
+            report.add("error", f"image_error:{exc}")
+        return report
 
-    return {
-        "passed": final_score >= MIN_QA_SCORE,
-        "score": final_score,
-        "min_required": MIN_QA_SCORE,
-        "mode": mode,
-        "tech": tech,
-        "notes": px_notes,
-        "issues": issues,
-        "fix_hint": fix_hint,
-    }
+    def validate_video(self, path: Path, min_seconds: float = 18.0, max_seconds: float = 40.0) -> QualityReport:
+        report = QualityReport(path=path, asset_type="video", ok=True)
+        if not path.exists():
+            report.add("error", "file_missing")
+            return report
+        try:
+            probe = _ffprobe_json(path)
+        except Exception as exc:
+            report.add("error", f"ffprobe_failed:{exc}")
+            return report
+
+        streams = probe.get("streams") or []
+        vs = next((s for s in streams if s.get("codec_type") == "video"), None)
+        aus = next((s for s in streams if s.get("codec_type") == "audio"), None)
+        dur = float((probe.get("format") or {}).get("duration") or 0.0)
+        report.details["duration"] = round(dur, 2)
+        if dur < min_seconds or dur > max_seconds:
+            report.add("error", f"duration_out_of_range:{dur:.2f}")
+        if not vs:
+            report.add("error", "missing_video_stream")
+        else:
+            if (int(vs.get("width") or 0), int(vs.get("height") or 0)) != (1080, 1920):
+                report.add("error", "unexpected_resolution")
+            if vs.get("codec_name") != "h264":
+                report.add("error", f"unexpected_codec:{vs.get('codec_name')}")
+            if vs.get("pix_fmt") != "yuv420p":
+                report.add("error", f"unexpected_pix_fmt:{vs.get('pix_fmt')}")
+        if not aus or aus.get("codec_name") != "aac":
+            report.add("error", "invalid_or_missing_audio")
+        if not _faststart_ok(path):
+            report.add("warning", "moov_not_faststart")
+        return report
+
+    def validate_bundle(self, bundle: dict[str, Path]) -> dict[str, QualityReport]:
+        reports = {
+            "video": self.validate_video(bundle["video"]),
+            "post": self.validate_image(bundle["post"], (1080, 1350)),
+            "story": self.validate_image(bundle["story"], (1080, 1920)),
+        }
+        for name, rep in reports.items():
+            if not rep.ok:
+                errs = "; ".join(f"{i.severity}:{i.message}" for i in rep.issues)
+                raise QualityGateError(f"{name} QA başarısız: {errs}")
+        return reports

@@ -1,456 +1,215 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
-import time
-from datetime import datetime
+import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import requests
-
-DAILY_ROOT = Path("output/daily_pack")
-MEMORY_FILE = Path("data/apex_memory.json")
-GRAPH_BASE = "https://graph.facebook.com/" + (os.getenv("META_GRAPH_VERSION") or "v21.0").strip().lstrip("/")
-
-
-def _load_memory() -> dict[str, Any]:
-    if MEMORY_FILE.exists():
-        try:
-            return json.loads(MEMORY_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    return {"episode": 0, "published_files": [], "performance_feedback": []}
+from .config import load_config
+from .content_brain import ContentPackage, PlatformCopy, SceneSpec
+from .instagram import InstagramPublisher
+from .linkedin import LinkedInPublisher
+from .memory_store import ApexMemory
+from .notifier import TelegramNotifier
+from .tiktok import TikTokPublisher
+from .velrix_autonomous_suite import build_package
+from .x_twitter import XTwitterPublisher
+from .youtube import YouTubePublisher
 
 
-def _save_memory(mem: dict[str, Any]) -> None:
-    MEMORY_FILE.parent.mkdir(parents=True, exist_ok=True)
-    MEMORY_FILE.write_text(json.dumps(mem, ensure_ascii=False, indent=2), encoding="utf-8")
+@dataclass(slots=True)
+class PackageBundle:
+    package: ContentPackage
+    root: Path
+    video: Path
+    post: Path
+    story: Path
+    signature: str
 
 
-def _upload_temp_public_url(file_path: Path) -> str:
-    """Meta Graph API icin dogrudan medya sunan gecici HTTPS URL dondurur (4 yedekli)."""
-    errors: list[str] = []
-    headers = {"User-Agent": "VelrixCloudBot/1.0"}
+def _package_from_dict(d: dict[str, Any]) -> ContentPackage:
+    scenes = [
+        SceneSpec(
+            index=int(s.get("index", i + 1)),
+            stage=str(s.get("stage", "SAHNE")),
+            headline=str(s.get("headline", "")),
+            subtext=str(s.get("subtext", "")),
+            voiceover=str(s.get("voiceover", "")),
+            seconds=float(s.get("seconds", 4.5)),
+        )
+        for i, s in enumerate(d.get("scenes") or [])
+    ]
+    pt = {
+        k: PlatformCopy(
+            title=str(v.get("title", "")),
+            caption=str(v.get("caption", "")),
+            hashtags=list(v.get("hashtags") or []),
+            first_comment=str(v.get("first_comment", "")),
+        )
+        for k, v in (d.get("platform_texts") or {}).items()
+    }
+    return ContentPackage(
+        package_id=str(d.get("package_id", "")),
+        created_at=str(d.get("created_at", "")),
+        topic=str(d.get("topic", "")),
+        pillar=str(d.get("pillar", "")),
+        format=str(d.get("format", "reel")),
+        hook=str(d.get("hook", "")),
+        problem=str(d.get("problem", "")),
+        solution=str(d.get("solution", "")),
+        metric=str(d.get("metric", "")),
+        roi=str(d.get("roi", "")),
+        cta=str(d.get("cta", "")),
+        scenes=scenes,
+        title=str(d.get("title", "")),
+        narration=str(d.get("narration", "")),
+        platform_texts=pt,
+        hashtags=list(d.get("hashtags") or []),
+        metadata=dict(d.get("metadata") or {}),
+        file_name=str(d.get("file_name", "")),
+    )
 
-    def _try_accept(name: str, url: str) -> str | None:
-        try:
-            chk = requests.get(
-                url,
-                headers={"User-Agent": "facebookexternalhit/1.1"},
-                stream=True,
-                timeout=15,
-                allow_redirects=True,
-            )
-            ctype = (chk.headers.get("Content-Type") or "").lower()
-            code = chk.status_code
-            chk.close()
-            if code == 200 and "text/html" not in ctype and "application/json" not in ctype:
-                print(f"[Upload] SECILDI ({name}): {url} | {ctype}")
-                return url
-            errors.append(f"{name}:dogrulama_http{code}:{ctype}")
-        except Exception as e:
-            errors.append(f"{name}:dogrulama:{str(e)[:60]}")
+
+def _latest_pack_dir(base: Path) -> Path | None:
+    if not base.exists():
         return None
-
-    # 1) litterbox.catbox.moe (24h)
-    try:
-        with open(file_path, "rb") as f:
-            r = requests.post(
-                "https://litterbox.catbox.moe/resources/internals/api.php",
-                data={"reqtype": "fileupload", "time": "24h"},
-                files={"fileToUpload": (file_path.name, f)},
-                headers=headers,
-                timeout=90,
-            )
-        cand = r.text.strip()
-        if r.status_code == 200 and cand.startswith("https://"):
-            ok = _try_accept("litterbox", cand)
-            if ok:
-                return ok
-        else:
-            errors.append(f"litterbox:http{r.status_code}:{cand[:60]}")
-    except Exception as e:
-        errors.append(f"litterbox:{str(e)[:60]}")
-
-    # 2) uguu.se
-    try:
-        with open(file_path, "rb") as f:
-            r = requests.post("https://uguu.se/upload", files={"files[]": (file_path.name, f)}, headers=headers, timeout=90)
-        if r.status_code == 200:
-            files_list = r.json().get("files") or []
-            cand = files_list[0].get("url", "") if files_list else ""
-            if cand.startswith("https://"):
-                ok = _try_accept("uguu", cand)
-                if ok:
-                    return ok
-            else:
-                errors.append(f"uguu:gecersiz_url:{cand[:60]}")
-        else:
-            errors.append(f"uguu:http{r.status_code}")
-    except Exception as e:
-        errors.append(f"uguu:{str(e)[:60]}")
-
-    # 3) 0x0.st
-    try:
-        with open(file_path, "rb") as f:
-            r = requests.post("https://0x0.st", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
-        cand = r.text.strip()
-        if r.status_code == 200 and cand.startswith("https://"):
-            ok = _try_accept("0x0", cand)
-            if ok:
-                return ok
-        else:
-            errors.append(f"0x0:http{r.status_code}:{cand[:60]}")
-    except Exception as e:
-        errors.append(f"0x0:{str(e)[:60]}")
-
-    # 4) tmpfiles.org (/dl/ dogrudan erisim)
-    try:
-        with open(file_path, "rb") as f:
-            r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
-        if r.status_code == 200:
-            url = (r.json().get("data") or {}).get("url", "")
-            if url.startswith("http"):
-                url = url.replace("http://", "https://")
-                if "/dl/" not in url:
-                    url = url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
-                ok = _try_accept("tmpfiles", url)
-                if ok:
-                    return ok
-            else:
-                errors.append(f"tmpfiles:gecersiz_url:{url[:60]}")
-        else:
-            errors.append(f"tmpfiles:http{r.status_code}")
-    except Exception as e:
-        errors.append(f"tmpfiles:{str(e)[:60]}")
-
-    raise RuntimeError("Gecici HTTPS yukleme/dogrulama basarisiz: " + " | ".join(errors))
-
-
-# ========================== 1. INSTAGRAM (META GRAPH API) ==========================
-def _wait_ig_container(creation_id: str, token: str, max_wait: int = 300) -> bool:
-    import time
-    last_info = ""
-    prev_st = None
-    for _ in range(max_wait // 5):
-        r = requests.get(
-            f"{GRAPH_BASE}/{creation_id}",
-            params={"fields": "status_code,status", "access_token": token},
-            timeout=15,
-        )
-        if r.status_code == 200:
-            data = r.json()
-            st = data.get("status_code")
-            last_info = f"{st} | {data.get('status', '')}"
-            if st != prev_st:
-                print(f"[Instagram] Durum ({creation_id}): {last_info}")
-                prev_st = st
-            if st == "FINISHED":
-                return True
-            if st in {"ERROR", "EXPIRED"}:
-                print(f"[Instagram] Container basarisiz ({creation_id}): {last_info}")
-                return False
-        else:
-            last_info = f"HTTP {r.status_code}: {r.text[:160]}"
-            print(f"[Instagram] Status sorgu hatasi: {last_info}")
-        time.sleep(5)
-    print(f"[Instagram] Son durum ({creation_id}): {last_info}")
-    return False
-
-
-def publish_instagram(file_path: Path, media_kind: str, caption: str = "") -> str | None:
-    ig_user_id = os.getenv("IG_BUSINESS_ID", "").strip()
-    token = (os.getenv("META_ACCESS_TOKEN") or os.getenv("FB_PAGE_ACCESS_TOKEN") or "").strip()
-    if not ig_user_id or not token:
-        print("[Instagram] Secret eksik, atlandi.")
+    dirs = [p for p in base.iterdir() if p.is_dir() and (p / "metadata.json").exists()]
+    if not dirs:
         return None
-    try:
-        public_url = _upload_temp_public_url(file_path)
-        print(f"[Instagram] Gecici URL: {public_url}")
-        payload: dict[str, Any] = {"access_token": token}
-        if media_kind == "REELS":
-            payload.update({"media_type": "REELS", "video_url": public_url, "caption": caption})
-        elif media_kind == "STORIES":
-            key = "video_url" if file_path.suffix.lower() == ".mp4" else "image_url"
-            payload.update({"media_type": "STORIES", key: public_url})
-        else:
-            payload.update({"image_url": public_url, "caption": caption})
-
-        c_resp = requests.post(f"{GRAPH_BASE}/{ig_user_id}/media", data=payload, timeout=30)
-        if c_resp.status_code != 200:
-            print(f"[Instagram] Container hatasi: {c_resp.text[:200]}")
-            return None
-
-        creation_id = c_resp.json()["id"]
-        if media_kind in {"REELS", "STORIES"} and not _wait_ig_container(creation_id, token):
-            print(f"[Instagram] Isleme zaman asimi: {file_path.name}")
-            return None
-
-        p_resp = requests.post(
-            f"{GRAPH_BASE}/{ig_user_id}/media_publish",
-            data={"creation_id": creation_id, "access_token": token},
-            timeout=30,
-        )
-        if p_resp.status_code == 200:
-            mid = p_resp.json().get("id")
-            print(f"[Instagram] YAYINLANDI ({media_kind}): {file_path.name} -> ID={mid}")
-            return mid
-        print(f"[Instagram] Yayinlama hatasi: {p_resp.text[:200]}")
-    except Exception as exc:
-        print(f"[Instagram] Hata: {exc}")
-    return None
+    dirs.sort(key=lambda p: (p / "metadata.json").stat().st_mtime, reverse=True)
+    return dirs[0]
 
 
-def sync_instagram_insights() -> None:
-    ig_user_id = os.getenv("IG_BUSINESS_ID", "").strip()
-    token = (os.getenv("META_ACCESS_TOKEN") or os.getenv("FB_PAGE_ACCESS_TOKEN") or "").strip()
-    if not ig_user_id or not token:
-        return
-    try:
-        r = requests.get(
-            f"{GRAPH_BASE}/{ig_user_id}/media",
-            params={"fields": "id,caption,media_type,like_count,comments_count,timestamp", "limit": 10, "access_token": token},
-            timeout=20,
-        )
-        if r.status_code != 200:
+def _load_bundle(pack_dir: Path) -> PackageBundle:
+    meta = json.loads((pack_dir / "metadata.json").read_text(encoding="utf-8"))
+    pkg = _package_from_dict(meta)
+    sig = str(meta.get("signature") or ApexMemory.load().package_signature(pkg.to_dict()))
+    vid = next(pack_dir.glob("REEL_*.mp4"), None)
+    post = next(pack_dir.glob("POST_*.png"), None)
+    story = next(pack_dir.glob("STORY_*.png"), None)
+    if not (vid and post and story):
+        raise FileNotFoundError(f"Paket dosyalari eksik: {pack_dir}")
+    return PackageBundle(pkg, pack_dir, vid, post, story, sig)
+
+
+class PublisherHub:
+    def __init__(self) -> None:
+        self.cfg = load_config()
+        self.ig = InstagramPublisher() if (os.getenv("META_ACCESS_TOKEN", "").strip() and os.getenv("IG_BUSINESS_ID", "").strip()) else None
+        self.tt = TikTokPublisher() if (os.getenv("TIKTOK_ACCESS_TOKEN", "").strip() or (os.getenv("TIKTOK_CLIENT_KEY", "").strip() and os.getenv("TIKTOK_REFRESH_TOKEN", "").strip())) else None
+        self.yt = YouTubePublisher() if (os.getenv("YOUTUBE_CLIENT_ID", "").strip() and os.getenv("YOUTUBE_CLIENT_SECRET", "").strip() and os.getenv("YOUTUBE_REFRESH_TOKEN", "").strip()) else None
+        self.li = LinkedInPublisher() if (os.getenv("LINKEDIN_ACCESS_TOKEN", "").strip() and os.getenv("LINKEDIN_PERSON_URN", "").strip()) else None
+        self.x = XTwitterPublisher() if (os.getenv("X_ACCESS_TOKEN", "").strip() or (os.getenv("X_CLIENT_ID", "").strip() and os.getenv("X_CLIENT_SECRET", "").strip() and os.getenv("X_REFRESH_TOKEN", "").strip())) else None
+
+    def sync_insights(self, memory: ApexMemory) -> None:
+        if not self.ig:
             return
-        results = []
-        for item in r.json().get("data", []):
-            score = int(item.get("like_count", 0)) + int(item.get("comments_count", 0)) * 3
-            results.append({
-                "id": item.get("id"),
-                "type": item.get("media_type"),
-                "caption_head": (item.get("caption") or "")[:70],
-                "likes": item.get("like_count", 0),
-                "comments": item.get("comments_count", 0),
-                "score": score,
-            })
-        results.sort(key=lambda x: x["score"], reverse=True)
-        mem = _load_memory()
-        mem["performance_feedback"] = results[:5]
-        mem["last_analytics_sync"] = datetime.now().isoformat(timespec="seconds")
-        _save_memory(mem)
-        print(f"[Instagram-Analytics] En iyi {len(results[:5])} icerik hafizaya islendi.")
-    except Exception as exc:
-        print(f"[Instagram-Analytics] Uyari: {exc}")
+        try:
+            top = self.ig.fetch_top_media(limit=5)
+            if top:
+                memory.save_top_insights(top)
+                print(f"[Instagram-Analytics] En iyi {len(top)} icerik hafizaya islendi.")
+        except Exception as exc:
+            print(f"[Instagram-Analytics] Atlandi: {exc}")
+
+    def _run_channel(self, memory: ApexMemory, sig: str, key: str, fn) -> str:
+        if memory.is_published(sig, key):
+            return f"{key}: ZATEN_YAYINLI"
+        try:
+            res = fn()
+            ext_id, url = res if isinstance(res, tuple) else (str(res), "")
+            memory.record_platform_result(sig, key, status="published", external_id=ext_id, url=url)
+            out = f"{key}: OK" + (f" ({url})" if url else f" (id={ext_id})")
+            print(f"[Orkestrator] {out}")
+            return out
+        except Exception as exc:
+            err = str(exc).replace("\n", " ")[:180]
+            memory.record_platform_result(sig, key, status="failed", error=err)
+            out = f"{key}: HATA -> {err}"
+            print(f"[Orkestrator] {out}")
+            return out
+
+    def publish_bundle(self, bundle: PackageBundle) -> list[str]:
+        memory = ApexMemory.load(self.cfg.paths.memory_path)
+        self.sync_insights(memory)
+        p = bundle.package
+        sig = bundle.signature
+        lines: list[str] = [f"Velrix Bulut Raporu", f"Paket: {p.package_id}", f"Konu: {p.topic}", ""]
+
+        ig_copy = p.platform_texts.get("instagram")
+        tt_copy = p.platform_texts.get("tiktok")
+        yt_copy = p.platform_texts.get("youtube")
+        li_copy = p.platform_texts.get("linkedin")
+        x_copy = p.platform_texts.get("x")
+
+        if self.ig and ig_copy:
+            lines.append(self._run_channel(memory, sig, "IG-Reel", lambda: self.ig.publish_video(bundle.video, ig_copy.caption, ig_copy.hashtags)))
+            lines.append(self._run_channel(memory, sig, "IG-Post", lambda: self.ig.publish_image(bundle.post, ig_copy.caption, ig_copy.hashtags)))
+            lines.append(self._run_channel(memory, sig, "IG-Story", lambda: self.ig.publish_story(bundle.story)))
+        else:
+            lines.append("IG: SECRET_EKSIK")
+
+        if self.tt and tt_copy:
+            lines.append(self._run_channel(memory, sig, "TikTok", lambda: self.tt.publish_video(bundle.video, tt_copy.title, tt_copy.caption, tt_copy.hashtags)))
+        else:
+            lines.append("TikTok: SECRET_EKSIK")
+
+        if self.yt and yt_copy:
+            lines.append(self._run_channel(memory, sig, "YouTube", lambda: self.yt.publish_video(bundle.video, yt_copy.title, yt_copy.caption, yt_copy.hashtags)))
+        else:
+            lines.append("YouTube: SECRET_EKSIK")
+
+        if self.li and li_copy:
+            lines.append(self._run_channel(memory, sig, "LinkedIn", lambda: self.li.publish_post(li_copy.caption, li_copy.hashtags, image_path=bundle.post)))
+        else:
+            lines.append("LinkedIn: SECRET_EKSIK")
+
+        if self.x and x_copy:
+            lines.append(self._run_channel(memory, sig, "X", lambda: self.x.publish_text(x_copy.caption, x_copy.hashtags)))
+        else:
+            lines.append("X: SECRET_EKSIK")
+
+        memory.mark_run(p.package_id)
+        TelegramNotifier().send("\n".join(lines))
+        return lines
 
 
-# ========================== 2. TIKTOK (CONTENT POSTING API v2 - DIRECT FILE_UPLOAD) ==========================
-def publish_tiktok(video_path: Path, title: str) -> str | None:
-    """Domain dogrulamasi gerektirmeyen dogrudan FILE_UPLOAD yontemiyle TikTok'a yukler."""
-    token = os.getenv("TIKTOK_ACCESS_TOKEN", "").strip()
-    if not token:
-        print("[TikTok] TIKTOK_ACCESS_TOKEN eksik, atlandi.")
-        return None
-    if video_path.suffix.lower() != ".mp4":
-        return None
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m core.velrix_publisher_analytics")
+    parser.add_argument("--mode", choices=["full", "generate_only", "publish_only", "dry_run"], default="full")
+    parser.add_argument("--bundle", default="")
+    args = parser.parse_args(argv)
 
+    cfg = load_config()
     try:
-        file_size = video_path.stat().st_size
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json; charset=UTF-8",
-        }
-        init_payload = {
-            "post_info": {
-                "title": title[:150],
-                "privacy_level": os.getenv("TIKTOK_PRIVACY", "PUBLIC_TO_EVERYONE"),
-                "disable_duet": False,
-                "disable_comment": False,
-                "disable_stitch": False,
-            },
-            "source_info": {
-                "source": "FILE_UPLOAD",
-                "video_size": file_size,
-                "chunk_size": file_size,
-                "total_chunk_count": 1,
-            },
-        }
-        init_r = requests.post(
-            "https://open.tiktokapis.com/v2/post/publish/video/init/",
-            headers=headers,
-            json=init_payload,
-            timeout=30,
-        )
-        if init_r.status_code != 200:
-            print(f"[TikTok] Init hatasi ({init_r.status_code}): {init_r.text[:250]}")
-            return None
+        if args.mode == "dry_run":
+            res = build_package(dry_run=True)
+            print(f"[VelrixAnalytics] DRY-RUN OK: {res['package_id']} -> {res['out_dir']}")
+            return 0
 
-        data = init_r.json().get("data") or {}
-        upload_url = data.get("upload_url")
-        publish_id = data.get("publish_id")
-        if not upload_url:
-            print(f"[TikTok] upload_url alinamadi: {init_r.text[:250]}")
-            return None
+        if args.mode in {"full", "generate_only"}:
+            res = build_package(dry_run=False)
+            pack_dir = Path(res["out_dir"])
+            if args.mode == "generate_only":
+                print(f"[VelrixAnalytics] GENERATE-ONLY OK: {pack_dir}")
+                return 0
+        else:
+            pack_dir = Path(args.bundle) if args.bundle else _latest_pack_dir(cfg.paths.pack_dir)
+            if not pack_dir:
+                res = build_package(dry_run=False)
+                pack_dir = Path(res["out_dir"])
 
-        video_bytes = video_path.read_bytes()
-        put_headers = {
-            "Content-Type": "video/mp4",
-            "Content-Length": str(file_size),
-            "Content-Range": f"bytes 0-{file_size - 1}/{file_size}",
-        }
-        put_r = requests.put(upload_url, headers=put_headers, data=video_bytes, timeout=120)
-        if put_r.status_code in {200, 201}:
-            print(f"[TikTok] YAYINLANDI: {video_path.name} -> publish_id={publish_id}")
-            return str(publish_id)
-        print(f"[TikTok] Video yukleme hatasi ({put_r.status_code}): {put_r.text[:200]}")
+        bundle = _load_bundle(pack_dir)
+        PublisherHub().publish_bundle(bundle)
+        return 0
     except Exception as exc:
-        print(f"[TikTok] Hata: {exc}")
-    return None
+        print(f"[VelrixAnalytics] KRITIK HATA: {exc}", file=sys.stderr)
+        TelegramNotifier().send(f"Velrix Bulut KRITIK HATA:\n{str(exc)[:500]}")
+        return 1
 
-
-# ========================== 3. YOUTUBE SHORTS (DATA API v3) ==========================
-def publish_youtube_shorts(video_path: Path, title: str, description: str) -> str | None:
-    cid = os.getenv("YOUTUBE_CLIENT_ID", "").strip()
-    csec = os.getenv("YOUTUBE_CLIENT_SECRET", "").strip()
-    rtok = os.getenv("YOUTUBE_REFRESH_TOKEN", "").strip()
-    if not (cid and csec and rtok) or video_path.suffix.lower() != ".mp4":
-        return None
-    try:
-        tok_r = requests.post(
-            "https://oauth2.googleapis.com/token",
-            data={"client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token"},
-            timeout=20,
-        )
-        if tok_r.status_code != 200:
-            print(f"[YouTube] Token yenileme hatasi: {tok_r.text[:180]}")
-            return None
-        access_token = tok_r.json()["access_token"]
-
-        meta = {
-            "snippet": {
-                "title": f"{title[:85]} #Shorts",
-                "description": description,
-                "tags": ["velrixai", "yapayzeka", "ofishayati", "shorts"],
-                "categoryId": "28",
-            },
-            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
-        }
-        init_r = requests.post(
-            "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-            headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json; charset=UTF-8"},
-            json=meta,
-            timeout=25,
-        )
-        upload_url = init_r.headers.get("Location")
-        if not upload_url:
-            print(f"[YouTube] Upload URL alinamadi: {init_r.text[:180]}")
-            return None
-
-        up_r = requests.put(
-            upload_url,
-            headers={"Authorization": f"Bearer {access_token}", "Content-Type": "video/mp4"},
-            data=video_path.read_bytes(),
-            timeout=120,
-        )
-        if up_r.status_code in {200, 201}:
-            vid_id = up_r.json().get("id")
-            print(f"[YouTube] YAYINLANDI: {video_path.name} -> https://youtube.com/shorts/{vid_id}")
-            return vid_id
-        print(f"[YouTube] Yukleme hatasi: {up_r.text[:180]}")
-    except Exception as exc:
-        print(f"[YouTube] Hata: {exc}")
-    return None
-
-
-# ========================== 4. LINKEDIN (B2B TEXT/POST API) ==========================
-def publish_linkedin_post(caption: str) -> str | None:
-    token = os.getenv("LINKEDIN_ACCESS_TOKEN", "").strip()
-    urn = os.getenv("LINKEDIN_PERSON_URN", "").strip()
-    if not (token and urn):
-        return None
-    try:
-        r = requests.post(
-            "https://api.linkedin.com/v2/ugcPosts",
-            headers={"Authorization": f"Bearer {token}", "X-Restli-Protocol-Version": "2.0.0", "Content-Type": "application/json"},
-            json={
-                "author": urn,
-                "lifecycleState": "PUBLISHED",
-                "specificContent": {
-                    "com.linkedin.ugc.ShareContent": {
-                        "shareCommentary": {"text": caption},
-                        "shareMediaCategory": "NONE",
-                    }
-                },
-                "visibility": {"com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"},
-            },
-            timeout=20,
-        )
-        if r.status_code in {200, 201}:
-            print("[LinkedIn] B2B gonderi yayinlandi.")
-            return r.headers.get("x-restli-id", "ok")
-        print(f"[LinkedIn] Hata: {r.text[:180]}")
-    except Exception as exc:
-        print(f"[LinkedIn] Hata: {exc}")
-    return None
-
-
-# ========================== ANA YAYIN ORKESTRATORU ==========================
-def publish_next_pending_item() -> None:
-    packs = sorted([p for p in DAILY_ROOT.iterdir() if p.is_dir()], key=lambda x: x.stat().st_mtime, reverse=True)
-    if not packs:
-        print("[Orkestrator] Yayinlanacak paket yok.")
-        return
-
-    latest = packs[0]
-    mem = _load_memory()
-    published = set(mem.get("published_files") or [])
-
-    queue: list[tuple[Path, str]] = []
-    for p in sorted(latest.glob("REEL_*.mp4")):
-        queue.append((p, "REELS"))
-    for p in sorted(latest.glob("POST_*.png")):
-        queue.append((p, "IMAGE"))
-    for p in sorted(latest.glob("STORY_*.png")):
-        queue.append((p, "STORIES"))
-
-    for fpath, kind in queue:
-        sig = f"{latest.name}/{fpath.name}"
-        if sig in published:
-            continue
-
-        title = f"Mesai Savaslari | Velrix AI ({fpath.stem})"
-        caption = (
-            "Cuma 17:55 krizi mi? 😅 Velrix AI ile 4 saatlik iş 8 saniyede biter.\n"
-            "Kurumsal demo için yorumlara 'VELRIX' yazın.\n\n"
-            "#velrixai #yapayzeka #ofishayati #mesaisavaslari #reels #tiktok"
-        )
-
-        any_ok = False
-        if publish_instagram(fpath, kind, caption=caption):
-            any_ok = True
-        if kind == "REELS":
-            if False and publish_tiktok(fpath, title=caption):
-                any_ok = True
-            if publish_youtube_shorts(fpath, title=title, description=caption):
-                any_ok = True
-        elif kind == "IMAGE":
-            if publish_linkedin_post(caption):
-                any_ok = True
-
-        if any_ok:
-            mem.setdefault("published_files", []).append(sig)
-            _save_memory(mem)
-        break
-
-
-
-def notify_telegram(msg: str) -> None:
-    tok = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
-    chat = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
-    if not (tok and chat):
-        return
-    try:
-        requests.post(
-            f"https://api.telegram.org/bot{tok}/sendMessage",
-            json={"chat_id": chat, "text": msg[:4000]},
-            timeout=15,
-        )
-    except Exception:
-        pass
 
 if __name__ == "__main__":
-    sync_instagram_insights()
-    publish_next_pending_item()
-    notify_telegram("Velrix 7/24 bulut dongusu tamamlandi.")
+    raise SystemExit(main())

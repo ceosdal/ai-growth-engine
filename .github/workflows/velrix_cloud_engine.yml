@@ -2,9 +2,25 @@ name: Velrix 7/24 Multi-Platform Autonomous Engine
 
 on:
   schedule:
-    # Her 15 dakikada bir otonom uretim, paylasim ve analiz
-    - cron: '*/15 * * * *'
+    # Turkiye saati (UTC+3): 10:00, 14:00, 18:00, 21:00
+    - cron: '0 7,11,15,18 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Calisma modu'
+        required: false
+        default: full
+        type: choice
+        options:
+          - full
+          - generate_only
+          - publish_only
+          - dry_run
+      bundle:
+        description: 'Opsiyonel paket klasoru (publish_only icin)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -21,6 +37,7 @@ jobs:
       FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+      GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
       IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
       LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
       LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
@@ -38,12 +55,16 @@ jobs:
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+      X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+      X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+      X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
 
     steps:
       - name: Depoyu Cek
         uses: actions/checkout@v4
 
-      - name: Python ve FFmpeg Kur
+      - name: Python Kur
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -51,45 +72,59 @@ jobs:
       - name: Bagimliliklari Kur
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
           pip install -q edge-tts requests pillow
 
       - name: Secret Durum Kontrolu (Maskeli)
         run: |
-          for k in FB_PAGE_ACCESS_TOKEN FB_PAGE_ID GEMINI_API_KEY GEMINI_MODEL IG_BUSINESS_ID LINKEDIN_ACCESS_TOKEN LINKEDIN_API_VERSION LINKEDIN_PERSON_URN META_ACCESS_TOKEN META_GRAPH_VERSION TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TIKTOK_ACCESS_TOKEN TIKTOK_CLIENT_KEY TIKTOK_CLIENT_SECRET TIKTOK_OPEN_ID TIKTOK_REFRESH_TOKEN YOUTUBE_API_KEY YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN; do
+          for k in GEMINI_API_KEY GEMINI_MODEL GH_SECRETS_PAT IG_BUSINESS_ID LINKEDIN_ACCESS_TOKEN LINKEDIN_API_VERSION LINKEDIN_PERSON_URN META_ACCESS_TOKEN META_GRAPH_VERSION TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TIKTOK_ACCESS_TOKEN TIKTOK_CLIENT_KEY TIKTOK_CLIENT_SECRET TIKTOK_REFRESH_TOKEN YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN X_CLIENT_ID X_CLIENT_SECRET X_ACCESS_TOKEN X_REFRESH_TOKEN; do
             val="${!k}"
             if [ -n "$val" ]; then echo "$k = VAR (len=${#val})"; else echo "$k = YOK"; fi
           done
 
       - name: Uretim ve Coklu Platform Paylasim Calistir
         run: |
-          HOUR=$(date -u +%H)
-          if [ "$HOUR" = "05" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -d "output/daily_pack" ]; then
-            python -m core.velrix_autonomous_suite
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then MODE="full"; fi
+          BUNDLE="${{ github.event.inputs.bundle }}"
+          if [ -n "$BUNDLE" ]; then
+            python -m core.velrix_publisher_analytics --mode "$MODE" --bundle "$BUNDLE"
+          else
+            python -m core.velrix_publisher_analytics --mode "$MODE"
           fi
-          python -m core.velrix_publisher_analytics
+
+      - name: X Token Rotasyonunu Kaydet
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          if [ -f /tmp/x_new_tokens.json ]; then
+            if [ -n "$GH_TOKEN" ]; then
+              NEW_AT=$(python -c "import json; print(json.load(open('/tmp/x_new_tokens.json')).get('access_token',''))")
+              NEW_RT=$(python -c "import json; print(json.load(open('/tmp/x_new_tokens.json')).get('refresh_token',''))")
+              if [ -n "$NEW_AT" ]; then echo "::add-mask::$NEW_AT"; printf "%s" "$NEW_AT" | gh secret set X_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY"; echo "[X-Secret] X_ACCESS_TOKEN guncellendi."; fi
+              if [ -n "$NEW_RT" ]; then echo "::add-mask::$NEW_RT"; printf "%s" "$NEW_RT" | gh secret set X_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY"; echo "[X-Secret] X_REFRESH_TOKEN guncellendi."; fi
+            else
+              echo "[X-Secret] GH_SECRETS_PAT eksik; yeni X tokenlari Secrets'a yazilamadi."
+            fi
+            rm -f /tmp/x_new_tokens.json
+          fi
 
       - name: Uretilen Videolari Artifact Olarak Yukle
-
         if: always()
-
         uses: actions/upload-artifact@v4
-
         with:
-
           name: velrix-videos-${{ github.run_number }}
-
           path: output/daily_pack/
-
           retention-days: 3
-
           if-no-files-found: ignore
 
-
       - name: Hafiza ve Analiz Verisini Kaydet
+        if: always()
         run: |
           git config user.name "Velrix Cloud Bot"
           git config user.email "bot@velrix.ai"
           git add data/apex_memory.json
           git diff --staged --quiet || git commit -m "Auto: Velrix hafiza ve coklu platform yayin guncellendi"
-          git push
+          git pull --rebase origin main
+          git push origin main
