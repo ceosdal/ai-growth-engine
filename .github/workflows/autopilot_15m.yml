@@ -10,6 +10,7 @@ on:
       - "core/inbox_publisher.py"
       - "core/publishers.py"
       - "main.py"
+      - "autopilot.py"
   workflow_dispatch:
     inputs:
       force_publish:
@@ -90,7 +91,32 @@ jobs:
           if [ -f core/trend_radar.py ]; then python core/trend_radar.py || true; fi
           if [ -f daily_brief_generator.py ]; then python daily_brief_generator.py || true; fi
 
-      - name: Run Simultaneous 5-Platform Publisher & Analytics Engine
+      - name: Readiness gate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS || 'public' }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION }}
+          IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL }}
+          DISABLED_PLATFORMS: ${{ vars.DISABLED_PLATFORMS }}
+        run: python -u -m core.public_readiness
+
+      - name: Run Premium Autopilot & Analytics Engine
         env:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
@@ -113,7 +139,7 @@ jobs:
           DISABLED_PLATFORMS: ${{ vars.DISABLED_PLATFORMS }}
           FORCE_INBOX_PUBLISH: ${{ github.event.inputs.force_publish }}
         run: |
-          python main.py
+          python -u autopilot.py
 
       - name: Commit & Push Radar, Brief, Analytics and Publish State
         run: |
