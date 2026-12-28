@@ -53,36 +53,15 @@ class TikTokPublisher:
             "Content-Type": "application/json; charset=UTF-8",
         }
 
-    def publish_video(self, video_path: Path, title: str, caption: str, hashtags: list[str]) -> str:
-        file_size = video_path.stat().st_size
-        full_title = f"{caption} {' '.join(hashtags[:5])}".strip()[:150] or title[:150]
-        payload: dict[str, Any] = {
-            "post_info": {
-                "title": full_title,
-                "privacy_level": self.privacy,
-                "disable_duet": False,
-                "disable_comment": False,
-                "disable_stitch": False,
-            },
-            "source_info": {
-                "source": "FILE_UPLOAD",
-                "video_size": file_size,
-                "chunk_size": file_size,
-                "total_chunk_count": 1,
-            },
-        }
-        init_r = requests.post(f"{self.base}/v2/post/publish/video/init/", headers=self._headers(), json=payload, timeout=60)
-        if init_r.status_code == 401 and self.refresh_token:
+    def _post_init(self, endpoint: str, payload: dict[str, Any]) -> requests.Response:
+        r = requests.post(f"{self.base}{endpoint}", headers=self._headers(), json=payload, timeout=60)
+        if r.status_code == 401 and self.refresh_token:
             self._refresh()
-            init_r = requests.post(f"{self.base}/v2/post/publish/video/init/", headers=self._headers(), json=payload, timeout=60)
-        if not init_r.ok:
-            raise RuntimeError(f"TikTok init hatasi ({init_r.status_code}): {init_r.text[:260]}")
-        data = (init_r.json().get("data") or {})
-        upload_url = data.get("upload_url")
-        publish_id = data.get("publish_id")
-        if not upload_url or not publish_id:
-            raise RuntimeError(f"TikTok upload_url alinamadi: {init_r.text[:260]}")
+            r = requests.post(f"{self.base}{endpoint}", headers=self._headers(), json=payload, timeout=60)
+        return r
 
+    def _upload_bytes(self, upload_url: str, video_path: Path) -> None:
+        file_size = video_path.stat().st_size
         put_r = requests.put(
             upload_url,
             headers={
@@ -95,4 +74,48 @@ class TikTokPublisher:
         )
         if put_r.status_code not in {200, 201}:
             raise RuntimeError(f"TikTok PUT hatasi ({put_r.status_code}): {put_r.text[:240]}")
-        return str(publish_id)
+
+    def publish_video(self, video_path: Path, title: str, caption: str, hashtags: list[str]) -> str:
+        file_size = video_path.stat().st_size
+        full_title = f"{caption} {' '.join(hashtags[:5])}".strip()[:150] or title[:150]
+        source_info = {
+            "source": "FILE_UPLOAD",
+            "video_size": file_size,
+            "chunk_size": file_size,
+            "total_chunk_count": 1,
+        }
+
+        # 1) Direct Post (once PUBLIC_TO_EVERYONE, onaysizsa SELF_ONLY)
+        tried_levels = [self.privacy] if self.privacy == "SELF_ONLY" else [self.privacy, "SELF_ONLY"]
+        last_err = ""
+        for level in tried_levels:
+            payload = {
+                "post_info": {
+                    "title": full_title,
+                    "privacy_level": level,
+                    "disable_duet": False,
+                    "disable_comment": False,
+                    "disable_stitch": False,
+                },
+                "source_info": source_info,
+            }
+            init_r = self._post_init("/v2/post/publish/video/init/", payload)
+            if init_r.ok:
+                data = init_r.json().get("data") or {}
+                if data.get("upload_url") and data.get("publish_id"):
+                    self._upload_bytes(data["upload_url"], video_path)
+                    return f"{level.lower()}:{data['publish_id']}"
+            last_err = f"direct({level}) HTTP {init_r.status_code}: {init_r.text[:200]}"
+            if init_r.status_code != 403 or "unaudited" not in init_r.text.lower():
+                break
+
+        # 2) Inbox / Draft fallback (onaysiz uygulamalarda public hesaplara taslak olarak gonderir)
+        inbox_r = self._post_init("/v2/post/publish/inbox/video/init/", {"source_info": source_info})
+        if inbox_r.ok:
+            data = inbox_r.json().get("data") or {}
+            if data.get("upload_url") and data.get("publish_id"):
+                self._upload_bytes(data["upload_url"], video_path)
+                print("[TikTok] Onaysiz uygulama: video TikTok Taslak/Inbox kutusuna yuklendi.")
+                return f"inbox:{data['publish_id']}"
+
+        raise RuntimeError(f"TikTok hatasi | {last_err} | inbox HTTP {inbox_r.status_code}: {inbox_r.text[:180]}")

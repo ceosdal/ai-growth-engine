@@ -38,6 +38,8 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
       GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
       IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
       LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
       LINKEDIN_API_VERSION: ${{ secrets.LINKEDIN_API_VERSION }}

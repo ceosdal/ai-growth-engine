@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import time
+import urllib.parse
 import uuid
 from pathlib import Path
 from typing import Any
@@ -34,6 +36,9 @@ class InstagramPublisher:
         self.ig_id = _env("IG_BUSINESS_ID")
         self.version = _env("META_GRAPH_VERSION", "v22.0") or "v22.0"
         self.base = f"https://graph.facebook.com/{self.version}"
+        self.gh_token = _env("GITHUB_TOKEN") or _env("GH_SECRETS_PAT")
+        self.gh_repo = _env("GITHUB_REPOSITORY")
+        self.cloudinary_url = _env("CLOUDINARY_URL")
 
     def _verify_media_url(self, url: str, expect_prefix: str) -> tuple[bool, str]:
         if not url.startswith("https://"):
@@ -56,94 +61,163 @@ class InstagramPublisher:
         except Exception as exc:
             return False, str(exc)[:80]
 
-    def _upload_temp_public_url(self, file_name: str, payload: bytes, mime: str, expect_prefix: str) -> str:
-        headers = {"User-Agent": "VelrixCloudBot/1.0"}
+    def _gh_headers(self) -> dict[str, str]:
+        return {
+            "Authorization": f"Bearer {self.gh_token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+
+    def _delete_github_asset(self, asset_id: int | None) -> None:
+        if not (asset_id and self.gh_token and self.gh_repo):
+            return
+        try:
+            requests.delete(
+                f"https://api.github.com/repos/{self.gh_repo}/releases/assets/{asset_id}",
+                headers=self._gh_headers(),
+                timeout=20,
+            )
+        except Exception:
+            pass
+
+    def _upload_github_release_cdn(
+        self, file_name: str, payload: bytes, mime: str, expect_prefix: str
+    ) -> tuple[str | None, int | None, str]:
+        if not (self.gh_token and self.gh_repo):
+            return None, None, "no_github_env"
+        try:
+            repo_r = requests.get(f"https://api.github.com/repos/{self.gh_repo}", headers=self._gh_headers(), timeout=20)
+            if not repo_r.ok:
+                return None, None, f"repo_http{repo_r.status_code}"
+            if repo_r.json().get("private"):
+                return None, None, "repo_is_private"
+
+            tag = "velrix-media-cdn"
+            rel_r = requests.get(
+                f"https://api.github.com/repos/{self.gh_repo}/releases/tags/{tag}",
+                headers=self._gh_headers(),
+                timeout=20,
+            )
+            if rel_r.status_code == 404:
+                rel_r = requests.post(
+                    f"https://api.github.com/repos/{self.gh_repo}/releases",
+                    headers=self._gh_headers(),
+                    json={
+                        "tag_name": tag,
+                        "name": "Velrix Temp Media CDN",
+                        "body": "Otomatik gecici medya barindirma alani.",
+                        "draft": False,
+                        "prerelease": True,
+                    },
+                    timeout=30,
+                )
+            if not rel_r.ok:
+                return None, None, f"release_http{rel_r.status_code}"
+
+            rel_id = rel_r.json().get("id")
+            unique_name = f"{uuid.uuid4().hex[:8]}_{file_name}"
+            up_r = requests.post(
+                f"https://uploads.github.com/repos/{self.gh_repo}/releases/{rel_id}/assets",
+                params={"name": unique_name},
+                headers={**self._gh_headers(), "Content-Type": mime},
+                data=payload,
+                timeout=120,
+            )
+            if not up_r.ok:
+                return None, None, f"upload_http{up_r.status_code}"
+
+            asset = up_r.json()
+            asset_id = asset.get("id")
+            dl_url = str(asset.get("browser_download_url") or "").strip()
+            ok, info = self._verify_media_url(dl_url, expect_prefix)
+            if ok:
+                print(f"[Instagram] Host secildi (github-cdn): {dl_url} ({info})")
+                return dl_url, asset_id, "ok"
+            self._delete_github_asset(asset_id)
+            return None, None, f"verify_fail:{info}"
+        except Exception as exc:
+            return None, None, str(exc)[:80]
+
+    def _upload_cloudinary(self, file_name: str, payload: bytes, mime: str, expect_prefix: str) -> tuple[str | None, str]:
+        if not self.cloudinary_url.startswith("cloudinary://"):
+            return None, "not_configured"
+        try:
+            u = urllib.parse.urlparse(self.cloudinary_url)
+            api_key = u.username or ""
+            api_secret = u.password or ""
+            cloud_name = u.hostname or ""
+            if not (api_key and api_secret and cloud_name):
+                return None, "invalid_cloudinary_url"
+            ts = str(int(time.time()))
+            sig = hashlib.sha1(f"timestamp={ts}{api_secret}".encode("utf-8")).hexdigest()
+            res_type = "video" if expect_prefix == "video/" else "image"
+            r = requests.post(
+                f"https://api.cloudinary.com/v1_1/{cloud_name}/{res_type}/upload",
+                data={"api_key": api_key, "timestamp": ts, "signature": sig},
+                files={"file": (file_name, payload, mime)},
+                timeout=120,
+            )
+            if r.ok:
+                url = str(_safe_json(r).get("secure_url") or "").strip()
+                ok, info = self._verify_media_url(url, expect_prefix)
+                if ok:
+                    print(f"[Instagram] Host secildi (cloudinary): {url} ({info})")
+                    return url, "ok"
+                return None, f"verify:{info}"
+            return None, f"http{r.status_code}"
+        except Exception as exc:
+            return None, str(exc)[:80]
+
+    def _upload_temp_public_url(
+        self, file_name: str, payload: bytes, mime: str, expect_prefix: str
+    ) -> tuple[str, int | None]:
         errors: list[str] = []
 
-        # 1) litterbox.catbox.moe (24h)
-        try:
-            r = requests.post(
-                "https://litterbox.catbox.moe/resources/internals/api.php",
-                data={"reqtype": "fileupload", "time": "24h"},
-                files={"fileToUpload": (file_name, payload, mime)},
-                headers=headers,
-                timeout=90,
-            )
-            cand = r.text.strip()
-            if r.ok and cand.startswith("https://"):
-                ok, info = self._verify_media_url(cand, expect_prefix)
-                if ok:
-                    print(f"[Instagram] Host secildi (litterbox): {cand} ({info})")
-                    return cand
-                errors.append(f"litterbox:{info}")
-            else:
-                errors.append(f"litterbox:http{r.status_code}")
-        except Exception as exc:
-            errors.append(f"litterbox:{str(exc)[:60]}")
+        # 1) GitHub Release CDN (public repoda %100 stabil, sifir maliyet)
+        gh_url, asset_id, gh_info = self._upload_github_release_cdn(file_name, payload, mime, expect_prefix)
+        if gh_url:
+            return gh_url, asset_id
+        errors.append(f"github-cdn:{gh_info}")
 
-        # 2) uguu.se
-        try:
-            r = requests.post(
-                "https://uguu.se/upload",
-                files={"files[]": (file_name, payload, mime)},
-                headers=headers,
-                timeout=90,
-            )
-            if r.ok:
-                files = (_safe_json(r).get("files") or [])
-                cand = str(files[0].get("url", "")).strip() if files else ""
-                ok, info = self._verify_media_url(cand, expect_prefix)
-                if ok:
-                    print(f"[Instagram] Host secildi (uguu): {cand} ({info})")
-                    return cand
-                errors.append(f"uguu:{info}")
-            else:
-                errors.append(f"uguu:http{r.status_code}")
-        except Exception as exc:
-            errors.append(f"uguu:{str(exc)[:60]}")
+        # 2) Cloudinary (CLOUDINARY_URL tanimliysa)
+        cl_url, cl_info = self._upload_cloudinary(file_name, payload, mime, expect_prefix)
+        if cl_url:
+            return cl_url, None
+        if cl_info != "not_configured":
+            errors.append(f"cloudinary:{cl_info}")
 
-        # 3) 0x0.st
-        try:
-            r = requests.post(
-                "https://0x0.st",
-                files={"file": (file_name, payload, mime)},
-                headers=headers,
-                timeout=90,
-            )
-            cand = r.text.strip()
-            if r.ok and cand.startswith("https://"):
+        # 3) Ucretsiz yedek hostlar
+        headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"}
+        fallbacks = [
+            ("catbox", "https://catbox.moe/user/api.php", {"reqtype": "fileupload"}, "fileToUpload"),
+            ("quax", "https://qu.ax/upload.php", None, "files[]"),
+            ("pomf", "https://pomf2.lain.la/upload.php", None, "files[]"),
+            ("litterbox", "https://litterbox.catbox.moe/resources/internals/api.php", {"reqtype": "fileupload", "time": "24h"}, "fileToUpload"),
+        ]
+        for name, ep, data_fields, fkey in fallbacks:
+            try:
+                r = requests.post(
+                    ep,
+                    data=data_fields,
+                    files={fkey: (file_name, payload, mime)},
+                    headers=headers,
+                    timeout=90,
+                )
+                if not r.ok:
+                    errors.append(f"{name}:http{r.status_code}")
+                    continue
+                if name in {"quax", "pomf"}:
+                    files = (_safe_json(r).get("files") or [])
+                    cand = str(files[0].get("url", "")).strip() if files else ""
+                else:
+                    cand = r.text.strip()
                 ok, info = self._verify_media_url(cand, expect_prefix)
                 if ok:
-                    print(f"[Instagram] Host secildi (0x0): {cand} ({info})")
-                    return cand
-                errors.append(f"0x0:{info}")
-            else:
-                errors.append(f"0x0:http{r.status_code}")
-        except Exception as exc:
-            errors.append(f"0x0:{str(exc)[:60]}")
-
-        # 4) tmpfiles.org (/dl/)
-        try:
-            r = requests.post(
-                "https://tmpfiles.org/api/v1/upload",
-                files={"file": (file_name, payload, mime)},
-                headers=headers,
-                timeout=90,
-            )
-            if r.ok:
-                cand = str((_safe_json(r).get("data") or {}).get("url") or "").strip()
-                cand = cand.replace("http://", "https://")
-                if cand.startswith("https://tmpfiles.org/") and "/dl/" not in cand:
-                    cand = cand.replace("https://tmpfiles.org/", "https://tmpfiles.org/dl/", 1)
-                ok, info = self._verify_media_url(cand, expect_prefix)
-                if ok:
-                    print(f"[Instagram] Host secildi (tmpfiles): {cand} ({info})")
-                    return cand
-                errors.append(f"tmpfiles:{info}")
-            else:
-                errors.append(f"tmpfiles:http{r.status_code}")
-        except Exception as exc:
-            errors.append(f"tmpfiles:{str(exc)[:60]}")
+                    print(f"[Instagram] Host secildi ({name}): {cand} ({info})")
+                    return cand, None
+                errors.append(f"{name}:{info}")
+            except Exception as exc:
+                errors.append(f"{name}:{str(exc)[:60]}")
 
         raise RuntimeError("Gecici HTTPS medya yukleme basarisiz: " + " | ".join(errors))
 
@@ -191,58 +265,67 @@ class InstagramPublisher:
 
     def publish_video(self, video_path: Path, caption: str, hashtags: list[str]) -> str:
         full_caption = _join_text(caption, " ".join(hashtags))[:2150]
-        public_url = self._upload_temp_public_url(video_path.name, video_path.read_bytes(), "video/mp4", "video/")
-        c_resp = requests.post(
-            f"{self.base}/{self.ig_id}/media",
-            data={
-                "media_type": "REELS",
-                "video_url": public_url,
-                "caption": full_caption,
-                "share_to_feed": "true",
-                "access_token": self.token,
-            },
-            timeout=60,
-        )
-        if not c_resp.ok:
-            raise RuntimeError(f"IG Reel container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
-        cid = str(_safe_json(c_resp).get("id") or "")
-        if not cid:
-            raise RuntimeError("IG Reel container ID bos dondu.")
-        self._wait_container(cid, max_wait=300)
-        return self._publish_container(cid)
+        public_url, asset_id = self._upload_temp_public_url(video_path.name, video_path.read_bytes(), "video/mp4", "video/")
+        try:
+            c_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media",
+                data={
+                    "media_type": "REELS",
+                    "video_url": public_url,
+                    "caption": full_caption,
+                    "share_to_feed": "true",
+                    "access_token": self.token,
+                },
+                timeout=60,
+            )
+            if not c_resp.ok:
+                raise RuntimeError(f"IG Reel container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
+            cid = str(_safe_json(c_resp).get("id") or "")
+            if not cid:
+                raise RuntimeError("IG Reel container ID bos dondu.")
+            self._wait_container(cid, max_wait=300)
+            return self._publish_container(cid)
+        finally:
+            self._delete_github_asset(asset_id)
 
     def publish_image(self, image_path: Path, caption: str, hashtags: list[str]) -> str:
         full_caption = _join_text(caption, " ".join(hashtags))[:2150]
         fname, jpg = self._to_jpeg(image_path)
-        public_url = self._upload_temp_public_url(fname, jpg, "image/jpeg", "image/")
-        c_resp = requests.post(
-            f"{self.base}/{self.ig_id}/media",
-            data={"image_url": public_url, "caption": full_caption, "access_token": self.token},
-            timeout=60,
-        )
-        if not c_resp.ok:
-            raise RuntimeError(f"IG Post container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
-        cid = str(_safe_json(c_resp).get("id") or "")
-        if not cid:
-            raise RuntimeError("IG Post container ID bos dondu.")
-        self._wait_container(cid, max_wait=90)
-        return self._publish_container(cid)
+        public_url, asset_id = self._upload_temp_public_url(fname, jpg, "image/jpeg", "image/")
+        try:
+            c_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media",
+                data={"image_url": public_url, "caption": full_caption, "access_token": self.token},
+                timeout=60,
+            )
+            if not c_resp.ok:
+                raise RuntimeError(f"IG Post container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
+            cid = str(_safe_json(c_resp).get("id") or "")
+            if not cid:
+                raise RuntimeError("IG Post container ID bos dondu.")
+            self._wait_container(cid, max_wait=90)
+            return self._publish_container(cid)
+        finally:
+            self._delete_github_asset(asset_id)
 
     def publish_story(self, image_path: Path) -> str:
         fname, jpg = self._to_jpeg(image_path)
-        public_url = self._upload_temp_public_url(fname, jpg, "image/jpeg", "image/")
-        c_resp = requests.post(
-            f"{self.base}/{self.ig_id}/media",
-            data={"image_url": public_url, "media_type": "STORIES", "access_token": self.token},
-            timeout=60,
-        )
-        if not c_resp.ok:
-            raise RuntimeError(f"IG Story container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
-        cid = str(_safe_json(c_resp).get("id") or "")
-        if not cid:
-            raise RuntimeError("IG Story container ID bos dondu.")
-        self._wait_container(cid, max_wait=90)
-        return self._publish_container(cid)
+        public_url, asset_id = self._upload_temp_public_url(fname, jpg, "image/jpeg", "image/")
+        try:
+            c_resp = requests.post(
+                f"{self.base}/{self.ig_id}/media",
+                data={"image_url": public_url, "media_type": "STORIES", "access_token": self.token},
+                timeout=60,
+            )
+            if not c_resp.ok:
+                raise RuntimeError(f"IG Story container hatasi ({c_resp.status_code}): {c_resp.text[:300]}")
+            cid = str(_safe_json(c_resp).get("id") or "")
+            if not cid:
+                raise RuntimeError("IG Story container ID bos dondu.")
+            self._wait_container(cid, max_wait=90)
+            return self._publish_container(cid)
+        finally:
+            self._delete_github_asset(asset_id)
 
     def fetch_top_media(self, limit: int = 5) -> list[dict[str, Any]]:
         r = requests.get(
