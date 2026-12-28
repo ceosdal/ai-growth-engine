@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -42,40 +41,34 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
     return ImageFont.load_default()
 
 
-def _render_minimal_hud(scene: SceneSpec, total: int, package: ContentPackage, out_png: Path) -> Path:
+def _render_hud(scene: SceneSpec, total: int, out_png: Path) -> Path:
     w, h = 1080, 1920
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # Ust ve alt okunabilirlik icin zarif seffaf gradient (videonun merkezi %100 acik kalir)
-    for y in range(0, 380, 6):
-        a = int(170 * (1.0 - y / 380.0))
-        d.rectangle((0, y, w, y + 6), fill=(5, 8, 22, a))
-    for y in range(1260, h, 6):
-        a = int(195 * ((y - 1260) / (h - 1260)))
-        d.rectangle((0, y, w, y + 6), fill=(5, 8, 22, a))
+    for y in range(0, 360, 6):
+        d.rectangle((0, y, w, y + 6), fill=(5, 8, 22, int(175 * (1.0 - y / 360.0))))
+    for y in range(1240, h, 6):
+        d.rectangle((0, y, w, y + 6), fill=(5, 8, 22, int(205 * ((y - 1240) / (h - 1240)))))
 
     left, right_lim = 72, w - 148
     accent = {"crisis": "#F43F5E", "solution": "#22D3EE", "cta": "#8B5CF6"}.get(scene.mood, "#22D3EE")
 
-    # 2px ince ilerleme cizgisi
     d.rounded_rectangle((left, 206, right_lim, 211), radius=3, fill=(255, 255, 255, 45))
     prog = int((right_lim - left) * (scene.index / max(1, total)))
     d.rounded_rectangle((left, 206, left + max(24, prog), 211), radius=3, fill=_rgba(accent, 240))
 
-    # Sol ustte kilitli VELRIX AI prizma logosu
     cx, cy, r = left + 13, 240, 10
     d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=_rgba("#8B5CF6", 255))
     d.polygon([(cx, cy - 5), (cx + 5, cy), (cx, cy + 5), (cx - 5, cy)], fill=_rgba("#22D3EE", 255))
     d.text((left + 32, 227), "VELRIX AI", font=_load_font(23, bold=True), fill=(248, 250, 252, 245))
 
-    # Yalnizca KPI olan sahnelerde 1px ince cam efektli veri kapsulu (gorseli bogmaz)
     if scene.kpi_badge:
         kf = _load_font(28, bold=True)
         bb = d.textbbox((0, 0), scene.kpi_badge, font=kf)
         kw, kh = bb[2] - bb[0], bb[3] - bb[1]
         kbox = (left, 282, min(right_lim, left + kw + 44), 282 + kh + 22)
-        d.rounded_rectangle(kbox, radius=14, fill=(8, 13, 28, 205), outline=_rgba(accent, 210), width=2)
+        d.rounded_rectangle(kbox, radius=14, fill=(8, 13, 28, 215), outline=_rgba(accent, 220), width=2)
         d.text((kbox[0] + 22, kbox[1] + 9), scene.kpi_badge, font=kf, fill=_rgba(accent, 255))
 
     img.save(out_png, format="PNG")
@@ -88,67 +81,35 @@ class MediaFactory:
         self.pexels = PexelsVideoEngine()
         self.editorial = EditorialDesigner()
 
-    def _assemble_xfade(self, clips: list[Path], slots: list[float], xfade_dur: float, out_name: str, tmp: Path) -> None:
-        if len(clips) == 1:
-            shutil.copy2(clips[0], tmp / out_name)
-            return
-        inputs: list[str] = []
-        for c in clips:
-            inputs.extend(["-i", c.name])
-        parts: list[str] = []
-        cur = "[0:v]"
-        offset = 0.0
-        transitions = ["fadeblack", "smoothleft", "dissolve", "wipeleft"]
-        for i in range(len(clips) - 1):
-            offset += slots[i]
-            nxt = f"[v{i+1}]" if i < len(clips) - 2 else "[vout]"
-            parts.append(f"{cur}[{i+1}:v]xfade=transition={transitions[i % len(transitions)]}:duration={xfade_dur:.2f}:offset={offset:.3f}{nxt}")
-            cur = nxt
-        _run([
-            "ffmpeg", "-y", *inputs,
-            "-filter_complex", ";".join(parts),
-            "-map", "[vout]",
-            "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p",
-            out_name,
-        ], cwd=tmp)
-
     def render_package(self, package: ContentPackage, out_dir: Path) -> dict[str, Path]:
         out_dir.mkdir(parents=True, exist_ok=True)
         tmp = out_dir / "_tmp"
         tmp.mkdir(parents=True, exist_ok=True)
 
-        # 1) Ses + SFX + dark bed + CapCut/Bloomberg ASS altyazi
+        # 1) Once sesleri uret ve her sahnenin kesin suresini olc
         audio_bundle = produce_master_audio(package.scenes, tmp)
         scene_results = audio_bundle.scene_results
 
-        slots: list[float] = []
-        for i, sr in enumerate(scene_results):
-            if i + 1 < len(scene_results):
-                slots.append(max(1.5, round(scene_results[i + 1].start_at - sr.start_at, 3)))
-            else:
-                slots.append(max(1.8, round(audio_bundle.total_duration - sr.start_at, 3)))
-
-        xfade_dur = 0.12
         scene_clips: list[Path] = []
         video_sources: list[str] = []
         hero_frame: Path | None = None
 
-        # 2) Her sahne icin gercek Pexels 4K/HD dikey video + minimal Linear HUD bindirme
-        for i, (sc, slot_sec) in enumerate(zip(package.scenes, slots)):
-            clip_dur = slot_sec + (xfade_dur if i < len(package.scenes) - 1 else 0.0)
+        # 2) Her sahne klibi birebir kendi ses suresine (sr.duration) kilitlenir -> SIFIR KAYMA
+        for sc, sr in zip(package.scenes, scene_results):
+            clip_dur = sr.duration
             asset = self.pexels.get_scene_clip(sc.index, sc.image_prompt or sc.headline, sc.mood, clip_dur, tmp)
             video_sources.append(asset.source)
 
             if hero_frame is None and asset.source in {"pexels_video", "pixabay_video"}:
                 hf = tmp / "hero_frame.png"
                 try:
-                    _run(["ffmpeg", "-y", "-ss", "0.5", "-i", asset.clip_path.name, "-vframes", "1", hf.name], cwd=tmp)
+                    _run(["ffmpeg", "-y", "-ss", "0.4", "-i", asset.clip_path.name, "-vframes", "1", hf.name], cwd=tmp)
                     if hf.exists():
                         hero_frame = hf
                 except Exception:
                     pass
 
-            hud_png = _render_minimal_hud(sc, len(package.scenes), package, tmp / f"hud_{sc.index:02d}.png")
+            hud_png = _render_hud(sc, len(package.scenes), tmp / f"hud_{sc.index:02d}.png")
             comp_mp4 = tmp / f"comp_{sc.index:02d}.mp4"
             _run([
                 "ffmpeg", "-y",
@@ -162,11 +123,9 @@ class MediaFactory:
             ], cwd=tmp)
             scene_clips.append(comp_mp4)
 
-        try:
-            self._assemble_xfade(scene_clips, slots, xfade_dur, "joined.mp4", tmp)
-        except Exception:
-            (tmp / "concat.txt").write_text("\n".join(f"file '{c.name}'" for c in scene_clips), encoding="utf-8")
-            _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "joined.mp4"], cwd=tmp)
+        # 3) Keskin senkron birlestirme (xfade kaymasi olmadan)
+        (tmp / "concat.txt").write_text("\n".join(f"file '{c.name}'" for c in scene_clips), encoding="utf-8")
+        _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "joined.mp4"], cwd=tmp)
 
         final_video = out_dir / f"REEL_{package.package_id}.mp4"
         _run([
