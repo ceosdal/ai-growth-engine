@@ -29,23 +29,31 @@ def _save_memory(mem: dict[str, Any]) -> None:
 
 
 def _upload_temp_public_url(file_path: Path) -> str:
-    """Meta Graph API icin dosyayi gecici HTTPS URL'ye yukler (4 yedekli)."""
+    """Meta Graph API icin dogrudan medya sunan gecici HTTPS URL dondurur (4 yedekli)."""
     errors: list[str] = []
     headers = {"User-Agent": "VelrixCloudBot/1.0"}
 
-    # 1) tmpfiles.org (/dl/ dogrudan erisim)
-    try:
-        with open(file_path, "rb") as f:
-            r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
-        if r.status_code == 200:
-            url = (r.json().get("data") or {}).get("url", "")
-            if url.startswith("http"):
-                return url.replace("http://", "https://").replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
-        errors.append(f"tmpfiles:{r.status_code}")
-    except Exception as e:
-        errors.append(f"tmpfiles:{e}")
+    def _try_accept(name: str, url: str) -> str | None:
+        try:
+            chk = requests.get(
+                url,
+                headers={"User-Agent": "facebookexternalhit/1.1"},
+                stream=True,
+                timeout=15,
+                allow_redirects=True,
+            )
+            ctype = (chk.headers.get("Content-Type") or "").lower()
+            code = chk.status_code
+            chk.close()
+            if code == 200 and "text/html" not in ctype and "application/json" not in ctype:
+                print(f"[Upload] SECILDI ({name}): {url} | {ctype}")
+                return url
+            errors.append(f"{name}:dogrulama_http{code}:{ctype}")
+        except Exception as e:
+            errors.append(f"{name}:dogrulama:{str(e)[:60]}")
+        return None
 
-    # 2) litterbox.catbox.moe (24h)
+    # 1) litterbox.catbox.moe (24h)
     try:
         with open(file_path, "rb") as f:
             r = requests.post(
@@ -55,52 +63,99 @@ def _upload_temp_public_url(file_path: Path) -> str:
                 headers=headers,
                 timeout=90,
             )
-        if r.status_code == 200 and r.text.strip().startswith("https://"):
-            return r.text.strip()
-        errors.append(f"litterbox:{r.status_code}")
+        cand = r.text.strip()
+        if r.status_code == 200 and cand.startswith("https://"):
+            ok = _try_accept("litterbox", cand)
+            if ok:
+                return ok
+        else:
+            errors.append(f"litterbox:http{r.status_code}:{cand[:60]}")
     except Exception as e:
-        errors.append(f"litterbox:{e}")
+        errors.append(f"litterbox:{str(e)[:60]}")
 
-    # 3) uguu.se
+    # 2) uguu.se
     try:
         with open(file_path, "rb") as f:
             r = requests.post("https://uguu.se/upload", files={"files[]": (file_path.name, f)}, headers=headers, timeout=90)
         if r.status_code == 200:
             files_list = r.json().get("files") or []
-            if files_list and files_list[0].get("url", "").startswith("https://"):
-                return files_list[0]["url"]
-        errors.append(f"uguu:{r.status_code}")
+            cand = files_list[0].get("url", "") if files_list else ""
+            if cand.startswith("https://"):
+                ok = _try_accept("uguu", cand)
+                if ok:
+                    return ok
+            else:
+                errors.append(f"uguu:gecersiz_url:{cand[:60]}")
+        else:
+            errors.append(f"uguu:http{r.status_code}")
     except Exception as e:
-        errors.append(f"uguu:{e}")
+        errors.append(f"uguu:{str(e)[:60]}")
 
-    # 4) 0x0.st
+    # 3) 0x0.st
     try:
         with open(file_path, "rb") as f:
             r = requests.post("https://0x0.st", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
-        if r.status_code == 200 and r.text.strip().startswith("https://"):
-            return r.text.strip()
-        errors.append(f"0x0:{r.status_code}")
+        cand = r.text.strip()
+        if r.status_code == 200 and cand.startswith("https://"):
+            ok = _try_accept("0x0", cand)
+            if ok:
+                return ok
+        else:
+            errors.append(f"0x0:http{r.status_code}:{cand[:60]}")
     except Exception as e:
-        errors.append(f"0x0:{e}")
+        errors.append(f"0x0:{str(e)[:60]}")
 
-    raise RuntimeError("Gecici HTTPS yukleme basarisiz: " + " | ".join(errors))
+    # 4) tmpfiles.org (/dl/ dogrudan erisim)
+    try:
+        with open(file_path, "rb") as f:
+            r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
+        if r.status_code == 200:
+            url = (r.json().get("data") or {}).get("url", "")
+            if url.startswith("http"):
+                url = url.replace("http://", "https://")
+                if "/dl/" not in url:
+                    url = url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
+                ok = _try_accept("tmpfiles", url)
+                if ok:
+                    return ok
+            else:
+                errors.append(f"tmpfiles:gecersiz_url:{url[:60]}")
+        else:
+            errors.append(f"tmpfiles:http{r.status_code}")
+    except Exception as e:
+        errors.append(f"tmpfiles:{str(e)[:60]}")
+
+    raise RuntimeError("Gecici HTTPS yukleme/dogrulama basarisiz: " + " | ".join(errors))
 
 
 # ========================== 1. INSTAGRAM (META GRAPH API) ==========================
 def _wait_ig_container(creation_id: str, token: str, max_wait: int = 300) -> bool:
+    import time
+    last_info = ""
+    prev_st = None
     for _ in range(max_wait // 5):
         r = requests.get(
             f"{GRAPH_BASE}/{creation_id}",
-            params={"fields": "status_code", "access_token": token},
+            params={"fields": "status_code,status", "access_token": token},
             timeout=15,
         )
         if r.status_code == 200:
-            st = r.json().get("status_code")
+            data = r.json()
+            st = data.get("status_code")
+            last_info = f"{st} | {data.get('status', '')}"
+            if st != prev_st:
+                print(f"[Instagram] Durum ({creation_id}): {last_info}")
+                prev_st = st
             if st == "FINISHED":
                 return True
-            if st == "ERROR":
+            if st in {"ERROR", "EXPIRED"}:
+                print(f"[Instagram] Container basarisiz ({creation_id}): {last_info}")
                 return False
+        else:
+            last_info = f"HTTP {r.status_code}: {r.text[:160]}"
+            print(f"[Instagram] Status sorgu hatasi: {last_info}")
         time.sleep(5)
+    print(f"[Instagram] Son durum ({creation_id}): {last_info}")
     return False
 
 
@@ -112,6 +167,7 @@ def publish_instagram(file_path: Path, media_kind: str, caption: str = "") -> st
         return None
     try:
         public_url = _upload_temp_public_url(file_path)
+        print(f"[Instagram] Gecici URL: {public_url}")
         payload: dict[str, Any] = {"access_token": token}
         if media_kind == "REELS":
             payload.update({"media_type": "REELS", "video_url": public_url, "caption": caption})
