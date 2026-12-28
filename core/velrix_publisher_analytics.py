@@ -11,6 +11,7 @@ from typing import Any
 from .config import load_config
 from .content_brain import ContentPackage, PlatformCopy, SceneSpec
 from .instagram import InstagramPublisher
+from .publishers import FacebookPublisher
 from .linkedin import LinkedInPublisher
 from .memory_store import ApexMemory
 from .notifier import TelegramNotifier
@@ -99,6 +100,7 @@ class PublisherHub:
     def __init__(self) -> None:
         self.cfg = load_config()
         self.ig = InstagramPublisher() if (os.getenv("META_ACCESS_TOKEN", "").strip() and os.getenv("IG_BUSINESS_ID", "").strip()) else None
+        self.fb = FacebookPublisher() if (os.getenv("FB_PAGE_ID", "").strip() and (os.getenv("FB_PAGE_ACCESS_TOKEN", "").strip() or os.getenv("META_ACCESS_TOKEN", "").strip())) else None
         self.tt = TikTokPublisher() if (os.getenv("TIKTOK_ACCESS_TOKEN", "").strip() or (os.getenv("TIKTOK_CLIENT_KEY", "").strip() and os.getenv("TIKTOK_REFRESH_TOKEN", "").strip())) else None
         self.yt = YouTubePublisher() if (os.getenv("YOUTUBE_CLIENT_ID", "").strip() and os.getenv("YOUTUBE_CLIENT_SECRET", "").strip() and os.getenv("YOUTUBE_REFRESH_TOKEN", "").strip()) else None
         self.li = LinkedInPublisher() if (os.getenv("LINKEDIN_ACCESS_TOKEN", "").strip() and os.getenv("LINKEDIN_PERSON_URN", "").strip()) else None
@@ -151,6 +153,12 @@ class PublisherHub:
             lines.append(self._run_channel(memory, sig, "IG-Story", lambda: self.ig.publish_story(bundle.story)))
         else:
             lines.append("IG: SECRET_EKSIK")
+
+        if self.fb and ig_copy:
+            lines.append(self._run_channel(memory, sig, "FB-Video", lambda: self.fb.publish_video(bundle.video, ig_copy.title, ig_copy.caption, ig_copy.hashtags)))
+            lines.append(self._run_channel(memory, sig, "FB-Story", lambda: self.fb.publish_story(bundle.story)))
+        else:
+            lines.append("FB: SECRET_EKSIK")
 
         if self.tt and tt_copy:
             lines.append(self._run_channel(memory, sig, "TikTok", lambda: self.tt.publish_video(bundle.video, tt_copy.title, tt_copy.caption, tt_copy.hashtags)))
