@@ -29,17 +29,61 @@ def _save_memory(mem: dict[str, Any]) -> None:
 
 
 def _upload_temp_public_url(file_path: Path) -> str:
-    """Meta Graph API icin dosyayi gecici HTTPS URL'ye yukler."""
-    with open(file_path, "rb") as f:
-        r = requests.post(
-            "https://catbox.moe/user/api.php",
-            data={"reqtype": "fileupload"},
-            files={"fileToUpload": (file_path.name, f)},
-            timeout=90,
-        )
-    if r.status_code == 200 and r.text.strip().startswith("https://"):
-        return r.text.strip()
-    raise RuntimeError(f"Gecici HTTPS yukleme basarisiz: {r.status_code} {r.text[:120]}")
+    """Meta Graph API icin dosyayi gecici HTTPS URL'ye yukler (coklu yedekli)."""
+    errors: list[str] = []
+    headers = {"User-Agent": "VelrixCloudBot/1.0"}
+
+    # 1) tmpfiles.org (dogrudan /dl/ linki)
+    try:
+        with open(file_path, "rb") as f:
+            r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
+        if r.status_code == 200:
+            url = (r.json().get("data") or {}).get("url", "")
+            if url.startswith("http"):
+                return url.replace("http://", "https://").replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
+        errors.append(f"tmpfiles:{r.status_code}")
+    except Exception as e:
+        errors.append(f"tmpfiles:{e}")
+
+    # 2) litterbox.catbox.moe (24 saatlik gecici)
+    try:
+        with open(file_path, "rb") as f:
+            r = requests.post(
+                "https://litterbox.catbox.moe/resources/internals/api.php",
+                data={"reqtype": "fileupload", "time": "24h"},
+                files={"fileToUpload": (file_path.name, f)},
+                headers=headers,
+                timeout=90,
+            )
+        if r.status_code == 200 and r.text.strip().startswith("https://"):
+            return r.text.strip()
+        errors.append(f"litterbox:{r.status_code}")
+    except Exception as e:
+        errors.append(f"litterbox:{e}")
+
+    # 3) uguu.se
+    try:
+        with open(file_path, "rb") as f:
+            r = requests.post("https://uguu.se/upload", files={"files[]": (file_path.name, f)}, headers=headers, timeout=90)
+        if r.status_code == 200:
+            files_list = r.json().get("files") or []
+            if files_list and files_list[0].get("url", "").startswith("https://"):
+                return files_list[0]["url"]
+        errors.append(f"uguu:{r.status_code}")
+    except Exception as e:
+        errors.append(f"uguu:{e}")
+
+    # 4) 0x0.st
+    try:
+        with open(file_path, "rb") as f:
+            r = requests.post("https://0x0.st", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
+        if r.status_code == 200 and r.text.strip().startswith("https://"):
+            return r.text.strip()
+        errors.append(f"0x0:{r.status_code}")
+    except Exception as e:
+        errors.append(f"0x0:{e}")
+
+    raise RuntimeError("Gecici HTTPS yukleme basarisiz: " + " | ".join(errors))
 
 
 # ========================== 1. INSTAGRAM (META GRAPH API) ==========================
