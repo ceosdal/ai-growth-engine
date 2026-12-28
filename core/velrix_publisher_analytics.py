@@ -29,11 +29,11 @@ def _save_memory(mem: dict[str, Any]) -> None:
 
 
 def _upload_temp_public_url(file_path: Path) -> str:
-    """Meta Graph API icin dosyayi gecici HTTPS URL'ye yukler (coklu yedekli)."""
+    """Meta Graph API icin dosyayi gecici HTTPS URL'ye yukler (4 yedekli)."""
     errors: list[str] = []
     headers = {"User-Agent": "VelrixCloudBot/1.0"}
 
-    # 1) tmpfiles.org (dogrudan /dl/ linki)
+    # 1) tmpfiles.org (/dl/ dogrudan erisim)
     try:
         with open(file_path, "rb") as f:
             r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": (file_path.name, f)}, headers=headers, timeout=90)
@@ -45,7 +45,7 @@ def _upload_temp_public_url(file_path: Path) -> str:
     except Exception as e:
         errors.append(f"tmpfiles:{e}")
 
-    # 2) litterbox.catbox.moe (24 saatlik gecici)
+    # 2) litterbox.catbox.moe (24h)
     try:
         with open(file_path, "rb") as f:
             r = requests.post(
