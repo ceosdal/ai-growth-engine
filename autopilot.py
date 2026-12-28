@@ -23,6 +23,7 @@ from core.intelligence_suite import (
 )
 from core.lead_router import triage_latest_comments
 from core.publishers import get_enabled_publishers
+from core.quality_gate import upgrade_linkedin_post, upgrade_video_package
 from core.status_dashboard import write_status_dashboard
 from core.weekly_digest import schedule_weekly_digest_if_due, send_weekly_telegram_summary_if_due
 
@@ -48,10 +49,12 @@ PLATFORM_SECRET_REQUIREMENTS: dict[str, list[str]] = {
     "tiktok": ["TIKTOK_ACCESS_TOKEN"],
 }
 
-_CURRENT_RADAR: dict = {}
-_CURRENT_WINNERS: list[str] = []
-_CURRENT_CONTENT_MIX: dict = {}
-_CURRENT_GROWTH_PLAN: dict = {}
+_STATE: dict[str, object] = {
+    "radar": {},
+    "winners": [],
+    "content_mix": {},
+    "growth_plan": {},
+}
 _PATCHED = False
 
 
@@ -78,14 +81,8 @@ def _split_quota(platforms: list[str], total: int) -> dict[str, int]:
     if not platforms or total <= 0:
         return {}
 
-    # Fast-mode safety: if the total cap is smaller than the number of platforms,
-    # never force 1 post to every platform. Give the cap to the first N platforms
-    # and keep the rest at 0 so the total stays exact.
     if total < len(platforms):
-        quotas: dict[str, int] = {}
-        for index, platform in enumerate(platforms):
-            quotas[platform] = 1 if index < total else 0
-        return quotas
+        return {platform: 1 if index < total else 0 for index, platform in enumerate(platforms)}
 
     base = total // len(platforms)
     remainder = total % len(platforms)
@@ -131,27 +128,31 @@ def _patch_generation_helpers() -> None:
         package = original_video(*args, **kwargs)
         brand = kwargs.get("brand_memory") or (args[0] if args else {})
         platform = kwargs.get("platform") or (args[3] if len(args) > 3 else "instagram")
+        strategy = kwargs.get("strategy") or {}
         package = enhance_video_package(package, platform=platform, brand_memory=brand)
         package = enrich_content_package(
             package,
             platform=platform,
             brand_memory=brand,
-            radar=_CURRENT_RADAR,
-            winner_topics=_CURRENT_WINNERS,
+            radar=_STATE["radar"],
+            winner_topics=_STATE["winners"],
         )
+        package = upgrade_video_package(package, brand_memory=brand, platform=platform, strategy=strategy)
         return package
 
     def wrapped_linkedin(*args, **kwargs):
         package = original_linkedin(*args, **kwargs)
         brand = kwargs.get("brand_memory") or (args[0] if args else {})
+        strategy = kwargs.get("pillar") or kwargs.get("strategy") or {}
         package = enhance_linkedin_post(package, brand_memory=brand)
         package = enrich_content_package(
             package,
             platform="linkedin",
             brand_memory=brand,
-            radar=_CURRENT_RADAR,
-            winner_topics=_CURRENT_WINNERS,
+            radar=_STATE["radar"],
+            winner_topics=_STATE["winners"],
         )
+        package = upgrade_linkedin_post(package, brand_memory=brand, strategy=strategy if isinstance(strategy, dict) else {})
         return package
 
     wrapped_video._velrix_patched = True  # type: ignore[attr-defined]
@@ -162,35 +163,39 @@ def _patch_generation_helpers() -> None:
 
 
 def _build_cycle_radar(brand: dict, enabled: list[str], growth_plan: dict | None = None) -> None:
-    global _CURRENT_RADAR, _CURRENT_WINNERS, _CURRENT_CONTENT_MIX, _CURRENT_GROWTH_PLAN
-    _CURRENT_CONTENT_MIX = build_content_mix(enabled)
-    _CURRENT_WINNERS = collect_winner_topics(limit=12) or recent_winner_topics(limit=10)
-    _CURRENT_RADAR = build_radar_bundle(brand, enabled)
-    _CURRENT_RADAR["content_mix"] = _CURRENT_CONTENT_MIX
-    _CURRENT_RADAR["winner_topics"] = _CURRENT_WINNERS
-    _CURRENT_GROWTH_PLAN = growth_plan or {}
-    _CURRENT_RADAR["growth_plan"] = _CURRENT_GROWTH_PLAN
+    winners = collect_winner_topics(limit=12) or recent_winner_topics(limit=10)
+    content_mix = build_content_mix(enabled)
+    radar = build_radar_bundle(brand, enabled)
 
-    caps = _CURRENT_GROWTH_PLAN.get("caps") or {}
-    _CURRENT_RADAR["content_policy"] = {
-        "daily_video_cap": int(caps.get("video_daily_cap", DAILY_VIDEO_CAP) or DAILY_VIDEO_CAP),
-        "daily_linkedin_cap": int(caps.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP) or DAILY_LINKEDIN_CAP),
+    radar["content_mix"] = content_mix
+    radar["winner_topics"] = winners
+    radar["growth_plan"] = growth_plan or {}
+    radar["content_policy"] = {
+        "daily_video_cap": int((growth_plan or {}).get("caps", {}).get("video_daily_cap", DAILY_VIDEO_CAP) or DAILY_VIDEO_CAP),
+        "daily_linkedin_cap": int((growth_plan or {}).get("caps", {}).get("linkedin_daily_cap", DAILY_LINKEDIN_CAP) or DAILY_LINKEDIN_CAP),
         "story_after_video": True,
         "carousel_after_video": True,
         "retention_focus": ["first_2s", "midpoint", "completion", "cta"],
-        "mode": _CURRENT_GROWTH_PLAN.get("mode", "steady"),
-        "best_platform": _CURRENT_GROWTH_PLAN.get("best_platform", "instagram"),
-        "priority_platforms": _CURRENT_GROWTH_PLAN.get("priority_platforms", enabled),
+        "quality_bar": 80,
+        "mode": (growth_plan or {}).get("mode", "steady"),
+        "best_platform": (growth_plan or {}).get("best_platform", "instagram"),
+        "priority_platforms": (growth_plan or {}).get("priority_platforms", enabled),
     }
+
+    _STATE["radar"] = radar
+    _STATE["winners"] = winners
+    _STATE["content_mix"] = content_mix
+    _STATE["growth_plan"] = growth_plan or {}
+
     store_memory(
         {
             "brand_name": brand.get("brand_name", ""),
             "enabled_platforms": enabled,
-            "radar": _CURRENT_RADAR,
-            "content_mix": _CURRENT_CONTENT_MIX,
-            "winner_topics": _CURRENT_WINNERS,
-            "growth_plan": _CURRENT_GROWTH_PLAN,
-            "updated_at": _CURRENT_RADAR.get("timestamp"),
+            "radar": radar,
+            "content_mix": content_mix,
+            "winner_topics": winners,
+            "growth_plan": growth_plan or {},
+            "updated_at": radar.get("timestamp"),
         }
     )
 
@@ -224,26 +229,18 @@ def run_cycle() -> None:
     video_platforms = [platform for platform in VIDEO_PLATFORMS if platform in enabled]
     text_platforms = [platform for platform in TEXT_PLATFORMS if platform in enabled]
 
-    video_cap = int((growth_plan.get("caps") or {}).get("video_daily_cap", DAILY_VIDEO_CAP) or DAILY_VIDEO_CAP)
-    text_cap = int((growth_plan.get("caps") or {}).get("linkedin_daily_cap", DAILY_LINKEDIN_CAP) or DAILY_LINKEDIN_CAP)
+    caps = (growth_plan.get("caps") or {}) if isinstance(growth_plan, dict) else {}
+    video_cap = int(caps.get("video_daily_cap", DAILY_VIDEO_CAP) or DAILY_VIDEO_CAP)
+    text_cap = int(caps.get("linkedin_daily_cap", DAILY_LINKEDIN_CAP) or DAILY_LINKEDIN_CAP)
 
     if video_platforms and video_cap > 0:
         video_limits = _split_quota(video_platforms, video_cap)
         video_brand = _apply_daily_limits(brand, video_limits)
-        plan_daily_posts(
-            video_brand,
-            video_platforms,
-            max_new_per_tick=sum(video_limits.values()),
-        )
+        plan_daily_posts(video_brand, video_platforms, max_new_per_tick=sum(video_limits.values()))
 
     if text_platforms and text_cap > 0:
-        text_limits = {"linkedin": text_cap}
-        text_brand = _apply_daily_limits(brand, text_limits)
-        plan_daily_posts(
-            text_brand,
-            text_platforms,
-            max_new_per_tick=text_cap,
-        )
+        text_brand = _apply_daily_limits(brand, {"linkedin": text_cap})
+        plan_daily_posts(text_brand, text_platforms, max_new_per_tick=text_cap)
 
     publish_due_posts(brand, publishers)
     collect_stats(publishers)
@@ -261,10 +258,10 @@ def run_cycle() -> None:
     try:
         refresh_memory_snapshot(
             brand,
-            _CURRENT_RADAR,
+            _STATE["radar"],
             enabled_platforms=enabled,
-            winner_topics=_CURRENT_WINNERS,
-            content_mix=_CURRENT_CONTENT_MIX,
+            winner_topics=_STATE["winners"],
+            content_mix=_STATE["content_mix"],
         )
     except Exception as exc:
         print(f"[Autopilot] Memory refresh atlandı: {exc}")
