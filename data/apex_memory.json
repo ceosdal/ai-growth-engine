@@ -105,7 +105,7 @@
     "Ekonomi güven endeksi geriledi",
     "Trump, Tayvan'dan Çin'in parçası olarak bahsetti"
   ],
-  "last_run": "2026-12-29T00:57:32.558852+03:00",
+  "last_run": "2026-12-29T10:56:43.734217+03:00",
   "used_stock_ids": [
     "pb_9226515",
     "pb_8459167",
@@ -182,7 +182,7 @@
   ],
   "schema_version": 2,
   "created_at": "2026-12-28T23:12:11.244757+03:00",
-  "updated_at": "2026-12-29T00:57:32.558861+03:00",
+  "updated_at": "2026-12-29T10:56:43.734227+03:00",
   "topic_history": [
     {
       "package_id": "20261228_231216_sanayi_sirketlerinde_belge_arama_ve_onay",
@@ -238,6 +238,17 @@
       "format": "26s Dikey Viral Mini-Dizi",
       "created_at": "2026-12-29T00:56:18.008065+03:00",
       "hash": "421b5acd90c0"
+    },
+    {
+      "package_id": "20261229_105310_ep04_grand_theft_auto_seviyesinde_kaos_y",
+      "signature": "2b10d0e7acd1",
+      "topic": "Grand Theft Auto Seviyesinde Kaos Yaratan Kayıp Lojistik Faturaları ve AI Onay Süreci",
+      "hook": "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!",
+      "title": "Mesai Savaşları — Bölüm 4: Patrona Açık Fatura #4: Grand Theft Auto Seviyesinde Kaos Yaratan Kayıp Lojistik Faturaları ve AI Onay Süreci",
+      "pillar": "Verimlilik ve Hız",
+      "format": "Viral AI Mini-Dizi",
+      "created_at": "2026-12-29T10:55:21.635771+03:00",
+      "hash": "7d884dda67d5"
     }
   ],
   "used_topics": [
@@ -245,21 +256,24 @@
     "Üretim Tesislerinde Satınalma Onay Süreçlerinin Yavaşlığı ve Maliyeti",
     "Lojistik ve Tedarik Zinciri Fatura Onay Krizi ve AI Otomasyonu",
     "Resmi Gazete ve İrsaliye Onay Krizleri",
-    "Kurumsal Belgelerde Akıllı Otomasyon"
+    "Kurumsal Belgelerde Akıllı Otomasyon",
+    "Grand Theft Auto Seviyesinde Kaos Yaratan Kayıp Lojistik Faturaları ve AI Onay Süreci"
   ],
   "used_hooks": [
     "Mühendisleriniz her gün saatlerini kayıp dosya aramakla mı harcıyor?",
     "Onay imzasını beklerken duran üretim hattının faturasını kim ödüyor?",
     "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅",
     "Resmi Gazete çıktı, lojistik durdu!",
-    "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!"
+    "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!",
+    "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!"
   ],
   "used_hashes": [
     "ab35d45aa3dd",
     "f3e6d76dfb6d",
     "20f9b38016a6",
     "3575ac153efd",
-    "421b5acd90c0"
+    "421b5acd90c0",
+    "7d884dda67d5"
   ],
   "published_map": {
     "41f35bb6948a": {
@@ -551,9 +565,97 @@
         "attempts": 1,
         "updated_at": "2026-12-29T00:57:32.556783+03:00"
       }
+    },
+    "2b10d0e7acd1": {
+      "IG-Reel": {
+        "status": "published",
+        "external_id": "18118660682626827",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:01.259936+03:00"
+      },
+      "IG-Post": {
+        "status": "published",
+        "external_id": "18022669037969636",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:17.497905+03:00"
+      },
+      "IG-Story": {
+        "status": "published",
+        "external_id": "18050636003837128",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:27.571570+03:00"
+      },
+      "FB-Video": {
+        "status": "published",
+        "external_id": "1892803288392917",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:33.475448+03:00"
+      },
+      "FB-Story": {
+        "status": "published",
+        "external_id": "2551844028965642",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:39.542598+03:00"
+      },
+      "TikTok": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "TikTok token yaniti bos: {\"error\":\"invalid_grant\",\"error_description\":\"Refresh token is invalid or expired.\",\"log_id\":\"20261229155640B6AF38A664F2A66674F3\"}",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:40.761589+03:00"
+      },
+      "YouTube": {
+        "status": "published",
+        "external_id": "V2GoMcBPAIo",
+        "url": "https://youtube.com/shorts/V2GoMcBPAIo",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:42.376293+03:00"
+      },
+      "LinkedIn": {
+        "status": "published",
+        "external_id": "urn:li:share:7543585781378961408",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:43.591451+03:00"
+      },
+      "X": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "X token yenileme hatasi (400): {\"error\":\"invalid_request\",\"error_description\":\"Value passed for the token was invalid.\"}",
+        "attempts": 1,
+        "updated_at": "2026-12-29T10:56:43.731558+03:00"
+      }
     }
   },
   "top_insights": [
+    {
+      "id": "18080499650758360",
+      "type": "IMAGE",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!\n\nMesai Savaşları — Bölüm 3 • Bölüm 3\nVelrix AI, tüm fatura ve sözleşme onay"
+    },
+    {
+      "id": "18202444693400721",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!\n\nMesai Savaşları — Bölüm 3 • Bölüm 3\nVelrix AI, tüm fatura ve sözleşme onay"
+    },
     {
       "id": "18003806685104408",
       "type": "IMAGE",
@@ -574,20 +676,6 @@
       "likes": 0,
       "comments": 0,
       "caption": "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅\n\nMesai Savaşları — Bölüm 1 • Bölüm 1\nVelrix AI, tüm fatura ve irsaliye onay süreçl"
-    },
-    {
-      "id": "18103016441655890",
-      "type": "VIDEO",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅\n\nMesai Savaşları — Bölüm 1 • Bölüm 1\nVelrix AI, tüm fatura ve irsaliye onay süreçl"
-    },
-    {
-      "id": "18044008418657236",
-      "type": "IMAGE",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Acil bir parça lazım ama onay süreci günlerce sürüyor mu? 🏭\n\nVelrix AI ile satın alma onaylarını saniyeler içinde otomatikleştirin, üretim k"
     }
   ],
   "notes": [
@@ -596,7 +684,7 @@
       "note": "qa_retry_1:20261229_002041_ep01_lojistik_ve_tedarik_zinciri_fatura_:video QA basarisiz: error:duration_out_of_range:47.93"
     }
   ],
-  "last_package_id": "20261229_005313_ep03_kurumsal_belgelerde_akilli_otomasyo",
+  "last_package_id": "20261229_105310_ep04_grand_theft_auto_seviyesinde_kaos_y",
   "radar_history": [
     {
       "at": "2026-12-29T00:20:32.084579+03:00",
@@ -657,12 +745,32 @@
         "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai",
         "AI Agents Invented Middle Management #shorts"
       ]
+    },
+    {
+      "at": "2026-12-29T10:53:06.540421+03:00",
+      "score": 80,
+      "notes": [
+        "ig=15",
+        "gtrends_tr=10",
+        "yt_shorts=10"
+      ],
+      "top_trends": [
+        "ekmek",
+        "kar",
+        "grand theft auto",
+        "adıyaman"
+      ],
+      "top_shorts": [
+        "43,000 AI Agents vs 5,300 Humans | Sameer Ahmed Siddiqui I #shorts",
+        "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
+        "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai"
+      ]
     }
   ],
   "winning_patterns": [
-    "Resmi Gazete çıktı, lojistik durdu!",
-    "Resmi Gazete çıktı, lojistik durdu!",
-    "Eski çalışanın bilgisayarında kalan o tek kritik dosya… 😅"
+    "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!",
+    "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!",
+    "Resmi Gazete çıktı, lojistik durdu!"
   ],
-  "episode_counter": 3
+  "episode_counter": 4
 }
