@@ -1,9 +1,8 @@
-name: Velrix 7/24 Multi-Platform Autonomous Engine
+name: Velrix Cloud Engine
 
 on:
   schedule:
-    # Turkiye saati (UTC+3): 10:00, 14:00, 18:00, 21:00
-    - cron: '0 7,10,13,16,19 * * *'
+    - cron: '0,30 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -13,24 +12,17 @@ on:
         type: choice
         options:
           - full
-          - generate_only
-          - publish_only
           - dry_run
-      bundle:
-        description: 'Opsiyonel paket klasoru (publish_only icin)'
-        required: false
-        default: ''
-        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: velrix-autonomous-engine
+  group: velrix-cloud-engine
   cancel-in-progress: false
 
 jobs:
-  velrix-autonomous-run:
+  run:
     runs-on: ubuntu-latest
     env:
       FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
@@ -63,6 +55,7 @@ jobs:
       X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
       X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
       X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+      MIN_PUBLISH_GAP_MINUTES: 150
 
     steps:
       - name: Depoyu Cek
@@ -79,56 +72,21 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
           pip install -q edge-tts requests pillow
 
-      - name: Secret Durum Kontrolu (Maskeli)
-        run: |
-          for k in FB_PAGE_ID FB_PAGE_ACCESS_TOKEN PIXABAY_API_KEY GEMINI_API_KEY GEMINI_MODEL GH_SECRETS_PAT IG_BUSINESS_ID LINKEDIN_ACCESS_TOKEN LINKEDIN_API_VERSION LINKEDIN_PERSON_URN META_ACCESS_TOKEN META_GRAPH_VERSION TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TIKTOK_ACCESS_TOKEN TIKTOK_CLIENT_KEY TIKTOK_CLIENT_SECRET TIKTOK_REFRESH_TOKEN YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN X_CLIENT_ID X_CLIENT_SECRET X_ACCESS_TOKEN X_REFRESH_TOKEN; do
-            val="${!k}"
-            if [ -n "$val" ]; then echo "$k = VAR (len=${#val})"; else echo "$k = YOK"; fi
-          done
-
-      - name: Uretim ve Coklu Platform Paylasim Calistir
+      - name: Enginei Calistir
         run: |
           MODE="${{ github.event.inputs.mode }}"
-          if [ -z "$MODE" ]; then MODE="full"; fi
-          BUNDLE="${{ github.event.inputs.bundle }}"
-          if [ -n "$BUNDLE" ]; then
-            python -m core.velrix_publisher_analytics --mode "$MODE" --bundle "$BUNDLE"
+          if [ "$MODE" = "dry_run" ]; then
+            python -m core.velrix_autonomous_suite --dry-run --json
           else
-            python -m core.velrix_publisher_analytics --mode "$MODE"
+            python -m core.velrix_autonomous_suite --publish --json
           fi
 
-      - name: X Token Rotasyonunu Kaydet
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
-        run: |
-          if [ -f /tmp/x_new_tokens.json ]; then
-            if [ -n "$GH_TOKEN" ]; then
-              NEW_AT=$(python -c "import json; print(json.load(open('/tmp/x_new_tokens.json')).get('access_token',''))")
-              NEW_RT=$(python -c "import json; print(json.load(open('/tmp/x_new_tokens.json')).get('refresh_token',''))")
-              if [ -n "$NEW_AT" ]; then echo "::add-mask::$NEW_AT"; printf "%s" "$NEW_AT" | gh secret set X_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY"; echo "[X-Secret] X_ACCESS_TOKEN guncellendi."; fi
-              if [ -n "$NEW_RT" ]; then echo "::add-mask::$NEW_RT"; printf "%s" "$NEW_RT" | gh secret set X_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY"; echo "[X-Secret] X_REFRESH_TOKEN guncellendi."; fi
-            else
-              echo "[X-Secret] GH_SECRETS_PAT eksik; yeni X tokenlari Secrets'a yazilamadi."
-            fi
-            rm -f /tmp/x_new_tokens.json
-          fi
-
-      - name: Uretilen Videolari Artifact Olarak Yukle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: velrix-videos-${{ github.run_number }}
-          path: output/daily_pack/
-          retention-days: 3
-          if-no-files-found: ignore
-
-      - name: Hafiza ve Analiz Verisini Kaydet
+      - name: Veri Hafizasini Kaydet
         if: always()
         run: |
           git config user.name "Velrix Cloud Bot"
           git config user.email "bot@velrix.ai"
-          git add data/apex_memory.json
-          git diff --staged --quiet || git commit -m "Auto: Velrix hafiza ve coklu platform yayin guncellendi"
+          git add data/*.json data/*.md || true
+          git diff --staged --quiet || git commit -m "Auto: Velrix data sync"
           git pull --rebase origin main
           git push origin main
