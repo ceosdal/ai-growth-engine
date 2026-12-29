@@ -105,7 +105,7 @@
     "Ekonomi güven endeksi geriledi",
     "Trump, Tayvan'dan Çin'in parçası olarak bahsetti"
   ],
-  "last_run": "2026-12-29T21:34:41.710377+03:00",
+  "last_run": "2026-12-30T02:58:16.133918+03:00",
   "used_stock_ids": [
     "pb_9226515",
     "pb_8459167",
@@ -182,7 +182,7 @@
   ],
   "schema_version": 2,
   "created_at": "2026-12-28T23:12:11.244757+03:00",
-  "updated_at": "2026-12-29T21:34:41.710386+03:00",
+  "updated_at": "2026-12-30T02:58:16.133926+03:00",
   "topic_history": [
     {
       "package_id": "20261228_231216_sanayi_sirketlerinde_belge_arama_ve_onay",
@@ -271,6 +271,17 @@
       "format": "board_brief",
       "created_at": "2026-12-29T21:33:05.522925+03:00",
       "hash": "a7534ff03358"
+    },
+    {
+      "package_id": "20261230_025428_ep06_destek_taleplerinde_oncelik_karmasa",
+      "signature": "048be5223bbe",
+      "topic": "Destek Taleplerinde Öncelik Karmaşası",
+      "hook": "Acil talep ile düşük öncelik karışıyor.",
+      "title": "Kurumsal Risk Atlası #6: Destek Taleplerinde Öncelik Karmaşası",
+      "pillar": "IT",
+      "format": "board_brief",
+      "created_at": "2026-12-30T02:56:51.675219+03:00",
+      "hash": "8989dd78b707"
     }
   ],
   "used_topics": [
@@ -281,7 +292,8 @@
     "Kurumsal Belgelerde Akıllı Otomasyon",
     "Grand Theft Auto Seviyesinde Kaos Yaratan Kayıp Lojistik Faturaları ve AI Onay Süreci",
     "Lojistik Depo Faturaları ve SRC Kurye Belge Çılgınlığı",
-    "İzin Onayları ve Bordro Eşleşmesi"
+    "İzin Onayları ve Bordro Eşleşmesi",
+    "Destek Taleplerinde Öncelik Karmaşası"
   ],
   "used_hooks": [
     "Mühendisleriniz her gün saatlerini kayıp dosya aramakla mı harcıyor?",
@@ -291,7 +303,8 @@
     "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!",
     "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!",
     "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!",
-    "İzin talebi mesajlarda kayboluyor."
+    "İzin talebi mesajlarda kayboluyor.",
+    "Acil talep ile düşük öncelik karışıyor."
   ],
   "used_hashes": [
     "ab35d45aa3dd",
@@ -301,7 +314,8 @@
     "421b5acd90c0",
     "7d884dda67d5",
     "c4a11f2d56a8",
-    "a7534ff03358"
+    "a7534ff03358",
+    "8989dd78b707"
   ],
   "published_map": {
     "41f35bb6948a": {
@@ -815,9 +829,97 @@
         "attempts": 1,
         "updated_at": "2026-12-29T21:34:41.707534+03:00"
       }
+    },
+    "048be5223bbe": {
+      "IG-Reel": {
+        "status": "published",
+        "external_id": "18118332004888946",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:57:30.236296+03:00"
+      },
+      "IG-Post": {
+        "status": "published",
+        "external_id": "18226633291356390",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:57:46.446511+03:00"
+      },
+      "IG-Story": {
+        "status": "published",
+        "external_id": "18124696375959836",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:00.895724+03:00"
+      },
+      "FB-Video": {
+        "status": "published",
+        "external_id": "30157843920505995",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:06.347199+03:00"
+      },
+      "FB-Story": {
+        "status": "published",
+        "external_id": "1696628171926962",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:11.521536+03:00"
+      },
+      "TikTok": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "TikTok token yaniti bos: {\"error\":\"invalid_grant\",\"error_description\":\"Refresh token is invalid or expired.\",\"log_id\":\"20261230075812A209C182AFE1DCA2510A\"}",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:12.907967+03:00"
+      },
+      "YouTube": {
+        "status": "published",
+        "external_id": "p_L6FDo9vX4",
+        "url": "https://youtube.com/shorts/p_L6FDo9vX4",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:15.015600+03:00"
+      },
+      "LinkedIn": {
+        "status": "published",
+        "external_id": "urn:li:share:7543827760696188928",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:15.921158+03:00"
+      },
+      "X": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "X token yenileme hatasi (400): {\"error\":\"invalid_request\",\"error_description\":\"Value passed for the token was invalid.\"}",
+        "attempts": 1,
+        "updated_at": "2026-12-30T02:58:16.131163+03:00"
+      }
     }
   },
   "top_insights": [
+    {
+      "id": "17927140470538677",
+      "type": "IMAGE",
+      "likes": 0,
+      "comments": 0,
+      "caption": "İzin talebi mesajlarda kayboluyor.\n\nKurumsal Risk Atlası • Bölüm 6\nVelrix AI izin formunu açar, yöneticiyi tetikler ve bordro kayıtlarını gü"
+    },
+    {
+      "id": "18197911660407975",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "İzin talebi mesajlarda kayboluyor.\n\nKurumsal Risk Atlası • Bölüm 6\nVelrix AI izin formunu açar, yöneticiyi tetikler ve bordro kayıtlarını gü"
+    },
     {
       "id": "18143419210654289",
       "type": "IMAGE",
@@ -838,20 +940,6 @@
       "likes": 0,
       "comments": 0,
       "caption": "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!\n\nMesai Savaşları — Bölüm 4: Patrona Açık Fatura • Bölüm 4\nVelrix AI ile tüm"
-    },
-    {
-      "id": "18118660682626827",
-      "type": "VIDEO",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!\n\nMesai Savaşları — Bölüm 4: Patrona Açık Fatura • Bölüm 4\nVelrix AI ile tüm"
-    },
-    {
-      "id": "18080499650758360",
-      "type": "IMAGE",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Milli piyango biletine yatırılan para kadar fatura çöpe gidiyor!\n\nMesai Savaşları — Bölüm 3 • Bölüm 3\nVelrix AI, tüm fatura ve sözleşme onay"
     }
   ],
   "notes": [
@@ -860,7 +948,7 @@
       "note": "qa_retry_1:20261229_002041_ep01_lojistik_ve_tedarik_zinciri_fatura_:video QA basarisiz: error:duration_out_of_range:47.93"
     }
   ],
-  "last_package_id": "20261229_213032_ep06_izin_onaylari_ve_bordro_eslesmesi",
+  "last_package_id": "20261230_025428_ep06_destek_taleplerinde_oncelik_karmasa",
   "radar_history": [
     {
       "at": "2026-12-29T00:20:32.084579+03:00",
@@ -981,14 +1069,34 @@
         "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
         "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai"
       ]
+    },
+    {
+      "at": "2026-12-30T02:54:27.601558+03:00",
+      "score": 80,
+      "notes": [
+        "ig=15",
+        "gtrends_tr=10",
+        "yt_shorts=10"
+      ],
+      "top_trends": [
+        "watford",
+        "resmi gazete",
+        "13 yargı paketi infaz düzenlemesi",
+        "anne yarısı 14. bölüm"
+      ],
+      "top_shorts": [
+        "43,000 AI Agents vs 5,300 Humans | Sameer Ahmed Siddiqui I #shorts",
+        "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
+        "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai"
+      ]
     }
   ],
   "winning_patterns": [
-    "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!",
-    "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!",
-    "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!"
+    "İzin talebi mesajlarda kayboluyor.",
+    "İzin talebi mesajlarda kayboluyor.",
+    "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!"
   ],
   "episode_counter": 5,
-  "last_publish_at": "2026-12-29T21:33:05.525023+03:00",
+  "last_publish_at": "2026-12-30T02:56:51.677722+03:00",
   "used_stock_video_ids": []
 }
