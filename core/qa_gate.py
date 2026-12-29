@@ -1,12 +1,32 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageStat, UnidentifiedImageError
+
+_BANNED_TERMS = {
+    "mesai savaşları",
+    "mesai savaslari",
+    "kenan",
+    "selin",
+    "fatura nerede",
+    "şaka",
+    "saka",
+    "espri",
+    "mizah",
+    "ironi",
+    "skeç",
+    "skec",
+    "sokak ağzı",
+    "sokak agzi",
+    "bağır",
+    "bagir",
+}
 
 
 @dataclass(slots=True)
@@ -33,40 +53,52 @@ class QualityGateError(RuntimeError):
     pass
 
 
-def _faststart_ok(path: Path) -> bool:
-    try:
-        head = path.read_bytes()[:2_000_000]
-        moov = head.find(b"moov")
-        mdat = head.find(b"mdat")
-        return moov != -1 and mdat != -1 and moov < mdat
-    except Exception:
-        return False
-
-
 def _ffprobe_json(path: Path) -> dict[str, Any]:
     out = subprocess.check_output(
         [
-            "ffprobe", "-v", "error",
-            "-show_entries", "stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate,channels",
-            "-show_entries", "format=duration,size",
-            "-of", "json", str(path),
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate,channels",
+            "-show_entries",
+            "format=duration,size",
+            "-of",
+            "json",
+            str(path),
         ],
-        text=True, stderr=subprocess.DEVNULL,
+        text=True,
+        stderr=subprocess.DEVNULL,
     )
     return json.loads(out)
 
 
-def _max_volume_db(path: Path) -> float | None:
-    proc = subprocess.run(
-        ["ffmpeg", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
-        text=True, capture_output=True, check=False,
-    )
-    for line in (proc.stderr or "").splitlines():
-        if "max_volume:" in line:
-            try:
-                return float(line.split("max_volume:")[-1].split(" dB")[0].strip())
-            except Exception:
-                return None
+def _sample_frame_mean(path: Path, offset: float) -> float | None:
+    tmp = path.with_suffix(f".{int(offset * 1000)}.png")
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-ss", f"{offset:.3f}", "-i", str(path), "-vframes", "1", str(tmp)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        with Image.open(tmp) as img:
+            stat = ImageStat.Stat(img.convert("L"))
+            return float(stat.mean[0])
+    except Exception:
+        return None
+    finally:
+        try:
+            tmp.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def _contains_banned_text(text: str) -> str | None:
+    hay = re.sub(r"\s+", " ", (text or "").lower())
+    for term in _BANNED_TERMS:
+        if term in hay:
+            return term
     return None
 
 
@@ -87,7 +119,7 @@ class QualityGate:
             report.add("error", f"image_error:{exc}")
         return report
 
-    def validate_video(self, path: Path, min_seconds: float = 15.0, max_seconds: float = 45.0) -> QualityReport:
+    def validate_video(self, path: Path, min_seconds: float = 18.0, max_seconds: float = 45.0) -> QualityReport:
         report = QualityReport(path=path, asset_type="video", ok=True)
         if not path.exists():
             report.add("error", "file_missing")
@@ -116,21 +148,65 @@ class QualityGate:
                 report.add("error", f"unexpected_pix_fmt:{vs.get('pix_fmt')}")
         if not aus or aus.get("codec_name") != "aac":
             report.add("error", "invalid_or_missing_audio")
-        if not _faststart_ok(path):
-            report.add("warning", "moov_not_faststart")
-        max_db = _max_volume_db(path)
-        if max_db is not None:
-            report.details["max_volume_db"] = max_db
-            if max_db < -40.0:
-                report.add("warning", f"audio_quiet:{max_db}dB")
+        first_mean = _sample_frame_mean(path, 0.25)
+        last_mean = _sample_frame_mean(path, max(0.25, dur - 0.35)) if dur else None
+        if first_mean is not None:
+            report.details["first_frame_mean"] = first_mean
+            if first_mean < 5:
+                report.add("error", "black_first_frame")
+        if last_mean is not None:
+            report.details["last_frame_mean"] = last_mean
+            if last_mean < 5:
+                report.add("error", "black_last_frame")
         return report
 
-    def validate_bundle(self, bundle: dict[str, Path]) -> dict[str, QualityReport]:
+    def _validate_text(self, text: str, label: str, report: QualityReport) -> None:
+        term = _contains_banned_text(text)
+        if term:
+            report.add("error", f"banned_term:{label}:{term}")
+
+    def validate_bundle(
+        self,
+        bundle: dict[str, Path],
+        *,
+        package: Any | None = None,
+        memory: Any | None = None,
+    ) -> dict[str, QualityReport]:
         reports = {
             "video": self.validate_video(bundle["video"]),
             "post": self.validate_image(bundle["post"], (1080, 1350)),
             "story": self.validate_image(bundle["story"], (1080, 1920)),
         }
+        if package is not None:
+            for field_name in ("topic", "pillar", "format", "hook", "problem", "solution", "metric", "roi", "cta", "title", "narration"):
+                self._validate_text(str(getattr(package, field_name, "") or ""), field_name, reports["video"])
+            for scene in getattr(package, "scenes", []) or []:
+                for field_name in ("headline", "subtext", "voiceover", "kpi_badge", "notification_toast"):
+                    self._validate_text(str(getattr(scene, field_name, "") or ""), f"scene.{field_name}", reports["video"])
+        if memory is not None and package is not None:
+            sig = getattr(memory, "package_signature", lambda x: "")(
+                package.to_dict() if hasattr(package, "to_dict") else {}
+            )
+            blacklist = getattr(memory, "topic_blacklist", lambda limit=50: set())(50)
+            if str(getattr(package, "topic", "")).strip().lower() in blacklist:
+                reports["video"].add("error", "duplicate_topic")
+            if str(getattr(package, "hook", "")).strip().lower() in blacklist:
+                reports["video"].add("error", "duplicate_hook")
+            published_map = getattr(memory, "data", {}).get("published_map", {}) if hasattr(memory, "data") else {}
+            if sig and sig in published_map:
+                reports["video"].add("error", "duplicate_signature")
+            used_videos = set(getattr(memory, "data", {}).get("used_stock_video_ids", []) or []) if hasattr(memory, "data") else set()
+            video_sources = []
+            try:
+                meta_path = bundle.get("metadata")
+                if meta_path and Path(meta_path).exists():
+                    meta = json.loads(Path(meta_path).read_text(encoding="utf-8"))
+                    video_sources = list(meta.get("video_sources") or [])
+            except Exception:
+                video_sources = []
+            for src in video_sources:
+                if src in used_videos:
+                    reports["video"].add("error", f"duplicate_video_source:{src}")
         for name, rep in reports.items():
             if not rep.ok:
                 errs = "; ".join(f"{i.severity}:{i.message}" for i in rep.issues)
