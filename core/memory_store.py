@@ -59,15 +59,21 @@ class ApexMemory:
             d.setdefault("schema_version", 2)
             d.setdefault("created_at", _now())
             d["updated_at"] = _now()
-            d.setdefault("last_run", "")
-            d.setdefault("topic_history", [])
-            d.setdefault("used_topics", [])
-            d.setdefault("used_hooks", [])
-            d.setdefault("used_hashes", [])
-            d.setdefault("published_files", [])
-            d.setdefault("published_map", {})
-            d.setdefault("top_insights", [])
-            d.setdefault("notes", [])
+            for key, default in [
+                ("last_run", ""),
+                ("last_publish_at", ""),
+                ("last_package_id", ""),
+                ("topic_history", []),
+                ("used_topics", []),
+                ("used_hooks", []),
+                ("used_hashes", []),
+                ("used_stock_video_ids", []),
+                ("published_files", []),
+                ("published_map", {}),
+                ("top_insights", []),
+                ("notes", []),
+            ]:
+                d.setdefault(key, default)
             if not isinstance(d["topic_history"], list):
                 d["topic_history"] = []
             if not isinstance(d["published_map"], dict):
@@ -83,6 +89,13 @@ class ApexMemory:
     def mark_run(self, package_id: str | None = None) -> None:
         with self._lock:
             self.data["last_run"] = _now()
+            if package_id:
+                self.data["last_package_id"] = package_id
+            self.save()
+
+    def mark_publish(self, package_id: str | None = None) -> None:
+        with self._lock:
+            self.data["last_publish_at"] = _now()
             if package_id:
                 self.data["last_package_id"] = package_id
             self.save()
