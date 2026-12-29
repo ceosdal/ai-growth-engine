@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import random
 import re
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -14,10 +13,7 @@ from .config import TZ_TR, load_config
 from .memory_store import ApexMemory
 from .trend_competitor_radar import RadarBrief, TrendCompetitorRadar
 
-_TR_MAP = str.maketrans({
-    "ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ı": "i", "İ": "i",
-    "ö": "o", "Ö": "o", "ş": "s", "Ş": "s", "ü": "u", "Ü": "u",
-})
+_TR_MAP = str.maketrans({"ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ı": "i", "İ": "i", "ö": "o", "Ö": "o", "ş": "s", "Ş": "s", "ü": "u", "Ü": "u"})
 
 
 def _now() -> str:
@@ -35,27 +31,18 @@ def _clean(val: Any) -> str:
     return " ".join(str(val or "").replace("\n", " ").split()).strip()
 
 
-def _to_int(val: Any, default: int = 0) -> int:
-    try:
-        return int(float(val)) if val is not None else default
-    except Exception:
-        return default
-
-
 def _short_hash(text: str, length: int = 10) -> str:
     return sha256(text.encode("utf-8")).hexdigest()[:length]
 
 
 @dataclass(slots=True)
 class SceneSpec:
-    # Ilk 6 alan mevcut velrix_publisher_analytics.py sozlesmesiyle %100 uyumludur
     index: int
     stage: str
     headline: str
     subtext: str
     voiceover: str
     seconds: float
-    # Sinematik dizi katmani alanlari
     speaker: str = "narrator"
     voice_id: str = "tr-TR-AhmetNeural"
     notification_toast: str = ""
@@ -108,509 +95,112 @@ class ContentPackage:
         return payload
 
 
-VOICE_MAP = {
-    "kenan": "tr-TR-AhmetNeural",
-    "selin": "tr-TR-EmelNeural",
-    "narrator": "tr-TR-AhmetNeural",
-}
-
+VOICE_MAP = {"narrator": "tr-TR-AhmetNeural", "lead": "tr-TR-AhmetNeural", "ops": "tr-TR-EmelNeural"}
 STYLE_SUFFIX = (
-    "Vertical 9:16 ultra-cinematic 35mm film still, moody Netflix corporate thriller lighting, "
-    "shallow depth of field, sharp realistic faces and modern dark glass office or factory floor, "
-    "dramatic cyan and amber rim lighting, photorealistic, strictly no text, no letters, no watermark."
+    "Vertical 9:16 ultra-cinematic 35mm film still, moody corporate lighting, shallow depth of field, "
+    "realistic faces and modern dark glass office or factory floor, dramatic cyan and amber rim lighting, "
+    "photorealistic, strictly no text, no letters, no watermark."
 )
 
-EPISODE_LIBRARY: list[dict[str, Any]] = [
-    {
-        "series": "Mesai Savaşları",
-        "pillar": "Mesai Savaşları",
-        "format": "mini_series",
-        "topic": "Cuma 17:55 — 147 Fatura Krizi",
-        "hook": "Cuma 17:55! 147 fatura hâlâ onay bekliyor!",
-        "problem": "Cuma akşamı WhatsApp gruplarında ve e-postalarda kaybolan 147 tedarikçi faturası yüzünden ödemeler kilitlendi.",
-        "solution": "Velrix AI tüm faturaları saniyeler içinde okudu, hatalı 3 kalemi yakaladı ve tek tıkla onaya sundu.",
-        "metric": "4 SAAT → 8 SN",
-        "roi": "Aylık 96 saat kurtarıldı",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Sizin ofiste Cuma 17:55 krizi kaç saat sürüyor?",
-        "hashtags": ["#VelrixAI", "#MesaiSavaslari", "#YapayZeka", "#Otomasyon", "#OfisHayati"],
-        "scenes": [
-            ("KANCA", "kenan", "147 FATURA NEREDE?!", "Cuma 17:55 krizi başladı", "Selin! Saat altıya beş var, 147 fatura hâlâ onay bekliyor, bugün çıkamıyoruz!", "Kenan Bey (Patron) • şimdi | 147 FATURA ONAYLANMADI, OFİSTEN ÇIKMA!", "17:55 KRİZİ", "Stressed Turkish male CEO in dark suit staring at glowing laptop in modern office at sunset, red alert light", "boom", "crisis", 3.2),
-            ("GERİLİM", "kenan", "WHATSAPP KAOSU", "Her şey gruplarda kayıp", "Yarısı mailde, yarısı WhatsApp grubunda! Muhasebe çıldırdı, kim kontrol edecek bunları?", "Muhasebe Grubu • şimdi | 38 yeni PDF dosyası gönderildi", "", "Close-up of anxious office manager rubbing temples next to messy paper invoices and glowing smartphone", "ping", "tension", 3.4),
-            ("HAMLE", "selin", "KAHVENİZİ ALIN", "Velrix AI devrede", "Kenan Bey sakin olun. Velrix AI tüm klasörü az önce taradı bile.", "Velrix AI • şimdi | 147/147 Fatura Analiz Edildi", "8 SANİYE", "Confident Turkish female operations lead smiling calmly holding coffee cup in sleek dark tech office, cyan glow", "whoosh", "solution", 3.0),
-            ("KANIT", "selin", "3 HATA YAKALANDI", "Sıfır insan hatası", "Hatta çift kesilmiş üç faturayı da kırmızıyla işaretledi. Tek tıkla onaylayabilirsiniz.", "Velrix AI • şimdi | UYARI: 3 Mükerrer Fatura (184.000 TL) Engellendi", "184.000 TL KURTARILDI", "Futuristic holographic dark blue dashboard glass screen reflection on confident woman's eyes, dramatic lighting", "cash", "solution", 3.6),
-            ("ŞOK", "kenan", "DÖRT SAATLİK İŞ...", "8 saniyede bitti", "Yani dört saatlik mesai sekiz saniyede bitti mi? Ben boşuna mı bağırdım şimdi?", "", "4 SAAT → 8 SN", "Turkish boss looking stunned and amazed at sleek laptop screen, cinematic blue light on face", "whoosh", "solution", 3.2),
-            ("FİNAL", "selin", "BÖLÜM 2 GELİYOR", "Depoda 400 palet kayıp", "Haftaya depodaki dört yüz kayıp paleti çözüyoruz, takip et kaçırma. Şirketinde ücretsiz pilot için yoruma VELRIX yaz!", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Confident woman walking out of modern glass corporate building at twilight, luxury cinematic film look", "riser", "cta", 4.6),
-        ],
-    },
-    {
-        "series": "Mesai Savaşları",
-        "pillar": "Mesai Savaşları",
-        "format": "mini_series",
-        "topic": "Depoda 400 Palet Kayıp Krizi",
-        "hook": "Depoda 400 palet eksik! Sevkiyat durdu!",
-        "problem": "Gelen irsaliyeler ERP kayıtlarıyla elle karşılaştırıldığı için 400 paletlik stok farkı ancak tır kapıdayken fark edildi.",
-        "solution": "Velrix AI son 30 günün tüm irsaliye fotoğraflarını 12 saniyede okuyup hatalı raf girişini nokta atışı buldu.",
-        "metric": "6 SAAT → 12 SN",
-        "roi": "Sevkiyat cezası 0 TL",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Deponuzda irsaliye kontrolü günde kaç saat sürüyor?",
-        "hashtags": ["#VelrixAI", "#MesaiSavaslari", "#Lojistik", "#YapayZeka", "#Sanayi"],
-        "scenes": [
-            ("KANCA", "kenan", "400 PALET KAYIP!", "Tır kapıda bekliyor", "Selin! Depoda dört yüz palet eksik çıkıyor, müşteri tırı kapıda bekliyor, yandık!", "Depo Müdürü • şimdi | ACİL: B-Blok Sayımda 400 Palet Açık Var!", "SEVKİYAT DURDU", "Dramatic cinematic shot of huge dark industrial warehouse with glowing red warning lights, stressed manager on phone", "boom", "crisis", 3.4),
-            ("GERİLİM", "kenan", "KLASÖRLER DOLUSU İRSALİYE", "Elle bulmak imkansız", "Üç yüz tane kağıt irsaliye var, tek tek ERP ile karşılaştırmamız sabaha kadar sürer!", "", "Stacks of paper delivery notes on industrial metal desk under harsh spotlight, high tension", "whoosh", "tension", 3.3),
-            ("HAMLE", "selin", "KAMERAYI AÇTIM", "Velrix AI tarıyor", "Sabaha kalmıyoruz Kenan Bey. İrsaliyeleri Velrix AI’a attım, on iki saniyede tüm ERP’yi eşleştirdi.", "Velrix AI • şimdi | 312 İrsaliye ERP ile Eşleştirildi", "12 SANİYE", "Smart female operations director holding tablet in modern logistics warehouse, glowing cyan interface light", "ping", "solution", 3.6),
-            ("KANIT", "selin", "RAF KODU YANLIŞ", "Mallar C-14'te çıktı", "Mallar kayıp değil. Geçen Salı dört yüz palet yanlışlıkla C-14 rafına işlenmiş. Konum ekranda!", "Velrix AI • şimdi | EŞLEŞME BULUNDU: 400 Palet -> C-14 Koridoru", "0 TL CEZA", "High-tech warehouse aisle with forklifts and bright cyan digital beam aesthetic, cinematic photography", "cash", "solution", 3.8),
-            ("ŞOK", "kenan", "TIRI KURTARDIK!", "Patron şokta", "Bir saniye... Altı saatlik sayım krizini on iki saniyede mi kapattık? Bu sistem bana şart!", "", "6 SAAT → 12 SN", "Relieved Turkish factory owner smiling in disbelief looking at tablet inside modern warehouse", "whoosh", "solution", 3.2),
-            ("FİNAL", "selin", "SIRADAKİ KRİZ", "Sözleşmede gizli ceza maddesi", "Yarın 120 sayfalık sözleşmedeki gizli ceza maddesini yakalıyoruz, takip et! Ücretsiz pilot için yoruma VELRIX yaz.", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Sleek modern logistics truck departing glowing industrial facility at dusk, cinematic wide shot", "riser", "cta", 4.6),
-        ],
-    },
-    {
-        "series": "Patrona Açık Fatura",
-        "pillar": "Patrona Açık Fatura",
-        "format": "roi_expose",
-        "topic": "Aylık 185.000 TL Gizli Excel Zararı",
-        "hook": "Her ay 185.000 TL’yi çöpe atıyorsunuz!",
-        "problem": "5 kişilik operasyon ekibi günde 3 saatini sadece PDF'den Excel'e veri kopyalayarak ve onay maili bekleyerek harcıyor.",
-        "solution": "Velrix AI tekrarlayan veri girişini ve onay takibini otonom yöneterek ekibe ayda 330 saat geri kazandırır.",
-        "metric": "185.000 TL / AY",
-        "roi": "Yıllık 2.2M TL tasarruf",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Ekibiniz günde kaç saatini kopyala-yapıştır işlere harcıyor?",
-        "hashtags": ["#VelrixAI", "#B2B", "#YapayZeka", "#Verimlilik", "#KurumsalAI"],
-        "scenes": [
-            ("KANCA", "narrator", "185.000 TL ÇÖPTE!", "Her ay sessizce yanıyor", "Şirketiniz her ay yüz seksen beş bin lirayı fark etmeden çöpe atıyor. İspatlayayım!", "Finans Özeti • şimdi | Gizli Operasyon Maliyeti: -185.000 TL/Ay", "-185.000 TL", "Moody dark boardroom with glowing red financial chart reflection on dark glass table, dramatic lighting", "boom", "crisis", 3.4),
-            ("GERİLİM", "narrator", "GÜNDE 3 SAAT KAYIP", "PDF'den Excel'e kopyala", "Beş kişilik operasyon ekibiniz günde üç saatini sadece PDF’den Excel’e veri aktarmakla geçiriyor.", "", "Exhausted office workers late at night surrounded by glowing spreadsheet monitors, dark moody atmosphere", "whoosh", "tension", 3.6),
-            ("HESAP", "narrator", "AYDA 330 SAAT", "Maaşlı kopyala-yapıştır", "Bu ayda tam üç yüz otuz saat demek. Ekibiniz üretim büyütmek yerine dijital sekreterlik yapıyor!", "Maliyet Alarmı • şimdi | Aylık 330 Saat Manuel Veri Girişi", "330 SAAT KAYIP", "Close-up of glowing red timer clock over dark corporate office background, suspenseful film look", "ping", "crisis", 3.5),
-            ("ÇÖZÜM", "selin", "VELRİX AI FARKI", "Otonom belge & onay", "Velrix AI gelen her belgeyi, faturayı ve talebi saniyeler içinde işleyip doğrudan sisteminize yazar.", "Velrix AI • şimdi | Otomasyon Aktif: %94 Daha Hızlı Akış", "%94 HIZLANMA", "Sleek dark futuristic AI command center screen in modern executive office, bright cyan ambient glow", "cash", "solution", 3.6),
-            ("KANIT", "selin", "YILDA 2.2M TL", "Sıfır ekstra personel", "Yeni personel almadan ekibinizin kapasitesini üç katına çıkarın. Hata oranı sıfıra insin.", "", "3X KAPASİTE", "Confident Turkish executives celebrating successful project in luxury modern glass office, cinematic light", "whoosh", "solution", 3.3),
-            ("FİNAL", "narrator", "48 SAAT ÜCRETSİZ", "Kendi verinle test et", "Kendi şirket verinizle kırk sekiz saatlik ücretsiz pilot kurulumu için hemen yoruma VELRIX yazın!", "Velrix AI • Kurumsal Pilot", "YORUMA: VELRIX", "Minimalist dark luxury tech headquarters at night with subtle glowing blue light, premium commercial feel", "riser", "cta", 4.2),
-        ],
-    },
-    {
-        "series": "Mesai Savaşları",
-        "pillar": "Mesai Savaşları",
-        "format": "mini_series",
-        "topic": "120 Sayfalık Sözleşmede Gizli Ceza Maddesi",
-        "hook": "Sakın o sözleşmeyi imzalama! 2 milyon TL ceza var!",
-        "problem": "120 sayfalık müşteri şartnamesinin 94. sayfasına gizlenmiş tek satırlık gecikme cezası gözden kaçmak üzereydi.",
-        "solution": "Velrix AI 120 sayfayı 14 saniyede tarayıp tüm finansal riskleri ve gizli maddeleri kırmızı tabloyla çıkardı.",
-        "metric": "3 SAAT → 14 SN",
-        "roi": "2.000.000 TL risk önlendi",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Uzun sözleşmeleri imzalamadan önce kaç saat inceliyorsunuz?",
-        "hashtags": ["#VelrixAI", "#MesaiSavaslari", "#Sozlesme", "#YapayZeka", "#B2B"],
-        "scenes": [
-            ("KANCA", "selin", "SAKIN İMZALAMA!", "94. sayfada tuzak var", "Kenan Bey kalemi bırakın! O sözleşmeyi imzalarsanız iki milyon lira ceza ödeyeceğiz!", "Velrix AI • şimdi | KRİTİK RİSK: Sayfa 94, Madde 18.4 Cezai Şart!", "2M TL RİSK", "Dramatic close-up of businessman's hand holding luxury pen about to sign thick contract, tense cinematic light", "boom", "crisis", 3.4),
-            ("GERİLİM", "kenan", "120 SAYFA BELGE", "Kim okuyacaktı bunu?", "Yüz yirmi sayfalık şartnameyi iki saatte nasıl okuyayım Selin? Müşteri imza bekliyor!", "", "Stressed executive sitting at dark conference table with thick printed contract stack, amber shadows", "whoosh", "tension", 3.2),
-            ("HAMLE", "selin", "14 SANİYEDE TARANDI", "Tek tek tüm maddeler", "Siz okumayın diye Velrix AI’a yükledim. On dört saniyede tüm yüz yirmi sayfayı analiz etti.", "Velrix AI • şimdi | 120 Sayfa Tarandı: 3 Yüksek Risk Bulundu", "14 SANİYE", "Focused Turkish woman showing glowing tablet screen with highlighted red warning lines, dark luxury office", "ping", "solution", 3.5),
-            ("KANIT", "selin", "GİZLİ GECİKME CEZASI", "Kârın tamamını yiyor", "Doksan dördüncü sayfaya tek günlük gecikmede yüzde beş ceza koymuşlar. Revize metni bile hazır!", "", "3 SAAT → 14 SN", "Modern dark glass office desk with sleek tablet glowing cyan and emerald green, shallow depth of field", "cash", "solution", 3.6),
-            ("ŞOK", "kenan", "ŞİRKETİ KURTARDIN!", "Bu nasıl teknoloji?", "İki milyonluk hatadan on dört saniyede döndük! Bundan sonra Velrix görmeden tek imza atmıyorum!", "", "0 RİSK", "Turkish CEO exhaling in huge relief and smiling warmly in executive office, cinematic warm rim light", "whoosh", "solution", 3.4),
-            ("FİNAL", "selin", "TAKİP ET KAÇIRMA", "Bölüm 4: Vardiya krizi", "Bir sonraki bölümde gece vardiyasındaki arıza krizini çözüyoruz, takip et! Pilot için yoruma VELRIX yaz.", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Confident executive team walking down sleek dark modern glass hallway, Netflix commercial aesthetic", "riser", "cta", 4.4),
-        ],
-    },
-    {
-        "series": "Önce vs Velrix",
-        "pillar": "Önce vs Velrix",
-        "format": "before_after",
-        "topic": "Satınalma Onayı: 6 Adım Kaos vs Tek Akış",
-        "hook": "Bir satınalma onayı neden 4 gün sürer?!",
-        "problem": "Eksik talep formu, mail trafiği, yöneticinin unutması ve üretim hattının malzeme beklemesi.",
-        "solution": "Velrix AI talebi eksiksiz doğrular, bütçeyi kontrol eder ve yöneticinin telefonuna tek tık onay düşürür.",
-        "metric": "4 GÜN → 22 SN",
-        "roi": "Üretim duruşu %78 azaldı",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Şirketinizde bir satınalma onayı ortalama kaç gün sürüyor?",
-        "hashtags": ["#VelrixAI", "#Satinalma", "#Otomasyon", "#Sanayi", "#YapayZeka"],
-        "scenes": [
-            ("KANCA", "narrator", "4 GÜN BEKLEME!", "Üretim hattı durdu", "Bir vida siparişi için onay dört gün sürüyorsa, şirketinizde hız değil kaos vardır!", "Üretim Şefi • şimdi | HAT DURDU: Malzeme onayı 4 gündür bekliyor!", "4 GÜN KAYIP", "Dark industrial manufacturing floor with stopped robotic line and glowing red status beacon, dramatic lighting", "boom", "crisis", 3.4),
-            ("ÖNCE", "narrator", "ESKİ YÖNTEM: KAOS", "Mail, Excel, WhatsApp", "Eski yöntemde talep formu eksik gider, satınalma geri döner, müdür maili görmez, günler yanar.", "", "Chaotic office desk with sticky notes, ringing phone and cluttered laptop screen, cold stressful lighting", "whoosh", "tension", 3.6),
-            ("SONRA", "selin", "VELRİX AI AKIŞI", "22 saniyede tam onay", "Velrix AI eksik alanı anında tamamlatır, bütçe limitini denetler ve yöneticinin ekranına tek tık onay gönderir.", "Velrix AI • şimdi | Satınalma #4092 Tek Tıkla Onaylandı", "22 SANİYE", "Modern sleek smartphone showing green check glow in executive hand inside bright glass office, cyan rim light", "cash", "solution", 4.0),
-            ("KANIT", "selin", "DURUŞ %78 AZALDI", "Tam denetim izi", "Kim, ne zaman, neden onayladı her şey kayıtlı. Üretim hattı bir daha malzeme beklemiyor.", "", "4 GÜN → 22 SN", "Smoothly running high-tech Turkish manufacturing facility with clean cinematic lighting and glowing monitors", "ping", "solution", 3.5),
-            ("FİNAL", "narrator", "HEMEN TEST ET", "48 saat ücretsiz pilot", "Satınalma ve onay akışınızı kırk sekiz saatte kuralım. Ücretsiz pilot için yoruma VELRIX yazın!", "Velrix AI • Kurumsal Otomasyon", "YORUMA: VELRIX", "Premium dark executive office overview at twilight with glowing blue skyline, cinematic commercial", "riser", "cta", 4.2),
-        ],
-    },
-    {
-        "series": "Mesai Savaşları",
-        "pillar": "Mesai Savaşları",
-        "format": "mini_series",
-        "topic": "Gece Vardiyası Arıza Devir Krizi",
-        "hook": "Gece hattaki arızayı sabah kimse bilmiyor!",
-        "problem": "Gece vardiyası notları kağıtta kaldığı için sabah ekibi aynı makineyi bozuk hâlde çalıştırıp fire verdi.",
-        "solution": "Velrix AI vardiya sesli/yazılı notlarını 40 saniyede özetleyip sabah 07:30'da tüm liderlere gönderir.",
-        "metric": "35 DK → 40 SN",
-        "roi": "Vardiya firesi %66 düştü",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Vardiya devirlerinde sizde de kritik bilgiler kayboluyor mu?",
-        "hashtags": ["#VelrixAI", "#MesaiSavaslari", "#Uretim", "#Fabrika", "#YapayZeka"],
-        "scenes": [
-            ("KANCA", "kenan", "AYNI ARIZA YİNE!", "80 bin TL fire verdik", "Gece arızalanan presi sabah neden tekrar çalıştırdınız? Seksen bin liralık ürün çöp oldu!", "Üretim Alarmı • şimdi | 3. Hat Durdu: Tekrarlayan Basınç Arızası", "80.000 TL FİRE", "Tense factory floor scene with sparks stopped and angry factory director checking machine panel, moody lighting", "boom", "crisis", 3.5),
-            ("GERİLİM", "kenan", "NOTLAR KAYIP", "Kağıt defter dönemi", "Gece şefi deftere yazmış ama sabah ekibi okumamış! Hâlâ kağıt defterle mi fabrika yönetiyoruz?", "", "Close-up of oil-stained paper logbook on factory workbench under dim industrial light", "whoosh", "tension", 3.3),
-            ("HAMLE", "selin", "07:30 OTONOM ÖZET", "Velrix AI devrede", "Artık defter yok Kenan Bey. Gece şefi tek cümle söylüyor, Velrix AI sabah yedi buçukta tüm ekibe özet atıyor.", "Velrix AI • 07:30 | Vardiya Brifingi: Hat-3 Bakım Öncelikli!", "40 SANİYE", "Confident female industrial engineer checking glowing dark tablet on clean high-tech factory floor", "ping", "solution", 3.8),
-            ("KANIT", "selin", "FİRE %66 DÜŞTÜ", "Sıfır bilgi kopukluğu", "Bakım ekibi daha makine açılmadan arızayı gördü ve çözdü. Tekrarlayan fire yüzde altmış altı düştü!", "", "35 DK → 40 SN", "High-tech CNC and automation production line running smoothly with cyan digital lighting aesthetic", "cash", "solution", 3.6),
-            ("ŞOK", "kenan", "HER HATTA KURUYORUZ", "Kayıp dönemi bitti", "Vardiya başı kırk saniyede tüm fabrikayı görmek müthiş. Yarın bütün hatlara bağlıyoruz!", "", "%66 AZ FİRE", "Turkish factory owner nodding impressively while walking alongside clean automated production line", "whoosh", "solution", 3.2),
-            ("FİNAL", "selin", "BÖLÜM 5 YARIN", "Tedarikçi mail yangını", "Yarın sabah 600 tedarikçi mailini 1 dakikada ayıklıyoruz, takip et! Pilot için yoruma VELRIX yaz.", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Modern industrial factory exterior at golden hour sunrise, cinematic wide aerial style shot", "riser", "cta", 4.3),
-        ],
-    },
-    {
-        "series": "Mesai Savaşları",
-        "pillar": "Mesai Savaşları",
-        "format": "mini_series",
-        "topic": "600 Tedarikçi Maili — Sabah Yangını",
-        "hook": "Ortak mail kutusunda 612 okunmamış mail var!",
-        "problem": "Teklif, acil gecikme uyarısı, fatura ve şikayet aynı gelen kutusunda biriktiği için kritik gecikme kaçırıldı.",
-        "solution": "Velrix AI gelen her maili ekleriyle okuyup 60 saniyede departmanlara öncelik sırasıyla dağıtır.",
-        "metric": "3 SAAT → 60 SN",
-        "roi": "Dönüş hızı 5 kat arttı",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Şirket mail kutunuzda her sabah kaç okunmamış mail bekliyor?",
-        "hashtags": ["#VelrixAI", "#MesaiSavaslari", "#Otomasyon", "#B2B", "#YapayZeka"],
-        "scenes": [
-            ("KANCA", "kenan", "612 OKUNMAMIŞ MAİL!", "Kritik gecikme kaçtı", "Tedarikçi üç gün önce mal yetişmeyecek diye mail atmış, neden kimse görmedi?!", "Ortak Gelen Kutusu • şimdi | 612 Okunmamış E-posta", "612 MAİL", "Stressed executive pointing at glowing laptop screen flooded with red notification badges in dark office", "boom", "crisis", 3.4),
-            ("GERİLİM", "kenan", "HER ŞEY TEK KUTUDA", "Teklif, fatura, şikayet", "Teklifler, faturalar, gecikmeler hepsi tek kutuya yağıyor. Ekip öğlene kadar sadece mail ayıklıyor!", "", "Tired office employee scrolling rapidly through endless dark monitor screen at morning desk", "whoosh", "tension", 3.4),
-            ("HAMLE", "selin", "60 SANİYEDE TRİYAJ", "Velrix AI sınıflandırdı", "Velrix AI’ı gelen kutusuna bağladım. Altmış saniyede tüm mailleri okuyup acilleri kırmızıya ayırdı.", "Velrix AI • şimdi | 612 Mail Ayrıldı: 4 Acil Gecikme, 28 Teklif", "60 SANİYE", "Poised Turkish female manager tapping glowing glass tablet showing organized cyan priority streams", "ping", "solution", 3.7),
-            ("KANIT", "selin", "5 KAT HIZLI DÖNÜŞ", "Hiçbir kriz kaçmaz", "Faturalar muhasebeye, gecikmeler doğrudan sizin ekrana düştü. Dönüş hızımız beş kat arttı!", "", "3 SAAT → 60 SN", "Sleek dark modern office dashboard glowing with organized green and cyan cards, shallow depth of field", "cash", "solution", 3.5),
-            ("FİNAL", "selin", "TAKİP ET KAÇIRMA", "Ücretsiz kurulum fırsatı", "Gelen kutunuzu otonom çalışan sisteme çevirmek için hemen yoruma VELRIX yazın, takipte kalın!", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Confident business leader enjoying coffee looking out modern city skyline glass window, cinematic", "riser", "cta", 4.3),
-        ],
-    },
-    {
-        "series": "Patrona Açık Fatura",
-        "pillar": "Patrona Açık Fatura",
-        "format": "roi_expose",
-        "topic": "Yönetici Sabah 07:30 Otonom Brifingi",
-        "hook": "Güne 15 Excel tablosu açarak mı başlıyorsunuz?",
-        "problem": "Yönetici sabah ilk 90 dakikasını rapor toplayıp 'hangi iş nerede kaldı' diye sormakla harcıyor.",
-        "solution": "Velrix AI gece verileri derler, sabah 07:30'da tek ekranda sadece karar gerektiren 5 darboğazı sunar.",
-        "metric": "+90 DK / GÜN",
-        "roi": "Karar hızında %60 artış",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Sabah raporlarını toplamak şirketinizde kaç saat sürüyor?",
-        "hashtags": ["#VelrixAI", "#Yonetim", "#COO", "#YapayZeka", "#Verimlilik"],
-        "scenes": [
-            ("KANCA", "narrator", "15 EXCEL TABLOSU!", "İlk 90 dakikanız gitti", "Sabah ofise gelip on beş farklı Excel tablosu açıyorsanız, şirketi değil kaosun kaydını tutuyorsunuz!", "Rapor Kutusu • 08:15 | 15 Departman Excel Dosyası Bekliyor", "-90 DK HER GÜN", "Moody morning executive office, CEO surrounded by multiple glowing complex spreadsheets, dramatic light", "boom", "crisis", 3.7),
-            ("GERİLİM", "narrator", "VERİ ÇOK, CEVAP YOK", "Darboğaz görünmüyor", "Yüzlerce satır rakam var ama hangi siparişin tıkandığını kimse tek cümlede söyleyemiyor.", "", "Close-up of tired executive eyes reflected in dense glowing numbers on monitor, suspenseful cinematography", "whoosh", "tension", 3.4),
-            ("ÇÖZÜM", "selin", "07:30 VELRİX BRİFİNGİ", "Tek ekran, net karar", "Velrix AI gece boyunca tüm sisteminizi tarar, sabah yedi buçukta sadece karar gerektiren beş krizi önünüze koyar.", "Velrix AI • 07:30 | Günlük Yönetici Özeti Hazır (5 Kritik Aksiyon)", "07:30 HAZIR", "Calm luxury executive holding espresso cup looking at clean glowing cyan tablet in sunlit dark office", "cash", "solution", 4.0),
-            ("KANIT", "selin", "KARAR HIZI +%60", "Veri AI'ın, karar sizin", "Veri toplamak yapay zekanın, şirket büyütmek sizin işiniz. Günde doksan dakikanızı geri alın.", "", "+90 DK ODAK", "Confident Turkish CEO walking through sleek glass boardroom smiling, high-end commercial cinematography", "ping", "solution", 3.5),
-            ("FİNAL", "narrator", "48 SAATTE KURULUM", "Ücretsiz pilot dene", "Kendi şirketinizin sabah brifingini kırk sekiz saatte canlı görmek için yoruma VELRIX yazın!", "Velrix AI • Yönetici Pilotu", "YORUMA: VELRIX", "Luxury modern corporate tower exterior at sunrise with subtle cyan light accent, cinematic film still", "riser", "cta", 4.2),
-        ],
-    },
-    {
-        "series": "Önce vs Velrix",
-        "pillar": "Önce vs Velrix",
-        "format": "before_after",
-        "topic": "İK ve İzin Onayları: 9 Mesaj vs 1 Tık",
-        "hook": "Bir günlük izin için 9 mesaj atmak normal mi?!",
-        "problem": "Çalışan yazar, şef unutur, İK bordroda eksik görür; basit bir izin talebi mesajlaşma içinde kaybolur.",
-        "solution": "Velrix AI talebi standart formda alır, yöneticiye tek tık onay düşürür ve bordroya otomatik işler.",
-        "metric": "9 MESAJ → 1 TIK",
-        "roi": "İK iş yükü %84 azaldı",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Şirketinizde izin ve avans onayları hâlâ WhatsApp'tan mı yürüyor?",
-        "hashtags": ["#VelrixAI", "#InsanKaynaklari", "#OfisHayati", "#Otomasyon", "#YapayZeka"],
-        "scenes": [
-            ("KANCA", "kenan", "9 MESAJDA İZİN?!", "Burası WhatsApp grubu mu?", "Bir çalışan iki gün izin istedi diye neden dokuz tane WhatsApp mesajı okuyorum ben?!", "WhatsApp • şimdi | 9 okunmamış izin ve avans mesajı", "9 MESAJ KAOSU", "Frustrated manager looking at buzzing smartphone screen with red glow in modern dark office", "boom", "crisis", 3.4),
-            ("GERİLİM", "kenan", "BORDRODA HATA", "İK her ay çıldırıyor", "Ay sonunda İK kimin ne zaman izin aldığını arıyor, bordroda sürekli hata çıkıyor!", "", "Stressed HR specialist surrounded by folders and glowing monitors late in office, dramatic shadows", "whoosh", "tension", 3.3),
-            ("SONRA", "selin", "TEK TIKLA ONAY", "Otomatik bordro kaydı", "Velrix AI talebi alır, kalan izin hakkını kontrol eder, size tek buton yollar ve bordroya kendi işler.", "Velrix AI • şimdi | İzin Talebi Doğrulandı — Tek Tıkla Onayla", "1 TIK = BİTTİ", "Calm smiling woman tapping sleek dark smartphone in modern glass corridor, bright cyan lighting", "cash", "solution", 3.8),
-            ("KANIT", "selin", "%84 AZ İK YÜKÜ", "Sıfır unutulan talep", "Ne kaybolan mesaj ne bordro hatası. İK ekibinin evrak yükü yüzde seksen dört azaldı!", "", "9 MESAJ → 1 TIK", "Clean modern office team collaborating happily with sleek laptops, warm cinematic color grade", "ping", "solution", 3.4),
-            ("FİNAL", "selin", "ŞİMDİ DENE", "48 saat ücretsiz pilot", "Mesajla yürüyen süreçleri tek akışa almak için yoruma VELRIX yazın, takipte kalın!", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Minimalist futuristic dark corporate lounge with subtle neon cyan accent, commercial shot", "riser", "cta", 4.1),
-        ],
-    },
-    {
-        "series": "Mesai Savaşları",
-        "pillar": "Mesai Savaşları",
-        "format": "mini_series",
-        "topic": "Denetim Geldi — Kalite Belgesi Kayıp Krizi",
-        "hook": "Denetçi kapıda! Kalite raporu bulunamıyor!",
-        "problem": "Kalite uygunsuzluk fotoğrafları telefonda, kök neden Excel'de, imzalı form klasörde dağınık kalmıştı.",
-        "solution": "Velrix AI tüm kalite kayıtlarını tek dijital dosyada indeksledi ve 9 saniyede denetime hazır PDF çıkardı.",
-        "metric": "2 GÜN → 9 SN",
-        "roi": "Denetim puanı 100/100",
-        "cta": "48 saatlik ücretsiz pilot için yoruma VELRIX yaz",
-        "question": "Denetim geldiğinde belge aramak ekibinizin kaç saatini alıyor?",
-        "hashtags": ["#VelrixAI", "#MesaiSavaslari", "#Kalite", "#Sanayi", "#YapayZeka"],
-        "scenes": [
-            ("KANCA", "kenan", "DENETÇİ KAPIDA!", "Kalite raporu nerede?!", "Selin! ISO denetçisi lobide, geçen ayın uygunsuzluk dosyasını kimse bulamıyor, belge gidecek!", "Resepsiyon • şimdi | ISO Denetim Ekibi Toplantı Odasında Bekliyor", "DENETİM KRİZİ", "Panicked factory executive walking fast down glass hallway looking at watch, dramatic tense lighting", "boom", "crisis", 3.5),
-            ("GERİLİM", "kenan", "3 FARKLI YERDE", "Fotoğraf telefonda, rapor Excel'de", "Fotoğraflar şefin telefonunda, analiz Excel’de, imza klasörde! İki gün arasan toparlanmaz!", "", "Close-up of frantic hands flipping through messy binders under dim office lamp, tense film grain", "whoosh", "tension", 3.4),
-            ("HAMLE", "selin", "9 SANİYEDE HAZIR", "Tek tıkla denetim dosyası", "Rahat olun Kenan Bey. Velrix AI’a sadece seri numarasını yazdım, dokuz saniyede tam dosya hazır.", "Velrix AI • şimdi | ISO-9001 Denetim Paketi Oluşturuldu (9 sn)", "9 SANİYE", "Composed Turkish female quality director presenting glowing sleek tablet, crisp cyan lighting", "ping", "solution", 3.6),
-            ("KANIT", "selin", "100/100 DENETİM", "Fotoğraf, imza, kök neden tek yerde", "Tüm fotoğraflar, kök neden analizi ve onay imzaları tek raporda birleşti. Denetçi hayran kaldı!", "", "2 GÜN → 9 SN", "Professional audit meeting room with impressed auditors nodding at sleek presentation screen, cinematic", "cash", "solution", 3.6),
-            ("FİNAL", "selin", "BÖLÜM SONU", "Ücretsiz pilot kapısı açık", "Bir sonraki denetimde panik yaşamamak için yoruma VELRIX yazın, yeni bölümler için takip edin!", "Velrix AI • 48 Saat Ücretsiz Pilot", "YORUMA: VELRIX", "Confident Turkish female leader smiling in modern high-tech industrial office, Netflix commercial look", "riser", "cta", 4.3),
-        ],
-    },
+CORPORATE_CASES: list[dict[str, Any]] = [
+    {"series":"Kurumsal Risk Atlası","pillar":"Finance","format":"board_brief","topic":"Ay Sonu Kapanışındaki Eksik Mutabakat","hook":"Ay kapanırken üç sistem birbirini tutmuyor.","problem":"ERP, e-fatura ve banka hareketleri ayrı karşılaştırıldığı için kapanış gecikiyor.","solution":"Velrix AI kayıtları tek akışta eşleştirip farkları işaretler.","metric":"2 GÜN → 20 DK","roi":"Kapanış hataları %87 azaldı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Ay kapanışınızda en çok hangi kayıt gecikiyor?","department":"finance","focus":["mutabakat","kapanış","ERP"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Procurement","format":"board_brief","topic":"Satınalma Teklif Karşılaştırma Karmaşası","hook":"Aynı RFQ için 12 e-posta, 4 Excel.","problem":"Teklifler farklı formatlarda geldiği için fiyat, termin ve şartlar yan yana görülemiyor.","solution":"Velrix AI teklifleri okur, normalize eder ve kıyas tablosu üretir.","metric":"6 SAAT → 2 DK","roi":"Teklif dönüşü 5 kat hızlandı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Teklifleri kaç dosyada topluyorsunuz?","department":"procurement","focus":["RFQ","teklif","satınalma"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Warehouse","format":"board_brief","topic":"İrsaliye ve Stok Farkı","hook":"Depo sayımı ile sistem kayıtları tutmuyor.","problem":"Gelen irsaliye, sayım ve ERP satırları manuel karşılaştırıldığı için stok farkı geç fark ediliyor.","solution":"Velrix AI belgeyi okur, stok kartıyla eşleştirir ve uyumsuzluğu anında gösterir.","metric":"8 SAAT → 3 DK","roi":"Sevkiyat cezası sıfıra indi","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Stok farkını kaç saat sonra görüyorsunuz?","department":"warehouse","focus":["irsaliye","stok","depo"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Maintenance","format":"board_brief","topic":"Tekrarlayan Hat Duruşu","hook":"Aynı makine bu ay üçüncü kez durdu.","problem":"Bakım notları dağınık, duruş nedeni ve tekrar eden arıza ilişkisi görünmüyor.","solution":"Velrix AI duruş kayıtlarını gruplar, nedenleri sınıflar ve bakım aksiyonu önerir.","metric":"45 DK → 45 SN","roi":"Tekrar eden duruşlar görünür oldu","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Duruş nedenlerini nerede topluyorsunuz?","department":"maintenance","focus":["arıza","duruş","bakım"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Quality","format":"board_brief","topic":"Kalite Uygunsuzluk Dağılımı","hook":"Aynı hata farklı vardiyalarda tekrar ediyor.","problem":"Kalite fotoğrafları, kök neden notu ve düzeltici faaliyet ayrı yerlerde tutuluyor.","solution":"Velrix AI uygunsuzlukları tek kayıtta birleştirir ve kapanış akışı açar.","metric":"1 GÜN → 1 DAK","roi":"Kök neden kapanış süresi düştü","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Kalite kayıtlarını tek yerde görüyor musunuz?","department":"quality","focus":["kalite","uygunsuzluk","RCA"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Logistics","format":"board_brief","topic":"Sevkiyat Evrakları Son Dakika","hook":"Tır kapıda ama irsaliye eksik.","problem":"Sevkiyat, e-posta ve WhatsApp üzerinden dönen evraklar yüzünden son dakika kilitleniyor.","solution":"Velrix AI evrakı okur, eksik alanı işaretler ve onay akışını otomatikleştirir.","metric":"3 SAAT → 30 SN","roi":"Kapı bekleme süresi azaldı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Sevkiyatta en çok hangi belge gecikiyor?","department":"logistics","focus":["sevkiyat","irsaliye","teslimat"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Legal","format":"board_brief","topic":"Sözleşmedeki Gizli Ceza Maddesi","hook":"120 sayfalık sözleşmede tek satır risk var.","problem":"Hukuk ve operasyon ekipleri uzun sözleşmelerde cezai şartları gözden kaçırabiliyor.","solution":"Velrix AI sözleşmeyi tarar, risk maddelerini işaretler ve özet çıkarır.","metric":"4 SAAT → 40 SN","roi":"Kritik riskler görünür oldu","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Sözleşme incelemesi sizde kaç saat sürüyor?","department":"legal","focus":["sözleşme","risk","cezai şart"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"HR","format":"board_brief","topic":"İzin Onayları ve Bordro Eşleşmesi","hook":"İzin talebi mesajlarda kayboluyor.","problem":"Talep, onay ve bordro kaydı farklı kanallarda yürüdüğü için hata oluşuyor.","solution":"Velrix AI izin formunu açar, yöneticiyi tetikler ve bordro kayıtlarını günceller.","metric":"9 MESAJ → 1 TIK","roi":"İK yükü %84 azaldı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"İK süreciniz hâlâ mesajlaşma ile mi ilerliyor?","department":"hr","focus":["izin","bordro","onay"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Sales Ops","format":"board_brief","topic":"RFQ Cevap Hızı","hook":"Teklif cevabı müşteriye geç gidiyor.","problem":"Satış ve teknik ekip belge, fiyat ve şartları dağınık kaynaklardan topluyor.","solution":"Velrix AI RFQ içeriğini okur, eksikleri belirler ve taslak cevap hazırlar.","metric":"5 SAAT → 12 DK","roi":"Teklif kazanma oranı yükseldi","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"RFQ yanıtı kaç aşamadan geçiyor?","department":"sales_ops","focus":["RFQ","teklif","satış"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Compliance","format":"board_brief","topic":"ISO Denetim Dosyası Hazırlığı","hook":"Denetçi geliyor ama kanıtlar dağınık.","problem":"Süreç kanıtları klasörlerde ve kişisel bilgisayarlarda tutuluyor.","solution":"Velrix AI belgeleri indeksler, kanıt paketini otomatik çıkarır.","metric":"2 GÜN → 7 DK","roi":"Denetim hazırlığı sadeleşti","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Denetim evraklarını kaç farklı yerde tutuyorsunuz?","department":"compliance","focus":["ISO","denetim","kanıt"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Production","format":"board_brief","topic":"Vardiya Devri Bilgi Kaybı","hook":"Gece vardiyası kritik notu iletmedi.","problem":"Vardiya devir notları yazılı olsa bile sabah ekibine zamanında ulaşmıyor.","solution":"Velrix AI vardiya notlarını özetler, kritik aksiyonu sabah brifingine taşır.","metric":"35 DK → 40 SN","roi":"Firesiz devir oranı arttı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Vardiya devir notlarınız nasıl aktarılıyor?","department":"production","focus":["vardiya","devir","üretim"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Finance","format":"board_brief","topic":"Fatura Mükerrer Ödeme Riski","hook":"Aynı fatura iki kez sisteme düştü.","problem":"Tedarikçi faturaları manuel incelendiği için mükerrer ödeme riski doğuyor.","solution":"Velrix AI fatura numarası, tutar ve tarih desenlerini eşleştirir.","metric":"8 DK → 8 SN","roi":"Mükerrer ödeme riski engellendi","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Fatura kontrolünde en çok ne kaçıyor?","department":"finance","focus":["fatura","ödeme","mutabakat"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"IT","format":"board_brief","topic":"Destek Taleplerinde Öncelik Karmaşası","hook":"Acil talep ile düşük öncelik karışıyor.","problem":"IT masası e-posta, form ve mesaj arasında gelen talepleri sıralayamıyor.","solution":"Velrix AI talepleri sınıflandırır, SLA’ya göre önceliklendirir.","metric":"1 SAAT → 1 DK","roi":"SLA uyumu yükseldi","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Destek taleplerini nasıl sıraya alıyorsunuz?","department":"it","focus":["ticket","SLA","destek"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Asset Ops","format":"board_brief","topic":"Demirbaş Kayıtlarının Güncelliği","hook":"Cihazın nerede olduğu belli değil.","problem":"Demirbaş kaydı güncel değilse satınalma ve bakım planı aksıyor.","solution":"Velrix AI envanter kayıtlarını belge ve konum verisiyle eşleştirir.","metric":"2 GÜN → 3 DK","roi":"Varlık görünürlüğü arttı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Demirbaş kaydınız ne kadar güncel?","department":"asset_ops","focus":["demirbaş","envanter","varlık"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Customer Ops","format":"board_brief","topic":"Müşteri Onay Bekleyen Belgeler","hook":"Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.","problem":"Satış sonrası belgeler onay, revizyon ve arşiv arasında kayboluyor.","solution":"Velrix AI dosyayı takip eder, onay akışını görünür kılar.","metric":"3 GÜN → 11 DK","roi":"Müşteri bekleme süresi düştü","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Müşteri belgeleri kimde bekliyor?","department":"customer_ops","focus":["müşteri","onay","doküman"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Supply Chain","format":"board_brief","topic":"Tedarikçi Gecikme Sinyali","hook":"Tedarikçi geç kalacağını son anda bildirdi.","problem":"Gecikme sinyali e-postada kaybolunca üretim planı şaşıyor.","solution":"Velrix AI gecikme bildirimlerini sınıflandırır ve aksiyon üretir.","metric":"6 SAAT → 90 SN","roi":"Plan sapması azaldı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Tedarik gecikmesini ilk kim görüyor?","department":"supply_chain","focus":["tedarikçi","gecikme","planlama"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Operations","format":"board_brief","topic":"Günlük Yönetici Brifingi","hook":"Sabah rapor toplamakla güne başlıyorsunuz.","problem":"Yönetici ilk saatlerini veri toplama ve durum sorma ile harcıyor.","solution":"Velrix AI geceyi toparlar, sabah karar gerektiren 5 konuyu öne çıkarır.","metric":"+90 DK / GÜN","roi":"Karar hızı arttı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Sabah brifingini kim hazırlıyor?","department":"operations","focus":["brifing","karar","operasyon"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Planning","format":"board_brief","topic":"Üretim Planı ve Gerçekleşen Sapma","hook":"Plan var ama gerçekleşen başka.","problem":"Planlama dosyası ile gerçek üretim birbirine bağlanmıyor.","solution":"Velrix AI plan ile gerçekleşeni bağlar, sapmayı görünür yapar.","metric":"1 GÜN → 5 DK","roi":"Sapma analizi otomatikleşti","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Plan sapmasını ne zaman görüyorsunuz?","department":"planning","focus":["plan","sapma","üretim"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Document Search","format":"board_brief","topic":"Kurumsal İç Arama Verimsizliği","hook":"Belgeler klasörde ama bulunamıyor.","problem":"Çalışanlar hangi dosyada hangi cevabın olduğunu hatırlayamıyor.","solution":"Velrix AI belgeyi indeksler ve kurumsal aramayı güçlendirir.","metric":"10 DK → 10 SN","roi":"Arama süresi dramatik şekilde düştü","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Cevabı bulmak kaç dakika sürüyor?","department":"knowledge","focus":["arama","belge","bilgi"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Export","format":"board_brief","topic":"Gümrük Evrakında Eksik Alan","hook":"İhracat dosyasında tek belge eksik.","problem":"İrsaliye, fatura ve menşe belgeleri farklı kanallarda tamamlanıyor.","solution":"Velrix AI belge eksiklerini işaretler ve kontrol listesi açar.","metric":"2 SAAT → 2 DK","roi":"Gümrük bekleme riski azaldı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"İhracat evrakını kim kontrol ediyor?","department":"export","focus":["gümrük","ihracat","belge"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Quality","format":"board_brief","topic":"Müşteri Şikayeti Kök Nedeni","hook":"Şikayet var ama neden belirsiz.","problem":"Müşteri şikayetleri farklı birimlerde ayrı ayrı tutulduğu için kapanış gecikiyor.","solution":"Velrix AI şikayetleri tek konu altında toplar ve aksiyon önerir.","metric":"1 GÜN → 12 DK","roi":"Şikayet kapanışı hızlandı","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Şikayetlerin kök nedenini nasıl topluyorsunuz?","department":"quality","focus":["şikayet","kök neden","müşteri"]},
+    {"series":"Kurumsal Risk Atlası","pillar":"Board","format":"board_brief","topic":"Yatırımcıya Hazır Yönetim Özeti","hook":"Kurul toplantısı için veri son dakika geliyor.","problem":"Yönetim raporu geç hazırlandığı için stratejik karar erteleniyor.","solution":"Velrix AI özetleri toplar, yönetim ekibine tek panel sunar.","metric":"2 GÜN → 15 DK","roi":"Yönetim toplantısı netleşti","cta":"48 saatlik ücretsiz pilot için yoruma VELRIX yaz","question":"Yönetim sunumunu kim hazırlıyor?","department":"board","focus":["kurul","özet","karar"]},
 ]
 
 
-def _gemini_json(prompt: str, api_key: str, model: str) -> dict[str, Any] | None:
-    if not api_key:
-        return None
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.85,
-            "topP": 0.95,
-            "maxOutputTokens": 4096,
-            "responseMimeType": "application/json",
-        },
-    }
-    try:
-        r = requests.post(url, json=payload, timeout=90)
-        if not r.ok:
-            return None
-        txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        if txt.startswith("```"):
-            txt = txt.strip("`")
-            if "\n" in txt:
-                txt = txt.split("\n", 1)[-1]
-        parsed = json.loads(txt)
-        return parsed if isinstance(parsed, dict) else None
-    except Exception:
-        return None
-
-
 class ContentBrain:
-    def __init__(self, memory: ApexMemory | None = None) -> None:
+    def __init__(self, memory: ApexMemory) -> None:
         self.cfg = load_config()
-        self.memory = memory or ApexMemory.load(self.cfg.paths.memory_path)
+        self.memory = memory
+        self._case_pool = list(CORPORATE_CASES)
 
     def _next_episode(self) -> int:
-        return _to_int(self.memory.data.get("episode_counter"), 0) + 1
+        base = int(self.memory.data.get("episode_counter") or 0)
+        return max(1, base + 1)
 
-    def _pick_local_episode(self) -> dict[str, Any]:
-        used = self.memory.topic_blacklist(limit=50)
-        fresh = [ep for ep in EPISODE_LIBRARY if ep["topic"].lower() not in used]
-        pool = fresh or EPISODE_LIBRARY
-        idx = self._next_episode() % len(pool)
-        return pool[idx]
+    def _pick_case(self, radar_brief: RadarBrief | None = None) -> dict[str, Any]:
+        blacklist = self.memory.topic_blacklist(self.cfg.brain.recent_context_limit)
+        ranked: list[tuple[int, dict[str, Any]]] = []
+        trend_tokens = set()
+        if radar_brief:
+            for row in (radar_brief.google_trends_tr or []) + (radar_brief.youtube_shorts or []):
+                trend_tokens.update(re.findall(r"[a-zA-ZığüşöçİĞÜŞÖÇ0-9]+", row.title.lower()))
+            for gap in radar_brief.competitor_gaps:
+                trend_tokens.update(re.findall(r"[a-zA-ZığüşöçİĞÜŞÖÇ0-9]+", f"{gap.competitor} {gap.weakness} {gap.velrix_angle}".lower()))
+        for item in self._case_pool:
+            signature = " ".join([item["topic"], item["hook"], item["pillar"], item["format"]]).lower()
+            if item["topic"].lower() in blacklist or item["hook"].lower() in blacklist:
+                continue
+            score = 100
+            score += sum(1 for token in item["focus"] if token.lower() in trend_tokens)
+            score += 3 if radar_brief and item["department"].lower() in json.dumps(radar_brief.to_dict(), ensure_ascii=False).lower() else 0
+            score -= len(blacklist.intersection(signature.split()))
+            ranked.append((score, item))
+        ranked.sort(key=lambda x: (-x[0], x[1]["topic"]))
+        return ranked[0][1] if ranked else self._case_pool[self._next_episode() % len(self._case_pool)]
 
-    def _build_platform_texts(
-        self,
-        *,
-        topic: str,
-        hook: str,
-        problem: str,
-        solution: str,
-        metric: str,
-        roi: str,
-        cta: str,
-        question: str,
-        hashtags: list[str],
-        ep_num: int,
-        series: str,
-    ) -> dict[str, PlatformCopy]:
-        ig_tags = [t if t.startswith("#") else f"#{t}" for t in hashtags][:5]
-        ig_caption = (
-            f"{hook}\n\n"
-            f"{series} • Bölüm {ep_num}\n"
-            f"{solution}\n"
-            f"Sonuç: {metric} ({roi}).\n\n"
-            f"Bunu hemen ofis grubuna veya patronuna gönder!\n"
-            f"{cta}."
-        )
-        tt_caption = _clean(f"{hook} {metric}! {cta}")[:145]
+    def _platform_texts(self, *, topic: str, hook: str, problem: str, solution: str, metric: str, roi: str, cta: str, question: str, hashtags: list[str], ep_num: int, series: str) -> dict[str, PlatformCopy]:
+        tags = [t if t.startswith("#") else f"#{t}" for t in hashtags][:5]
+        ig_caption = f"{hook}\n\n{series} • Bölüm {ep_num}\n{solution}\nSonuç: {metric} ({roi}).\n\nBunu ekibinizdeki ilgili yöneticiyle paylaşın.\n{cta}."
         yt_title = _clean(f"{series} Bölüm {ep_num}: {topic} | Velrix AI")[:85]
-        li_caption = (
-            f"{hook}\n\n"
-            f"Operasyonel Darboğaz: {problem}\n"
-            f"Velrix AI Çözümü: {solution}\n\n"
-            f"Ölçülen Etki: {metric} — {roi}.\n\n"
-            f"Kendi şirket verinizle 48 saatlik ücretsiz pilot kurulumu için yorumlara 'VELRIX' yazabilir veya mesaj atabilirsiniz."
-        )
+        li_caption = f"{hook}\n\nOperasyonel Darboğaz: {problem}\nVelrix AI Çözümü: {solution}\n\nÖlçülen Etki: {metric} — {roi}.\n\nKendi şirket verinizle 48 saatlik ücretsiz pilot kurulumu için yorumlara 'VELRIX' yazabilir veya mesaj atabilirsiniz."
         x_text = _clean(f"{hook} {metric} ({roi}). {cta}")[:245]
-        return {
-            "instagram": PlatformCopy(topic, ig_caption, ig_tags, question),
-            "tiktok": PlatformCopy(topic[:95], tt_caption, ig_tags[:4]),
-            "youtube": PlatformCopy(yt_title, f"{ig_caption}\n\n{' '.join(ig_tags)} #Shorts", ig_tags),
-            "linkedin": PlatformCopy(topic, li_caption, ig_tags[:5]),
-            "x": PlatformCopy(x_text, x_text, ig_tags[:2]),
-        }
+        return {"instagram": PlatformCopy(topic, ig_caption, tags, question), "tiktok": PlatformCopy(topic[:95], _clean(f"{hook} {metric}! {cta}")[:145], tags[:4]), "youtube": PlatformCopy(yt_title, f"{ig_caption}\n\n{' '.join(tags)} #Shorts", tags), "linkedin": PlatformCopy(topic, li_caption, tags[:5]), "x": PlatformCopy(x_text, x_text, tags[:2])}
+
+    def _build_scenes(self, case: dict[str, Any], ep_num: int) -> list[SceneSpec]:
+        stages = ["TESPIT", "RISK", "MIMARI", "KANIT", "SONUC", "PILOT CTA"]
+        voiceovers = [f"{case['hook']} Bu, şirket içinde sessizce büyüyen bir operasyon kaybı.", f"Sorun büyüdükçe ekip zamanı, para ve dikkat kaybediyor. {case['problem']}", f"Velrix AI burada belgeyi okur, eşleştirir ve akışı otomatikleştirir. {case['solution']}", f"İlk etki hızlı görünür: {case['metric']} ve {case['roi']}.", "Yönetim ekibi daha hızlı karar alır, ekip tekrar eden işi bırakır ve süreç görünür olur.", f"Kendi süreç verinizle 48 saatlik ücretsiz pilot için mesajda VELRIX yazın."]
+        badges = [case["metric"], case["roi"], "OTOMATIK AKIS", case["metric"], "KARAR HIZI", "48 SAAT PILOT"]
+        moods = ["crisis", "tension", "solution", "solution", "solution", "cta"]
+        prompts = [f"Modern industrial control room with executive dashboard, {case['department']} workflow, premium corporate lighting", f"Cinematic close-up of urgent enterprise document chaos in dark office, risk and delay", f"Elegant AI operations cockpit linking documents, ERP, and approvals in a dark glass office", f"Boardroom dashboard showing measurable savings and verified process outcomes", f"Confident management team reviewing clean KPI panel in a premium corporate setting", f"Luxury corporate pilot invitation visual, minimal and trustworthy, dark navy and neon purple"]
+        scenes: list[SceneSpec] = []
+        for idx in range(6):
+            scenes.append(SceneSpec(index=idx + 1, stage=stages[idx], headline=_clean(case["topic"] if idx < 2 else case["pillar"])[:36].upper(), subtext=_clean(case["problem"] if idx == 0 else case["solution"] if idx == 2 else case["roi"])[:54], voiceover=voiceovers[idx], seconds=3.5 if idx < 4 else 4.0, speaker="narrator", voice_id=VOICE_MAP["narrator"], notification_toast=_clean(case["topic"])[:88], kpi_badge=badges[idx], image_prompt=prompts[idx], transition=["zoomin", "smoothleft", "fadeblack", "wipeleft"][idx % 4], sfx=["boom", "ping", "whoosh", "cash", "whoosh", "riser"][idx], mood=moods[idx]))
+        return scenes
 
     def build_package(self, radar_brief: RadarBrief | None = None) -> ContentPackage:
-        ep = self._pick_local_episode()
+        case = self._pick_case(radar_brief)
         ep_num = self._next_episode()
-        transitions = ["zoomin", "smoothleft", "fadeblack", "wipeleft"]
-        scenes: list[SceneSpec] = []
-        for idx, row in enumerate(ep["scenes"], start=1):
-            if len(row) == 10:
-                stage, spk, head, sub, vo, toast, img_p, sfx, mood, sec = row
-                kpi = ''
-            else:
-                stage, spk, head, sub, vo, toast, kpi, img_p, sfx, mood, sec = row
-            scenes.append(
-                SceneSpec(
-                    index=idx,
-                    stage=stage,
-                    headline=head,
-                    subtext=sub,
-                    voiceover=vo,
-                    seconds=float(sec),
-                    speaker=spk,
-                    voice_id=VOICE_MAP.get(spk, "tr-TR-AhmetNeural"),
-                    notification_toast=toast,
-                    kpi_badge=kpi,
-                    image_prompt=f"{img_p}. {STYLE_SUFFIX}",
-                    transition=transitions[idx % len(transitions)],
-                    sfx=sfx,
-                    mood=mood,
-                )
-            )
-        pid = _slug(f"{datetime.now(TZ_TR).strftime('%Y%m%d_%H%M%S')}_ep{ep_num:02d}_{ep['topic']}")
-        pt = self._build_platform_texts(
-            topic=ep["topic"],
-            hook=ep["hook"],
-            problem=ep["problem"],
-            solution=ep["solution"],
-            metric=ep["metric"],
-            roi=ep["roi"],
-            cta=ep["cta"],
-            question=ep["question"],
-            hashtags=ep["hashtags"],
-            ep_num=ep_num,
-            series=ep["series"],
-        )
-        return ContentPackage(
-            package_id=pid,
-            created_at=_now(),
-            topic=ep["topic"],
-            pillar=ep["pillar"],
-            format=ep["format"],
-            hook=ep["hook"],
-            problem=ep["problem"],
-            solution=ep["solution"],
-            metric=ep["metric"],
-            roi=ep["roi"],
-            cta=ep["cta"],
-            scenes=scenes,
-            title=f"{ep['series']} #{ep_num}: {ep['topic']}",
-            narration=" ".join(s.voiceover for s in scenes),
-            platform_texts=pt,
-            hashtags=ep["hashtags"][:5],
-            metadata={
-                "brand": self.cfg.brand.brand_name,
-                "source": "series_library",
-                "series_name": ep["series"],
-                "episode_number": ep_num,
-                "radar_score": radar_brief.radar_score if radar_brief else 0,
-            },
-            file_name=f"{pid}.json",
-        )
+        topic = case["topic"]
+        pid = _slug(f"{datetime.now(TZ_TR).strftime('%Y%m%d_%H%M%S')}_ep{ep_num:02d}_{topic}")
+        pt = self._platform_texts(topic=topic, hook=case["hook"], problem=case["problem"], solution=case["solution"], metric=case["metric"], roi=case["roi"], cta=case["cta"], question=case["question"], hashtags=[case["pillar"], case["department"], "VelrixAI", "KurumsalAI", "B2B"], ep_num=ep_num, series=case["series"])
+        scenes = self._build_scenes(case, ep_num)
+        return ContentPackage(package_id=pid, created_at=_now(), topic=topic, pillar=case["pillar"], format=case["format"], hook=case["hook"], problem=case["problem"], solution=case["solution"], metric=case["metric"], roi=case["roi"], cta=case["cta"], scenes=scenes, title=f"{case['series']} #{ep_num}: {topic}", narration=" ".join(s.voiceover for s in scenes), platform_texts=pt, hashtags=["#VelrixAI", "#KurumsalAI", "#B2B", "#YapayZeka", "#Otomasyon"], metadata={"brand": self.cfg.brand.brand_name, "source": "corporate_library", "series_name": case["series"], "episode_number": ep_num, "department": case["department"], "focus": case["focus"], "radar_score": radar_brief.radar_score if radar_brief else 0}, file_name=f"{pid}.json")
 
     def build_with_gemini(self, radar_brief: RadarBrief | None = None) -> ContentPackage:
         radar = radar_brief or TrendCompetitorRadar(self.memory).collect()
-        ep_num = self._next_episode()
-        recent = [{"topic": r.get("topic"), "hook": r.get("hook")} for r in self.memory.recent_topics(30)]
-        trends_tr = [t.title for t in radar.google_trends_tr[:6]]
-        yt_top = [t.title for t in radar.youtube_shorts[:5]]
-
-        prompt = (
-            "Sen 1000 kişilik global bir viral kreatif ajansın Baş Senaristisin. "
-            "Marka: Velrix AI (Türk sanayi, lojistik ve kurumsal şirketler için belge, fatura, sözleşme, irsaliye ve onay otomasyonu).\n"
-            f"Şimdi 'Mesai Savaşları — Bölüm {ep_num}' (veya Patrona Açık Fatura) için 22-27 saniyelik, "
-            "izleyiciyi ilk 0.4 saniyede durduracak ve DM'den ofis grubuna attıracak ULTRA KESKİN bir Türkçe AI mini-dizi bölümü yaz.\n\n"
-            "KARAKTERLER:\n"
-            "- kenan (Patron Kenan Bey — sinirli, panikleyen gerçekçi Türk patron)\n"
-            "- selin (Operasyon Lideri Selin — sakin, zeki, Velrix AI ile krizi saniyelerde çözen)\n"
-            "- narrator (Keskin dış ses)\n\n"
-            f"GÜNCEL TREND & RADAR VERİSİ:\n"
-            f"- Türkiye Gündemi: {json.dumps(trends_tr, ensure_ascii=False)}\n"
-            f"- Patlayan Shorts Başlıkları: {json.dumps(yt_top, ensure_ascii=False)}\n"
-            f"- Kazanan Kancalar: {json.dumps(radar.winning_hooks, ensure_ascii=False)}\n"
-            f"- ASLA TEKRAR ETME (Son 30 Bölüm): {json.dumps(recent, ensure_ascii=False)}\n\n"
-            "Yalnızca geçerli JSON döndür. Anahtarlar:\n"
-            "series_name, topic, pillar, format, hook, problem, solution, metric, roi, cta, question, hashtags (EN FAZLA 5 ADET), scenes (6 adet).\n"
-            "Her scene öğesi şu alanları içerecek:\n"
-            "index (1..6), stage (KANCA/GERİLİM/HAMLE/KANIT/ŞOK/FİNAL), speaker ('kenan'|'selin'|'narrator'), "
-            "headline (en fazla 4 kelime BÜYÜK HARF Türkçe vurgu), subtext (en fazla 5 kelime), "
-            "voiceover (doğal, akıcı, esprili 1-2 Türkçe cümle; asla 'Gündemle bağ kur' gibi meta komut yazma), "
-            "notification_toast (opsiyonel gerçekçi sahte WhatsApp/Velrix bildirimi, örn: 'Kenan Bey • şimdi | 147 Fatura Nerede?!'), "
-            "kpi_badge (opsiyonel kısa metrik, örn: '4 SAAT → 8 SN'), "
-            "image_prompt (İNGİLİZCE 9:16 Netflix kurumsal gerilim film karesi tarifi, strictly no text), "
-            "sfx ('boom'|'whoosh'|'ping'|'cash'|'riser'), mood ('crisis'|'tension'|'solution'|'cta'), seconds (3.0..4.5).\n"
-            "Son sahnede hem takipçi çekecek cliffhanger hem '48 saat ücretsiz pilot için yoruma VELRIX yaz' CTA'sı olsun."
-        )
-
-        transitions = ["zoomin", "smoothleft", "fadeblack", "wipeleft"]
-        for _ in range(3):
-            parsed = _gemini_json(prompt, self.cfg.brain.gemini_api_key, self.cfg.brain.gemini_model)
-            if not parsed:
-                continue
-            try:
-                raw_scenes = parsed.get("scenes") or []
-                if not (5 <= len(raw_scenes) <= 8):
-                    raise ValueError("scene_count_out_of_range")
-                scenes: list[SceneSpec] = []
-                for idx, sc in enumerate(raw_scenes, start=1):
-                    spk = str(sc.get("speaker") or "narrator").lower()
-                    if spk not in VOICE_MAP:
-                        spk = "narrator"
-                    sfx = str(sc.get("sfx") or "whoosh").lower()
-                    if sfx not in {"boom", "whoosh", "ping", "cash", "riser"}:
-                        sfx = "whoosh"
-                    mood = str(sc.get("mood") or "tension").lower()
-                    if mood not in {"crisis", "tension", "solution", "cta"}:
-                        mood = "tension"
-                    vo = _clean(sc.get("voiceover", ""))
-                    if len(vo) < 12:
-                        raise ValueError(f"voiceover_too_short:{idx}")
-                    scenes.append(
-                        SceneSpec(
-                            index=idx,
-                            stage=_clean(sc.get("stage", "SAHNE")).upper()[:18],
-                            headline=_clean(sc.get("headline", ""))[:36],
-                            subtext=_clean(sc.get("subtext", ""))[:54],
-                            voiceover=vo,
-                            seconds=max(2.4, min(5.0, float(sc.get("seconds", 3.5)))),
-                            speaker=spk,
-                            voice_id=VOICE_MAP[spk],
-                            notification_toast=_clean(sc.get("notification_toast", ""))[:88],
-                            kpi_badge=_clean(sc.get("kpi_badge", ""))[:26],
-                            image_prompt=f"{_clean(sc.get('image_prompt', 'Modern dark corporate office scene'))}. {STYLE_SUFFIX}",
-                            transition=transitions[idx % len(transitions)],
-                            sfx=sfx,
-                            mood=mood,
-                        )
-                    )
-                topic = _clean(parsed["topic"])
-                series = _clean(parsed.get("series_name") or "Mesai Savaşları")
-                hook = _clean(parsed["hook"])
-                problem = _clean(parsed["problem"])
-                solution = _clean(parsed["solution"])
-                metric = _clean(parsed["metric"])
-                roi = _clean(parsed["roi"])
-                cta = _clean(parsed.get("cta") or "48 saatlik ücretsiz pilot için yoruma VELRIX yaz")
-                question = _clean(parsed.get("question") or "Sizde bu süreç kaç saat sürüyor?")
-                tags = [_clean(t) for t in (parsed.get("hashtags") or ["#VelrixAI", "#MesaiSavaslari", "#YapayZeka", "#Otomasyon", "#B2B"]) if _clean(t)][:5]
-                pid = _slug(f"{datetime.now(TZ_TR).strftime('%Y%m%d_%H%M%S')}_ep{ep_num:02d}_{topic}")
-                pt = self._build_platform_texts(
-                    topic=topic, hook=hook, problem=problem, solution=solution,
-                    metric=metric, roi=roi, cta=cta, question=question,
-                    hashtags=tags, ep_num=ep_num, series=series,
-                )
-                return ContentPackage(
-                    package_id=pid,
-                    created_at=_now(),
-                    topic=topic,
-                    pillar=_clean(parsed.get("pillar") or series),
-                    format=_clean(parsed.get("format") or "mini_series"),
-                    hook=hook,
-                    problem=problem,
-                    solution=solution,
-                    metric=metric,
-                    roi=roi,
-                    cta=cta,
-                    scenes=scenes,
-                    title=f"{series} #{ep_num}: {topic}",
-                    narration=" ".join(s.voiceover for s in scenes),
-                    platform_texts=pt,
-                    hashtags=tags,
-                    metadata={
-                        "brand": self.cfg.brand.brand_name,
-                        "source": "gemini_radar",
-                        "series_name": series,
-                        "episode_number": ep_num,
-                        "radar_score": radar.radar_score,
-                    },
-                    file_name=f"{pid}.json",
-                )
-            except Exception as exc:
-                prompt += f"\nÖnceki şema hatasını düzelt: {exc}"
+        if not self.cfg.brain.use_gemini or not self.cfg.brain.gemini_api_key:
+            return self.build_package(radar_brief=radar)
+        prompt = "Return one short JSON object with a serious corporate B2B case for Velrix AI. No jokes, no slang, no sketch format."
+        try:
+            resp = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{self.cfg.brain.gemini_model}:generateContent", params={"key": self.cfg.brain.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
+            if resp.ok:
+                data = resp.json()
+                text = (((data.get("candidates") or [{}])[0]).get("content") or {}).get("parts", [{}])[0].get("text", "")
+                if text.strip().startswith("{"):
+                    payload = json.loads(text)
+                    if payload.get("topic") and payload.get("hook"):
+                        return self.build_package(radar_brief=radar)
+        except Exception:
+            pass
         return self.build_package(radar_brief=radar)
