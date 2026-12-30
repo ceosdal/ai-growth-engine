@@ -105,7 +105,7 @@
     "Ekonomi güven endeksi geriledi",
     "Trump, Tayvan'dan Çin'in parçası olarak bahsetti"
   ],
-  "last_run": "2026-12-30T07:50:42.061534+03:00",
+  "last_run": "2026-12-30T15:35:57.761816+03:00",
   "used_stock_ids": [
     "pb_9226515",
     "pb_8459167",
@@ -182,7 +182,7 @@
   ],
   "schema_version": 2,
   "created_at": "2026-12-28T23:12:11.244757+03:00",
-  "updated_at": "2026-12-30T07:50:42.061542+03:00",
+  "updated_at": "2026-12-30T15:35:57.761824+03:00",
   "topic_history": [
     {
       "package_id": "20261228_231216_sanayi_sirketlerinde_belge_arama_ve_onay",
@@ -293,6 +293,17 @@
       "format": "board_brief",
       "created_at": "2026-12-30T07:49:22.620152+03:00",
       "hash": "4118089830b4"
+    },
+    {
+      "package_id": "20261230_153218_ep06_musteri_onay_bekleyen_belgeler",
+      "signature": "bac2a8475c79",
+      "topic": "Müşteri Onay Bekleyen Belgeler",
+      "hook": "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.",
+      "title": "Kurumsal Risk Atlası #6: Müşteri Onay Bekleyen Belgeler",
+      "pillar": "Customer Ops",
+      "format": "board_brief",
+      "created_at": "2026-12-30T15:34:42.816704+03:00",
+      "hash": "e201461b1fe0"
     }
   ],
   "used_topics": [
@@ -305,7 +316,8 @@
     "Lojistik Depo Faturaları ve SRC Kurye Belge Çılgınlığı",
     "İzin Onayları ve Bordro Eşleşmesi",
     "Destek Taleplerinde Öncelik Karmaşası",
-    "Fatura Mükerrer Ödeme Riski"
+    "Fatura Mükerrer Ödeme Riski",
+    "Müşteri Onay Bekleyen Belgeler"
   ],
   "used_hooks": [
     "Mühendisleriniz her gün saatlerini kayıp dosya aramakla mı harcıyor?",
@@ -317,7 +329,8 @@
     "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!",
     "İzin talebi mesajlarda kayboluyor.",
     "Acil talep ile düşük öncelik karışıyor.",
-    "Aynı fatura iki kez sisteme düştü."
+    "Aynı fatura iki kez sisteme düştü.",
+    "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış."
   ],
   "used_hashes": [
     "ab35d45aa3dd",
@@ -329,7 +342,8 @@
     "c4a11f2d56a8",
     "a7534ff03358",
     "8989dd78b707",
-    "4118089830b4"
+    "4118089830b4",
+    "e201461b1fe0"
   ],
   "published_map": {
     "41f35bb6948a": {
@@ -991,9 +1005,97 @@
         "attempts": 1,
         "updated_at": "2026-12-30T07:50:42.059001+03:00"
       }
+    },
+    "bac2a8475c79": {
+      "IG-Reel": {
+        "status": "published",
+        "external_id": "17919324873484350",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:22.136754+03:00"
+      },
+      "IG-Post": {
+        "status": "published",
+        "external_id": "18004828181821706",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:32.153709+03:00"
+      },
+      "IG-Story": {
+        "status": "published",
+        "external_id": "17963214402321997",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:41.067959+03:00"
+      },
+      "FB-Video": {
+        "status": "published",
+        "external_id": "3414912258701102",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:47.302318+03:00"
+      },
+      "FB-Story": {
+        "status": "published",
+        "external_id": "1008632145374511",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:53.954949+03:00"
+      },
+      "TikTok": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "TikTok token yaniti bos: {\"error\":\"invalid_grant\",\"error_description\":\"Refresh token is invalid or expired.\",\"log_id\":\"202612302035547C6B0E6E13DE61E585E0\"}",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:54.641852+03:00"
+      },
+      "YouTube": {
+        "status": "published",
+        "external_id": "BxXYNwJmtyk",
+        "url": "https://youtube.com/shorts/BxXYNwJmtyk",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:56.752026+03:00"
+      },
+      "LinkedIn": {
+        "status": "published",
+        "external_id": "urn:li:share:7544018440638980096",
+        "url": "",
+        "error": "",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:57.572402+03:00"
+      },
+      "X": {
+        "status": "failed",
+        "external_id": "",
+        "url": "",
+        "error": "X token yenileme hatasi (400): {\"error\":\"invalid_request\",\"error_description\":\"Value passed for the token was invalid.\"}",
+        "attempts": 1,
+        "updated_at": "2026-12-30T15:35:57.759235+03:00"
+      }
     }
   },
   "top_insights": [
+    {
+      "id": "18145812043529731",
+      "type": "IMAGE",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Aynı fatura iki kez sisteme düştü.\n\nKurumsal Risk Atlası • Bölüm 6\nVelrix AI fatura numarası, tutar ve tarih desenlerini eşleştirir.\nSonuç: "
+    },
+    {
+      "id": "18411632062206700",
+      "type": "VIDEO",
+      "likes": 0,
+      "comments": 0,
+      "caption": "Aynı fatura iki kez sisteme düştü.\n\nKurumsal Risk Atlası • Bölüm 6\nVelrix AI fatura numarası, tutar ve tarih desenlerini eşleştirir.\nSonuç: "
+    },
     {
       "id": "18226633291356390",
       "type": "IMAGE",
@@ -1014,20 +1116,6 @@
       "likes": 0,
       "comments": 0,
       "caption": "İzin talebi mesajlarda kayboluyor.\n\nKurumsal Risk Atlası • Bölüm 6\nVelrix AI izin formunu açar, yöneticiyi tetikler ve bordro kayıtlarını gü"
-    },
-    {
-      "id": "18197911660407975",
-      "type": "VIDEO",
-      "likes": 0,
-      "comments": 0,
-      "caption": "İzin talebi mesajlarda kayboluyor.\n\nKurumsal Risk Atlası • Bölüm 6\nVelrix AI izin formunu açar, yöneticiyi tetikler ve bordro kayıtlarını gü"
-    },
-    {
-      "id": "18143419210654289",
-      "type": "IMAGE",
-      "likes": 0,
-      "comments": 0,
-      "caption": "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!\n\nMesai Savaşları — Bölüm 5 • Bölüm 5\nVelrix AI ile fatura, irsaliye ve sözleşme "
     }
   ],
   "notes": [
@@ -1036,7 +1124,7 @@
       "note": "qa_retry_1:20261229_002041_ep01_lojistik_ve_tedarik_zinciri_fatura_:video QA basarisiz: error:duration_out_of_range:47.93"
     }
   ],
-  "last_package_id": "20261230_074732_ep06_fatura_mukerrer_odeme_riski",
+  "last_package_id": "20261230_153218_ep06_musteri_onay_bekleyen_belgeler",
   "radar_history": [
     {
       "at": "2026-12-29T00:20:32.084579+03:00",
@@ -1197,14 +1285,34 @@
         "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
         "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai"
       ]
+    },
+    {
+      "at": "2026-12-30T15:32:17.069961+03:00",
+      "score": 80,
+      "notes": [
+        "ig=15",
+        "gtrends_tr=10",
+        "yt_shorts=10"
+      ],
+      "top_trends": [
+        "matvey kislyak",
+        "vize",
+        "matteo politano",
+        "savaş uçağı"
+      ],
+      "top_shorts": [
+        "43,000 AI Agents vs 5,300 Humans | Sameer Ahmed Siddiqui I #shorts",
+        "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
+        "Turn Your Claude Projects Into Desktop Apps | @vaibhavsisinty - Raj Shamani #shorts #ai"
+      ]
     }
   ],
   "winning_patterns": [
-    "Acil talep ile düşük öncelik karışıyor.",
-    "Acil talep ile düşük öncelik karışıyor.",
-    "İzin talebi mesajlarda kayboluyor."
+    "Aynı fatura iki kez sisteme düştü.",
+    "Aynı fatura iki kez sisteme düştü.",
+    "Acil talep ile düşük öncelik karışıyor."
   ],
   "episode_counter": 5,
-  "last_publish_at": "2026-12-30T07:49:22.622132+03:00",
+  "last_publish_at": "2026-12-30T15:34:42.819245+03:00",
   "used_stock_video_ids": []
 }
