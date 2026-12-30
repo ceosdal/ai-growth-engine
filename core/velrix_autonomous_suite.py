@@ -119,7 +119,7 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    mem = ApexMemory()
+    mem = ApexMemory(Path("data/apex_memory.json"))
     data = mem.data if hasattr(mem, "data") else {}
     published_keys: set[str] = set(data.get("remotion_published_keys", []))
     used_titles: set[str] = set(data.get("remotion_used_titles", []))
