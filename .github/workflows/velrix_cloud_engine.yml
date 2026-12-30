@@ -87,7 +87,7 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Telegram Raporu Gonder
-        if: always() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        if: false
         env:
           JOB_STATUS: ${{ job.status }}
           ENGINE_RESULT: ${{ steps.engine.outputs.result }}
