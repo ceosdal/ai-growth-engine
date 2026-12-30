@@ -1,0 +1,110 @@
+[
+  {
+    "type": "story",
+    "time": "08:30",
+    "file": "out/2026-12-30/s01_teklif_karsilastirma.png",
+    "caption": "Tedarikçi tekliflerini hızla karşılaştırın."
+  },
+  {
+    "type": "story",
+    "time": "09:00",
+    "file": "out/2026-12-30/s02_arge_rag_arama.png",
+    "caption": "Ar-Ge belgelerinizde akıllı arama yapın."
+  },
+  {
+    "type": "video",
+    "time": "09:30",
+    "file": "out/2026-12-30/v1_satinalma_darbogazi.mp4",
+    "caption": "Onlarca tedarikçiden gelen farklı formatlardaki teklifleri tek ekranda birleştirip en iyisini seçmek artık saniyeler sürüyor. Velriks Ey Ay ile satın alma operasyonunuzu hızlandırın. #SatınAlma #YapayZeka #TedarikZinciri"
+  },
+  {
+    "type": "story",
+    "time": "09:30",
+    "file": "out/2026-12-30/s03_erp_fatura_entegrasyon.png",
+    "caption": "Faturaları ERP'ye otomatik işleyin."
+  },
+  {
+    "type": "story",
+    "time": "10:00",
+    "file": "out/2026-12-30/s04_kalite_kontrol_rapor.png",
+    "caption": "Kalite raporlarını otomatik taratın."
+  },
+  {
+    "type": "story",
+    "time": "10:30",
+    "file": "out/2026-12-30/s05_nakliye_irsaliye.png",
+    "caption": "Nakliye irsaliyelerini hızla kontrol edin."
+  },
+  {
+    "type": "post",
+    "time": "11:00",
+    "file": "out/2026-12-30/p1_sozlesme_tarama.png",
+    "caption": "Tedarikçi sözleşmelerindeki tazminat ve fesih maddelerini manuel incelemek büyük risk taşır. Velrix AI ile tüm sözleşmeleri tarayın, riskleri önceden görün. #Hukuk #SözleşmeYönetimi #B2B"
+  },
+  {
+    "type": "story",
+    "time": "11:00",
+    "file": "out/2026-12-30/s06_bakim_talimatlari.png",
+    "caption": "Makine kılavuzlarında hızlıca çözüm bulun."
+  },
+  {
+    "type": "video",
+    "time": "11:15",
+    "file": "out/2026-12-30/v2_irsaliye_fatura.mp4",
+    "caption": "Depoya gelen malların irsaliyesi ile kesilen e-fatura uyuşmazlıklarını yapay zeka ile anında yakalayın. Hatalı ödemelere son! #ERP #Finans #Lojistik"
+  },
+  {
+    "type": "story",
+    "time": "11:30",
+    "file": "out/2026-12-30/s07_ihale_dosyasi.png",
+    "caption": "İhale dosyalarını hızla analiz edin."
+  },
+  {
+    "type": "story",
+    "time": "12:00",
+    "file": "out/2026-12-30/s08_is_sagligi_guvenlik.png",
+    "caption": "İSG prosedürlerine anında ulaşın."
+  },
+  {
+    "type": "story",
+    "time": "12:30",
+    "file": "out/2026-12-30/s09_gida_guvenligi_analiz.png",
+    "caption": "Analiz sertifikalarını hızla onaylayın."
+  },
+  {
+    "type": "story",
+    "time": "13:00",
+    "file": "out/2026-12-30/s10_musteri_sikayet_analiz.png",
+    "caption": "Müşteri şikayetlerini hızla çözüme ulaştırın."
+  },
+  {
+    "type": "post",
+    "time": "13:30",
+    "file": "out/2026-12-30/p2_fatura_onay_sureci.png",
+    "caption": "Yönetici onaylarında yaşanan gecikmeler tedarikçilerle ilişkileri zedeler. Velrix AI kural tabanlı çok adımlı onay akışlarıyla süreci hızlandırır. #Finans #SüreçYönetimi"
+  },
+  {
+    "type": "video",
+    "time": "14:00",
+    "file": "out/2026-12-30/v3_kalite_kontrol_rag.mp4",
+    "caption": "Binlerce sayfalık ISO standartları ve geçmiş kalite raporları arasında kaybolmayın. RAG destekli arama motorumuzla aradığınızı saniyede bulun. #KaliteKontrol #ISO #Arge"
+  },
+  {
+    "type": "post",
+    "time": "15:30",
+    "file": "out/2026-12-30/p3_irsaliye_mutabakat.png",
+    "caption": "Malzeme kabul ile fatura tutarları arasındaki farkları manuel yakalamak imkansızlaşabilir. Velrix AI farkları anında raporlar. #Depo #Lojistik #Muhasebe"
+  },
+  {
+    "type": "video",
+    "time": "16:30",
+    "file": "out/2026-12-30/v4_teknik_sartname.mp4",
+    "caption": "Projelerinize gelen karmaşık teknik şartnameleri madde madde analiz edip maliyet çıkaran yapay zeka asistanı. #ProjeYönetimi #Mühendislik #İmalat"
+  },
+  {
+    "type": "video",
+    "time": "18:00",
+    "file": "out/2026-12-30/v5_vardiya_raporu.mp4",
+    "caption": "Fabrika sahasından gelen el yazısı veya dijital vardiya raporlarını tek tıkla ERP'ye işleyin. Üretim takibi artık çok kolay. #Üretim #Endüstri40 #Fabrika"
+  }
+]
