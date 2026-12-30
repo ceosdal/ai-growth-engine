@@ -121,3 +121,7 @@ jobs:
           git diff --staged --quiet || git commit -m "Auto: Velrix data sync"
           git pull --rebase origin main
           git push origin main
+
+      - name: Health & Token Guard
+        if: always()
+        run: python -m core.health_guard
