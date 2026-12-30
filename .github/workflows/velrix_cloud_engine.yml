@@ -76,12 +76,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: velrix-remotion/package-lock.json
 
       - name: Install Remotion dependencies
         working-directory: velrix-remotion
-        run: npm ci
+        run: npm install
       - name: Enginei Calistir
         id: engine
         run: |
