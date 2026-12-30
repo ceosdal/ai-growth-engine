@@ -88,15 +88,19 @@ jobs:
 
       - name: Telegram Raporu Gonder
         if: always() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          JOB_STATUS: ${{ job.status }}
+          ENGINE_RESULT: ${{ steps.engine.outputs.result }}
         run: |
-          python -c "
+          python - <<'PY'
           import os, requests
-          msg = f'🤖 Velrix Cloud Engine\nDurum: ${{ job.status }}\nSonuc: ${{ steps.engine.outputs.result }}'
+          msg = f"🤖 Velrix Cloud Engine\nDurum: {os.environ.get('JOB_STATUS', '')}\nSonuc: {os.environ.get('ENGINE_RESULT', '')}"
           requests.post(
-              f'https://api.telegram.org/bot{os.environ[\"TELEGRAM_BOT_TOKEN\"]}/sendMessage',
-              data={'chat_id': os.environ['TELEGRAM_CHAT_ID'], 'text': msg[:3800]}
+              f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
+              data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": msg[:3800]},
+              timeout=30,
           )
-          "
+          PY
 
       - name: Veri Hafizasini Kaydet
         if: always()
