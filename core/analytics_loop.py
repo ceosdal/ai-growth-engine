@@ -15,12 +15,14 @@ def _get_ig_creds() -> tuple[str, str]:
         os.getenv("IG_ACCESS_TOKEN")
         or os.getenv("INSTAGRAM_ACCESS_TOKEN")
         or os.getenv("META_ACCESS_TOKEN")
+        or os.getenv("FB_PAGE_ACCESS_TOKEN")
         or ""
     ).strip()
     user_id = (
         os.getenv("IG_USER_ID")
         or os.getenv("INSTAGRAM_USER_ID")
         or os.getenv("INSTAGRAM_BUSINESS_ID")
+        or os.getenv("IG_BUSINESS_ID")
         or ""
     ).strip()
     return token, user_id
