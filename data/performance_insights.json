@@ -1,0 +1,78 @@
+{
+  "updated_at": "2026-12-30T23:52:13.733164+03:00",
+  "analyzed_count": 15,
+  "top_hooks": [
+    "Malzeme kabul ile fatura tutarları arasındaki farkları manuel yakalamak imkansızlaşabilir. Velrix AI farkları anında raporlar. #Depo #Lojist",
+    "Yönetici onaylarında yaşanan gecikmeler tedarikçilerle ilişkileri zedeler. Velrix AI kural tabanlı çok adımlı onay akışlarıyla süreci hızlan",
+    "Tedarikçi sözleşmelerindeki tazminat ve fesih maddelerini manuel incelemek büyük risk taşır. Velrix AI ile tüm sözleşmeleri tarayın, riskler",
+    "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.",
+    "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış."
+  ],
+  "weak_hooks": [
+    "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!",
+    "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!",
+    "Grand Theft Auto oynar gibi fatura kaybediyoruz, lojistik durdu!"
+  ],
+  "top_items": [
+    {
+      "id": "18352800889261962",
+      "hook": "Malzeme kabul ile fatura tutarları arasındaki farkları manuel yakalamak imkansızlaşabilir. Velrix AI farkları anında raporlar. #Depo #Lojist",
+      "media_type": "IMAGE",
+      "timestamp": "2026-12-30T19:34:17+0000",
+      "reach": 0,
+      "saved": 0,
+      "shares": 0,
+      "comments": 0,
+      "likes": 0,
+      "score": 0.0
+    },
+    {
+      "id": "18049159331837788",
+      "hook": "Yönetici onaylarında yaşanan gecikmeler tedarikçilerle ilişkileri zedeler. Velrix AI kural tabanlı çok adımlı onay akışlarıyla süreci hızlan",
+      "media_type": "IMAGE",
+      "timestamp": "2026-12-30T19:34:00+0000",
+      "reach": 0,
+      "saved": 0,
+      "shares": 0,
+      "comments": 0,
+      "likes": 0,
+      "score": 0.0
+    },
+    {
+      "id": "18028654364947093",
+      "hook": "Tedarikçi sözleşmelerindeki tazminat ve fesih maddelerini manuel incelemek büyük risk taşır. Velrix AI ile tüm sözleşmeleri tarayın, riskler",
+      "media_type": "IMAGE",
+      "timestamp": "2026-12-30T19:32:09+0000",
+      "reach": 0,
+      "saved": 0,
+      "shares": 0,
+      "comments": 0,
+      "likes": 0,
+      "score": 0.0
+    },
+    {
+      "id": "18004828181821706",
+      "hook": "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.",
+      "media_type": "IMAGE",
+      "timestamp": "2026-12-30T12:35:28+0000",
+      "reach": 0,
+      "saved": 0,
+      "shares": 0,
+      "comments": 0,
+      "likes": 0,
+      "score": 0.0
+    },
+    {
+      "id": "17919324873484350",
+      "hook": "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.",
+      "media_type": "VIDEO",
+      "timestamp": "2026-12-30T12:35:16+0000",
+      "reach": 0,
+      "saved": 0,
+      "shares": 0,
+      "comments": 0,
+      "likes": 0,
+      "score": 0.0
+    }
+  ]
+}
