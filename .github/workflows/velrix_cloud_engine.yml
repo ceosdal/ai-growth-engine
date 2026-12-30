@@ -1,4 +1,4 @@
-name: Velrix Cloud Engine
+﻿name: Velrix Cloud Engine
 
 on:
   schedule:
@@ -73,13 +73,30 @@ jobs:
           pip install -q edge-tts requests pillow
 
       - name: Enginei Calistir
+        id: engine
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ "$MODE" = "dry_run" ]; then
-            python -m core.velrix_autonomous_suite --dry-run --json
+            OUTPUT=$(python -m core.velrix_autonomous_suite --dry-run --json)
           else
-            python -m core.velrix_autonomous_suite --publish --json
+            OUTPUT=$(python -m core.velrix_autonomous_suite --publish --json)
           fi
+          echo "$OUTPUT"
+          echo "result<<EOF" >> $GITHUB_OUTPUT
+          echo "$OUTPUT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Telegram Raporu Gonder
+        if: always() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        run: |
+          python -c "
+          import os, requests
+          msg = f'🤖 Velrix Cloud Engine\nDurum: ${{ job.status }}\nSonuc: ${{ steps.engine.outputs.result }}'
+          requests.post(
+              f'https://api.telegram.org/bot{os.environ[\"TELEGRAM_BOT_TOKEN\"]}/sendMessage',
+              data={'chat_id': os.environ['TELEGRAM_CHAT_ID'], 'text': msg[:3800]}
+          )
+          "
 
       - name: Veri Hafizasini Kaydet
         if: always()
