@@ -138,16 +138,9 @@ def main() -> int:
 
     nxt = _find_next_remotion_item(published_keys, used_titles)
     if not nxt:
-        from .auto_generator import generate_daily_reel
-        gen = generate_daily_reel(used_titles)
-        if not gen:
-            result["status"] = "auto_gen_failed"
-            print(json.dumps(result, ensure_ascii=False))
-            return 0
-        g_path, g_item, g_sig = gen
-        g_key = f"auto_{_now().strftime('%Y-%m-%d_%H%M')}_{g_path.name}"
-        nxt = (g_path, g_item, g_key, g_sig)
-        result["source"] = "auto_generated"
+        result["status"] = "no_remotion_content"
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
 
     media_path, item, key, title_sig = nxt
     item_type = str(item.get("type", "post"))
