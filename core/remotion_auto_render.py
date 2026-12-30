@@ -51,10 +51,16 @@ def _generate_props_with_gemini(used_titles: set[str], scene: str, theme: str, i
         return None
     model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip() or "gemini-2.0-flash"
     used_list = list(used_titles)[-30:]
+    try:
+        from .analytics_loop import load_insights_summary, refresh_performance_insights
+        refresh_performance_insights(limit=15)
+        insights_note = load_insights_summary()
+    except Exception:
+        insights_note = ""
     prompt = (
         "Sen Velrix AI için endüstriyel/üretim otomasyonu uzmanı ve kreatif direktörsün. "
         f"Şu sahne tipi için: '{scene}', tema: '{theme}', ikon: '{icon}' daha önce kullanılmış şu konularla "
-        f"AYNI veya ÇOK BENZER olmayan YEPYENİ bir B2B müşteri kazanım videosu tasarla: {json.dumps(used_list, ensure_ascii=False)}.\n"
+        f"AYNI veya ÇOK BENZER olmayan YEPYENİ bir B2B müşteri kazanım videosu tasarla: {json.dumps(used_list, ensure_ascii=False)}.\n{insights_note}\n"
         "SADECE geçerli JSON döndür, başka hiçbir metin ekleme:\n"
         "{\n"
         '  "badge": "KISA ROZET (örn: ÜRETİM AI)",\n'
