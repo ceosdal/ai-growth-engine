@@ -25,7 +25,7 @@ except Exception:
 CTA_FOOTER = (
     "\n\n---\n"
     "Üretim ve operasyon süreçlerinizde manuel iş yükünü azaltmak için:\n"
-    "Ücretsiz 15 dk analiz: https://velrix-ai.com\n"
+    "Ücretsiz 15 dk analiz: https://velrix-ai.tech\n"
     "Veya DM'den 'ANALİZ' yazın.\n\n"
     "#yapayzeka #otomasyon #üretim #sanayi #verimlilik #velrixai"
 )
@@ -51,7 +51,7 @@ def _build_caption(raw_caption: str, file_path: Path, item_type: str) -> str:
     base = (raw_caption or "").strip()
     if not base:
         base = file_path.stem.replace("_", " ").replace("-", " ").title()
-    if "velrix-ai.com" not in base:
+    if "velrix-ai.tech" not in base:
         base = f"{base}{CTA_FOOTER}"
     return base
 
