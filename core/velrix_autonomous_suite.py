@@ -1,8 +1,9 @@
 ﻿from __future__ import annotations
-import argparse, json, os, random, sys, time
+import argparse, hashlib, inspect, json, os, random, sys, time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from .config import TZ_TR
 from .memory_store import ApexMemory
@@ -91,17 +92,34 @@ def _find_next_remotion_item(
                 return media_path, item, key, title_sig
     return None
 
-def _upload_catbox(file_path: Path) -> str:
+def _upload_public_media(file_path: Path, item_type: str) -> str:
     assert requests is not None
+    cloud_url = os.getenv("CLOUDINARY_URL", "").strip()
+    if cloud_url.startswith("cloudinary://"):
+        parsed = urlparse(cloud_url)
+        api_key = parsed.username or ""
+        api_secret = parsed.password or ""
+        cloud_name = parsed.hostname or ""
+        if api_key and api_secret and cloud_name:
+            ts = int(time.time())
+            sig = hashlib.sha1(f"timestamp={ts}{api_secret}".encode("utf-8")).hexdigest()
+            res_type = "video" if item_type == "video" else "image"
+            with open(file_path, "rb") as f:
+                r = requests.post(
+                    f"https://api.cloudinary.com/v1_1/{cloud_name}/{res_type}/upload",
+                    data={"api_key": api_key, "timestamp": ts, "signature": sig},
+                    files={"file": f},
+                    timeout=120,
+                )
+            r.raise_for_status()
+            return str(r.json()["secure_url"])
+
+    # Fallback: tmpfiles.org
     with open(file_path, "rb") as f:
-        r = requests.post(
-            "https://catbox.moe/user/api.php",
-            data={"reqtype": "fileupload"},
-            files={"fileToUpload": f},
-            timeout=120,
-        )
+        r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=120)
     r.raise_for_status()
-    return r.text.strip()
+    url = str(r.json()["data"]["url"])
+    return url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
 
 def _wait_ig_container(base_url: str, cid: str, token: str, timeout_sec: int = 120) -> None:
     assert requests is not None
@@ -129,7 +147,7 @@ def _publish_ig(media_path: Path, item_type: str, caption: str) -> str | None:
     version = os.getenv("META_GRAPH_VERSION", "v21.0").strip()
     if not (ig_id and token and requests):
         return None
-    public_url = _upload_catbox(media_path)
+    public_url = _upload_public_media(media_path, item_type)
     base_url = f"https://graph.facebook.com/{version}"
     api = f"{base_url}/{ig_id}"
     payload: dict[str, Any] = {"access_token": token}
@@ -154,6 +172,17 @@ def _publish_ig(media_path: Path, item_type: str, caption: str) -> str | None:
     if not r2.ok:
         raise RuntimeError(f"IG publish failed ({r2.status_code}): {r2.text}")
     return str(r2.json().get("id"))
+
+def _publish_tiktok(media_path: Path, caption: str) -> str:
+    tt = TikTokPublisher()
+    title = (caption.splitlines()[0] if caption else media_path.stem)[:90]
+    tags = ["#yapayzeka", "#otomasyon", "#üretim", "#sanayi", "#velrixai"]
+    params = list(inspect.signature(tt.publish_video).parameters.values())
+    if len(params) >= 4:
+        return str(tt.publish_video(str(media_path), title, caption, tags))
+    if len(params) == 3:
+        return str(tt.publish_video(str(media_path), caption, tags))
+    return str(tt.publish_video(str(media_path), caption))
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -219,8 +248,7 @@ def main() -> int:
 
     if item_type == "video" and TikTokPublisher and os.getenv("TIKTOK_ACCESS_TOKEN", "").strip():
         try:
-            tt = TikTokPublisher()
-            result["platforms"]["tiktok"] = str(tt.publish_video(str(media_path), caption))
+            result["platforms"]["tiktok"] = _publish_tiktok(media_path, caption)
         except Exception as e:
             result["platforms"]["tiktok"] = f"error: {e}"
 
