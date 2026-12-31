@@ -55,7 +55,9 @@ jobs:
       X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
       X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
       X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
-      MIN_PUBLISH_GAP_MINUTES: 150
+      STORY_GAP_MINUTES: 60
+      VIDEO_GAP_MINUTES: 180
+      POST_GAP_MINUTES: 240
 
     steps:
       - name: Depoyu Cek
@@ -123,3 +125,4 @@ jobs:
       - name: Health & Token Guard
         if: always()
         run: python -m core.health_guard
+

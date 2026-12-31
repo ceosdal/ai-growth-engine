@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import argparse, json, os, random, sys, time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -139,7 +139,6 @@ def main() -> int:
     used_titles: set[str] = set(data.get("remotion_used_titles", []))
     gaps = _get_type_gaps()
 
-    # Hangi turlerin bekleme suresi doldu? (bagimsiz kontrol)
     ready_types = {
         t for t, gap_min in gaps.items()
         if _gap_ok(data.get(f"last_{t}_at"), gap_min)
