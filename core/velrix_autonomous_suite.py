@@ -98,10 +98,30 @@ def _upload_catbox(file_path: Path) -> str:
             "https://catbox.moe/user/api.php",
             data={"reqtype": "fileupload"},
             files={"fileToUpload": f},
-            timeout=90,
+            timeout=120,
         )
     r.raise_for_status()
     return r.text.strip()
+
+def _wait_ig_container(base_url: str, cid: str, token: str, timeout_sec: int = 120) -> None:
+    assert requests is not None
+    deadline = time.time() + timeout_sec
+    last_status = {}
+    while time.time() < deadline:
+        r = requests.get(
+            f"{base_url}/{cid}",
+            params={"fields": "status_code,status", "access_token": token},
+            timeout=30,
+        )
+        if r.ok:
+            last_status = r.json()
+            code = str(last_status.get("status_code", "")).upper()
+            if code == "FINISHED":
+                return
+            if code in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"IG media error: {last_status}")
+        time.sleep(5)
+    raise RuntimeError(f"IG media timeout ({timeout_sec}s): {last_status}")
 
 def _publish_ig(media_path: Path, item_type: str, caption: str) -> str | None:
     ig_id = os.getenv("IG_BUSINESS_ID", "").strip() or os.getenv("IG_USER_ID", "").strip()
@@ -110,7 +130,8 @@ def _publish_ig(media_path: Path, item_type: str, caption: str) -> str | None:
     if not (ig_id and token and requests):
         return None
     public_url = _upload_catbox(media_path)
-    api = f"https://graph.facebook.com/{version}/{ig_id}"
+    base_url = f"https://graph.facebook.com/{version}"
+    api = f"{base_url}/{ig_id}"
     payload: dict[str, Any] = {"access_token": token}
     if item_type == "video":
         payload.update({"media_type": "REELS", "video_url": public_url, "caption": caption})
@@ -118,12 +139,20 @@ def _publish_ig(media_path: Path, item_type: str, caption: str) -> str | None:
         payload.update({"media_type": "STORIES", "image_url": public_url})
     else:
         payload.update({"image_url": public_url, "caption": caption})
+
     r1 = requests.post(f"{api}/media", data=payload, timeout=60)
-    r1.raise_for_status()
+    if not r1.ok:
+        raise RuntimeError(f"IG create failed ({r1.status_code}): {r1.text}")
     cid = r1.json()["id"]
-    time.sleep(8 if item_type == "video" else 3)
+
+    if item_type == "video":
+        _wait_ig_container(base_url, cid, token, timeout_sec=120)
+    else:
+        time.sleep(4)
+
     r2 = requests.post(f"{api}/media_publish", data={"creation_id": cid, "access_token": token}, timeout=60)
-    r2.raise_for_status()
+    if not r2.ok:
+        raise RuntimeError(f"IG publish failed ({r2.status_code}): {r2.text}")
     return str(r2.json().get("id"))
 
 def main() -> int:
