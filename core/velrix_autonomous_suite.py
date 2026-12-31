@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 import argparse, json, os, random, sys, time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -33,6 +33,13 @@ CTA_FOOTER = (
 def _now() -> datetime:
     return datetime.now(TZ_TR)
 
+def _get_type_gaps() -> dict[str, int]:
+    return {
+        "story": int(os.getenv("STORY_GAP_MINUTES", "60")),
+        "video": int(os.getenv("VIDEO_GAP_MINUTES", "180")),
+        "post": int(os.getenv("POST_GAP_MINUTES", "240")),
+    }
+
 def _gap_ok(last_iso: str | None, min_gap_min: int) -> bool:
     if not last_iso:
         return True
@@ -40,7 +47,7 @@ def _gap_ok(last_iso: str | None, min_gap_min: int) -> bool:
         last_dt = datetime.fromisoformat(last_iso)
         if last_dt.tzinfo is None:
             last_dt = last_dt.replace(tzinfo=TZ_TR)
-        jitter = random.Random(last_iso).randint(0, 18)
+        jitter = random.Random(last_iso).randint(0, 12)
         return (_now() - last_dt) >= timedelta(minutes=min_gap_min + jitter)
     except Exception:
         return True
@@ -55,7 +62,11 @@ def _build_caption(raw_caption: str, file_path: Path, item_type: str) -> str:
         base = f"{base}{CTA_FOOTER}"
     return base
 
-def _find_next_remotion_item(published_keys: set[str], used_titles: set[str]) -> tuple[Path, dict[str, Any], str, str] | None:
+def _find_next_remotion_item(
+    published_keys: set[str],
+    used_titles: set[str],
+    allowed_types: set[str],
+) -> tuple[Path, dict[str, Any], str, str] | None:
     out_root = Path("velrix-remotion") / "out"
     if not out_root.exists():
         return None
@@ -66,6 +77,9 @@ def _find_next_remotion_item(published_keys: set[str], used_titles: set[str]) ->
         except Exception:
             continue
         for item in items:
+            item_type = str(item.get("type", "post")).lower().strip()
+            if item_type not in allowed_types:
+                continue
             key = f"{d.name}_{item.get('time','')}_{item.get('file','')}"
             title_sig = Path(str(item.get("file", ""))).stem.lower().strip()
             if key in published_keys or (title_sig and title_sig in used_titles):
@@ -123,34 +137,44 @@ def main() -> int:
     data = mem.data if hasattr(mem, "data") else {}
     published_keys: set[str] = set(data.get("remotion_published_keys", []))
     used_titles: set[str] = set(data.get("remotion_used_titles", []))
-    min_gap = int(os.getenv("MIN_PUBLISH_GAP_MINUTES", "150"))
+    gaps = _get_type_gaps()
+
+    # Hangi turlerin bekleme suresi doldu? (bagimsiz kontrol)
+    ready_types = {
+        t for t, gap_min in gaps.items()
+        if _gap_ok(data.get(f"last_{t}_at"), gap_min)
+    }
 
     result: dict[str, Any] = {
         "at": _now().isoformat(),
         "mode": "dry_run" if args.dry_run else "publish",
+        "ready_types": sorted(ready_types),
         "status": "idle",
     }
 
-    if not _gap_ok(data.get("last_publish_at"), min_gap):
+    if not ready_types:
         result["status"] = "waiting_gap"
         print(json.dumps(result, ensure_ascii=False))
         return 0
 
-    nxt = _find_next_remotion_item(published_keys, used_titles)
+    nxt = _find_next_remotion_item(published_keys, used_titles, ready_types)
     if not nxt:
-        from .remotion_auto_render import render_new_remotion_video
-        gen = render_new_remotion_video(used_titles)
-        if not gen:
-            result["status"] = "no_remotion_content"
-            print(json.dumps(result, ensure_ascii=False))
-            return 0
-        g_path, g_item, g_sig = gen
-        g_key = f"remotion_auto_{_now().strftime('%Y-%m-%d_%H%M')}_{g_path.name}"
-        nxt = (g_path, g_item, g_key, g_sig)
-        result["source"] = "remotion_cloud_render"
+        if "video" in ready_types:
+            from .remotion_auto_render import render_new_remotion_video
+            gen = render_new_remotion_video(used_titles)
+            if gen:
+                g_path, g_item, g_sig = gen
+                g_key = f"remotion_auto_{_now().strftime('%Y-%m-%d_%H%M')}_{g_path.name}"
+                nxt = (g_path, g_item, g_key, g_sig)
+                result["source"] = "remotion_cloud_render"
+
+    if not nxt:
+        result["status"] = "no_remotion_content"
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
 
     media_path, item, key, title_sig = nxt
-    item_type = str(item.get("type", "post"))
+    item_type = str(item.get("type", "post")).lower().strip()
     caption = _build_caption(str(item.get("caption", "")), media_path, item_type)
     result.update({"item": str(media_path), "type": item_type, "platforms": {}})
 
@@ -179,12 +203,14 @@ def main() -> int:
         except Exception as e:
             result["platforms"]["linkedin"] = f"error: {e}"
 
+    now_iso = _now().isoformat()
     published_keys.add(key)
     if title_sig:
         used_titles.add(title_sig)
     data["remotion_published_keys"] = sorted(published_keys)
     data["remotion_used_titles"] = sorted(used_titles)
-    data["last_publish_at"] = _now().isoformat()
+    data[f"last_{item_type}_at"] = now_iso
+    data["last_publish_at"] = now_iso
     if hasattr(mem, "save"):
         mem.save()
 
