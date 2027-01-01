@@ -10,3 +10,6 @@ output/studio_preview/
 
 remotion_studio/node_modules/
 **/node_modules/
+
+remotion-studio/node_modules/
+remotion-studio/out/
