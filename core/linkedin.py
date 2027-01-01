@@ -248,3 +248,99 @@ def publish_next_scheduled_post():
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         print(f"Webhook yaniti: {resp.status} - {resp.read().decode('utf-8', errors='ignore')}")
+
+# === VELRIX AI OTONOM LINKEDIN MOTORU ===
+import os
+import json
+import datetime
+import urllib.request
+
+# NOT: Komisyon oranlari (%5-%8), gelir modeli ve gizli ticari detaylar ASLA metinlerde yer almaz.
+# Gorsel/video icin kendi Remotion veya barindirma URL'lerini media_url alanina ekleyebilirsin.
+AUTOPILOT_POSTS = [
+    {
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "Bir üretim KOBİ’si yılda ortalama kaç saatini 'Bu sipariş nerede?' diye arayarak kaybediyor?\n\n"
+            "WhatsApp gruplarında kaybolan revizyonlar, birbirini tutmayan Excel tabloları ve kaçan terminler...\n"
+            "Sorun ekibinizin yavaş olması değil; üretim sahasıyla yönetimin aynı ekranı görmemesi.\n\n"
+            "Velrix AI ile siparişten sevkiyata her adımı tek merkezde toplayın, operasyonel kaosu bitirin.\n\n"
+            "Sizin fabrikanızda en çok zamanı hangi takip süreci alıyor? Yorumlarda konuşalım.\n\n"
+            "#ÜretimTeknolojileri #Sanayi40 #KOBİ #DijitalDönüşüm #VelrixAI"
+        ),
+    },
+    {
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "Avrupa'daki alıcı Türkiye'de güvenilir üretici arıyor ama neden sizin kapınızı çalmıyor?\n\n"
+            "Çünkü çoğu KOBİ hâlâ sadece eski referanslarla ve yıllık fuar bütçeleriyle yeni pazarlara ulaşmaya çalışıyor.\n"
+            "Oysa doğru üreticiyle doğru global talebi buluşturmak bir şans değil, veri ve güven işi.\n\n"
+            "Velrix AI yalnızca içerideki üretim operasyonunuzu hızlandırmaz; global B2B eşleştirme ağıyla "
+            "üretiminizi dünya pazarındaki doğru alıcılarla buluşturur.\n\n"
+            "İhracatta önünüzdeki en büyük engel hangisi: doğru alıcıya ulaşmak mı, süreci yönetmek mi?\n\n"
+            "#İhracat #B2B #Sanayi #Üretim #VelrixAI"
+        ),
+    },
+    {
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "Yurt dışına fuara gitmek için ciddi bütçeler harcıyorsunuz ama dönüşte elinizde aktif tek bir talep kalmıyor.\n\n"
+            "Kartvizit toplama devri kapandı. Artık global karar vericiler, teknik kapasitesi net ve "
+            "sürecini şeffaf yöneten üreticilerle doğrudan eşleşmek istiyor.\n\n"
+            "Velrix AI ile hem içerideki termin güvenilirliğinizi artırın hem de doğrudan ihracat taleplerine bağlanın.\n\n"
+            "Sizce bugün bir üretici için hangisi daha kritik: fuarlar mı, yoksa doğrudan B2B eşleşme mi?\n\n"
+            "#İhracat #DışTicaret #B2B #KOBİ #VelrixAI"
+        ),
+    },
+    {
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "Üretimde hız tek başına yetmez; görünürlük ve güven yoksa en kaliteli ürün bile rafta bekler.\n\n"
+            "Hem fabrika içindeki iş akışlarını tek ekranda yönetmek hem de yurt dışından gelen doğrudan "
+            "üretim taleplerini zamanında karşılamak isteyen KOBİ’ler için yeni bir dönem başlıyor.\n\n"
+            "Üretim kapasitenizi büyütmeye ve global ağımıza katılmaya hazır mısınız? "
+            "DM'den veya yorumdan sektörünüzü yazabilirsiniz.\n\n"
+            "#Üretim #Sanayi40 #İhracat #B2B #VelrixAI"
+        ),
+    },
+    # Kaydırmalı (Image) veya Video paylaşımları için hazır şablonlar:
+    # {
+    #     "type": "image",  # veya "video"
+    #     "media_url": "https://SENIN-HERKESE-ACIK-GORSEL-VEYA-VIDEO-LINKIN.mp4",
+    #     "caption": "WhatsApp -> Excel -> Velrix AI: Üretimde kaosu bitiren 3 adım. #Sanayi40 #VelrixAI"
+    # },
+]
+
+def publish_next_scheduled_post():
+    webhook_url = os.environ.get("LINKEDIN_WEBHOOK_URL") or "https://hook.eu1.make.com/ym443ctabx3d4yw5c638ac3o85o9xeo4"
+    org_urn = os.environ.get("LINKEDIN_ORG_URN") or "urn:li:organization:129154192"
+
+    # Güne ve saate göre sırayla farklı bir içerik seç (tekrarsız döngü)
+    now = datetime.datetime.utcnow()
+    slot_index = (now.timetuple().tm_yday * 2 + (1 if now.hour >= 12 else 0)) % len(AUTOPILOT_POSTS)
+    post = AUTOPILOT_POSTS[slot_index]
+
+    # Story türünü güvenlik amaçlı her zaman ele
+    if post.get("type", "").lower() == "story":
+        print("Story icerigi atlandi.")
+        return
+
+    payload = {
+        "caption": post["caption"],
+        "media_url": post.get("media_url", ""),
+        "type": post.get("type", "post"),
+        "org_urn": org_urn,
+    }
+
+    req = urllib.request.Request(
+        webhook_url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        print(f"Webhook yaniti: {resp.status} - {resp.read().decode('utf-8', errors='ignore')}")
