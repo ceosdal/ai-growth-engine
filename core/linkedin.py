@@ -252,7 +252,41 @@ CONTENT_POOL = {
             ),
         },
     ],
-    "image": [],
+    "image": [
+        {
+            "id": "img_01_excel_vs_sistem",
+            "media_url": f"{BASE_MEDIA}/images/card_01_excel_vs_sistem.png",
+            "caption": (
+                "Bir?ok fabrika sahibinin hakl? sorusu ?udur:\n"
+                "'Bizde zaten Excel, WhatsApp ve ERP var. Neden yeni bir sisteme bakal?m?'\n\n"
+                "Cevap basit: Klasik ara?lar paray? kaybettikten sonra kayd?n? tutar.\n"
+                "K?r? koruyan ?ey ise revizyonu, onay? ve sevkiyat? tek ak??ta toplay?p ka?a?? olu?madan durdurmakt?r.\n\n"
+                "Sizin i?letmenizde veriler ?u an ka? farkl? ara? aras?nda b?l?n?yor?\n\n"
+                "#?retimY?netimi #ERP #KOB? #Sanayi #VelrixAI"
+            ),
+        },
+        {
+            "id": "img_02_ihracat_2_saat",
+            "media_url": f"{BASE_MEDIA}/images/card_02_ihracat_2_saat.png",
+            "caption": (
+                "?hracatta sipari?i her zaman en ucuz fiyat veren fabrika kazanmaz.\n"
+                "?o?u zaman teknik ?artnameye en h?zl?, en eksiksiz ve net terminle d?nen ?retici kazan?r.\n\n"
+                "Teklif haz?rlamak 3-4 g?n s?rd???nde, al?c? masadan ?oktan kalkm?? olur.\n"
+                "Ge?mi? maliyet ve ?retim kapasitesi tek ekranda haz?r oldu?unda h?z?n?z do?rudan k?r marj?n?za d?n???r.\n\n"
+                "#?hracat #B2B #D??Ticaret #T?rkSanayisi #VelrixAI"
+            ),
+        },
+        {
+            "id": "img_03_revizyon_kacagi",
+            "media_url": f"{BASE_MEDIA}/images/card_03_revizyon_kacagi.png",
+            "caption": (
+                "Fabrikada en pahal? hata, kimsenin fark etmedi?i k???k ileti?im kopukluklar?d?r.\n"
+                "Mailde kalan bir revizyon veya s?zl? aktar?lan bir vardiya notu, ay sonunda ciddi fire ve gecikme olarak geri d?ner.\n\n"
+                "?yi ekip, ?effaf sistemle birle?ti?inde patronun telefonu susar; ?retim kendi disiplininde akar.\n\n"
+                "#?retimPlanlama #KaliteKontrol #Fabrika #KOB? #VelrixAI"
+            ),
+        },
+    ],
     "video": [
         {
             "id": "vid_01_satinalma_darbogazi",
