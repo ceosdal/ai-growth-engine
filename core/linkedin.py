@@ -163,148 +163,166 @@ import json
 import datetime
 import urllib.request
 
-# KURAL: Komisyon oranlari, gelir modeli ve gizli ticari detaylar ASLA paylasilmaz.
-# Her icerik dogrudan uretim KOBI'lerinin gercek aci noktalarina dokunur.
-# Remotion video veya carousel gorseli hazir oldugunda "type" alanini "video" veya "image" yapip
-# "media_url" alanina herkese acik HTTPS linkini eklemek yeterlidir.
-AUTOPILOT_POSTS = [
-    {
-        "slot": "Pazartesi-Sabah | Operasyon Gercegi",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "Pazartesi sabahı fabrikada en pahalı 15 dakika hangisidir?\n\n"
-            "Makinelerin ısınması değil.\n"
-            "'Geçen hafta revize edilen siparişin son hali kimdeydi?' sorusunun cevabını WhatsApp gruplarında aramak.\n\n"
-            "Bir üretim KOBİ’sinde sorun genellikle ekip ya da makine parkuru değildir.\n"
-            "Sorun; ustanın, planlamanın ve patronun aynı gerçeğe farklı ekranlardan bakmasıdır.\n\n"
-            "→ Excel bir yerde.\n"
-            "→ Teknik çizim mailde.\n"
-            "→ Termin bilgisi telefonda.\n\n"
-            "Velrix AI’ı bu dağınıklığı tek bir sade ekranda toplamak için kurduk. Siparişten sevkiyata her adım netleştiğinde, üretim hızı kendiliğinden artar.\n\n"
-            "Sizin fabrikanızda bilgi kopukluğu en çok hangi departmanda yaşanıyor?\n\n"
-            "#ÜretimTeknolojileri #Sanayi40 #KOBİ #OperasyonelVerimlilik #VelrixAI"
-        ),
-    },
-    {
-        "slot": "Pazartesi-Ogle | Kaydirmali Akis (Carousel Metni)",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "Bir üreticinin ihracat teklifini kaybetmesinin 3 sessiz sebebi (ve çoğu fiyatla ilgili bile değil):\n\n"
-            "1️⃣ Geç dönüş:\n"
-            "Avrupa’daki satın almacı 3 tedarikçiye yazar. İlk net ve teknik olarak tutarlı cevabı veren masada kalır.\n\n"
-            "2️⃣ Belirsiz termin:\n"
-            "'Tahminen 4 hafta' demek yerine üretim kapasitenize göre net tarih verememek güveni ilk günden zedeler.\n\n"
-            "3️⃣ Dağınık takip:\n"
-            "Numune, revizyon ve lojistik süreci tek merkezden yönetilmediğinde müşteri bir sonraki siparişte riske girmez.\n\n"
-            "İyi ürün üretmek artık yalnızca giriş bileti.\n"
-            "Siparişi kazandıran şey; hız, şeffaflık ve doğru alıcıyla zamanında eşleşmektir.\n\n"
-            "Bu 3 maddeden hangisi sizin sektörünüzde en sık karşılaşılan problem?\n\n"
-            "#İhracat #B2B #Sanayi #Üretim #VelrixAI"
-        ),
-    },
-    {
-        "slot": "Sali-Sabah | Global B2B Eslesme",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "Avrupa’daki bir fabrika tam sizin ürettiğiniz parçayı Türkiye’de arıyor.\n"
-            "Peki neden sizin kapınızı çalmıyor?\n\n"
-            "Cevap basit: Çünkü teknik kapasitenizi ve üretim disiplininizi dijitalde doğru alıcının önüne koyacak bir eşleşme ağına bağlı değilsiniz.\n\n"
-            "Yıllardır ihracat ya eski tanıdıklara ya da yılda bir kez gidilen fuarlara bırakıldı.\n"
-            "Bugünse satın alma kararları veriye, hıza ve doğrulanmış eşleşmelere göre alınıyor.\n\n"
-            "Velrix AI, hem fabrika içindeki üretim takibinizi düzenliyor hem de Türk üreticileri doğrudan yurt dışındaki aktif taleplerle buluşturuyor.\n\n"
-            "Yeni pazarlara açılırken en çok nerede tıkanıyorsunuz: doğru alıcıya ulaşmakta mı, yoksa süreci yönetmekte mi?\n\n"
-            "#DışTicaret #İhracat #B2B #TürkSanayisi #VelrixAI"
-        ),
-    },
-    {
-        "slot": "Sali-Ogle | Patron Gozuyle",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "Bir fabrika patronunun en çok yorulduğu an, üretimin yoğun olduğu an değildir.\n"
-            "Her şeyin kendisine sorulmak zorunda olduğu andır.\n\n"
-            "• 'Bu müşteri özel iskonto istemişti, ne oldu?'\n"
-            "• 'Bu işin kalıbı yetişiyor mu?'\n"
-            "• 'Sevkiyat cuma mı, pazartesi mi?'\n\n"
-            "Sistem yoksa, şirket büyüdükçe patronun yükü de aynı oranda büyür.\n"
-            "Oysa doğru bir iş akışı (üretim için sadeleştirilmiş Yerli Jira mantığı) kurulduğunda, ekip kendi işini yönetir; patron ise büyümeye ve yeni müşteri bağlamaya odaklanır.\n\n"
-            "Büyümek için daha çok çalışmak değil, daha net bir sistem kurmak gerekiyor.\n\n"
-            "#Yönetim #KOBİ #Üretim #DijitalDönüşüm #VelrixAI"
-        ),
-    },
-    {
-        "slot": "Carsamba-Sabah | Sert Gercek",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "Fuar standına harcanan bütçeyi düşünün.\n"
-            "Uçuşlar, konaklama, kataloglar, 4 günlük yorgunluk...\n\n"
-            "Dönüşte masada ne kalıyor?\n"
-            "Genellikle yarısı artık aktif olmayan bir yığın kartvizit ve 'dönüş yapacağız' mailleri.\n\n"
-            "Kartvizit toplama dönemi bitiyor.\n"
-            "Artık kazanan üreticiler, 'kim alıcı olabilir?' diye arayanlar değil; aktif talebi olan global firmalarla doğrudan masaya oturanlar.\n\n"
-            "Sizce 2027’de ihracat büyütmek için hangisi daha etkili: geleneksel fuarlar mı, yoksa veri odaklı B2B eşleşme mi?\n\n"
-            "#İhracat #B2B #Fuar #DışTicaret #VelrixAI"
-        ),
-    },
-    {
-        "slot": "Persembe-Sabah | Remotion Video Kancasi (Metin Destekli)",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "WhatsApp’tan gelen bir sesli mesajla üretim planı değiştiğinde ne olur?\n\n"
-            "1. İlk vardiya haberdar olur.\n"
-            "2. İkinci vardiya eski talimatla üretime devam eder.\n"
-            "3. Cuma günü sevkiyatta sürpriz çıkar.\n\n"
-            "Hatanın faturası sadece fire değil; kaybedilen müşteri güvenidir.\n\n"
-            "Velrix AI, üretim sahasındaki tüm revizyonları, terminleri ve görevleri tek bir merkezde toplar.\n"
-            "Kim neyi, ne zaman, hangi versiyonla üretecek? Tek bakışta net.\n\n"
-            "Üretimde sıfır sürpriz isteyen ekipler için tasarlandı.\n\n"
-            "#ÜretimYönetimi #KaliteKontrol #Sanayi40 #KOBİ #VelrixAI"
-        ),
-    },
-    {
-        "slot": "Cuma-Sabah | Haftalik Kontrol",
-        "type": "post",
-        "media_url": "",
-        "caption": (
-            "Haftayı kapatırken kendinize şu 3 soruyu sorun:\n\n"
-            "1. Bu hafta kaç saatimiz iş üretmeye değil, bilgi aramaya gitti?\n"
-            "2. Kapasitemiz boş kalmasın diye hangi yeni pazarlara veya alıcılara ulaştık?\n"
-            "3. Önümüzdeki hafta hangi siparişin gecikme riski olduğunu bugünden görebiliyor muyuz?\n\n"
-            "Bu üç soruya net cevap verebilen KOBİ’ler krizde de büyüyor.\n"
-            "Veremeyenler ise her hafta aynı yangını söndürmek zorunda kalıyor.\n\n"
-            "Üretim kapasitenizi daha verimli yönetmek ve global B2B eşleştirme ağıyla yeni fırsatlara açılmak için yorumdan ya da mesajdan sektörünüzü yazabilirsiniz.\n\n"
-            "#KOBİ #Üretim #İhracat #Strateji #VelrixAI"
-        ),
-    },
+STATE_FILE = "data/autopilot_daily_state.json"
+TR_OFFSET = datetime.timedelta(hours=3)
+BASE_MEDIA = "https://raw.githubusercontent.com/ceosdal/ai-growth-engine/main/media"
+
+DAILY_SCHEDULE = [
+    {"id": "p1_0915", "hour": 9,  "minute": 15, "type": "post"},
+    {"id": "v1_1030", "hour": 10, "minute": 30, "type": "video"},
+    {"id": "c1_1145", "hour": 11, "minute": 45, "type": "image"},
+    {"id": "v2_1415", "hour": 14, "minute": 15, "type": "video"},
+    {"id": "p2_1530", "hour": 15, "minute": 30, "type": "post"},
+    {"id": "c2_1645", "hour": 16, "minute": 45, "type": "image"},
+    {"id": "v3_1800", "hour": 18, "minute": 0,  "type": "video"},
+    {"id": "c3_2030", "hour": 20, "minute": 30, "type": "image"},
+    {"id": "v4_2130", "hour": 21, "minute": 30, "type": "video"},
 ]
+
+CONTENT_POOL = {
+    "post": [
+        (
+            "Bir üretim KOBİ’sinde makine parkuru ne kadar iyi olursa olsun, kârı asıl eriten şey çoğu zaman görünmeyen 3 kopukluktur:\n\n"
+            "1. Revizyonun sahaya geç inmesi (eski çizimle basılan parçalar)\n"
+            "2. Teklif hazırlarken geçen süre (alıcının başka tedarikçiye dönmesi)\n"
+            "3. Sevkiyat ile muhasebe arasındaki veri farkı (ay sonunda kaybolan zaman)\n\n"
+            "Bu üçü genelde 'çalışan hatası' sanılır. Oysa mesele, aynı işin bilgisinin Excel, e-posta ve WhatsApp arasında bölünmesidir.\n\n"
+            "İş akışı tek ekranda toplandığında üretim hızı ve teklif dönüş süresi kendiliğinden iyileşir.\n"
+            "Sizin işletmenizde en çok zaman kaybı teklif aşamasında mı, yoksa üretim takibinde mi yaşanıyor?\n\n"
+            "#ÜretimYönetimi #Sanayi #KOBİ #OperasyonelVerimlilik #VelrixAI"
+        ),
+        (
+            "Avrupa’daki bir satın almacının Türkiye’den tedarikçi seçerken baktığı ilk şey çoğu zaman en düşük fiyat değildir.\n"
+            "İstikrarlı termin ve hızlı teknik dönüş kapasitesidir.\n\n"
+            "Aynı teknik şartname 3 fabrikaya gider:\n"
+            "• Biri 4 gün sonra eksik bir fiyat tablosuyla döner.\n"
+            "• Diğeri 2 saat içinde geçmiş benzer işleri, kapasitesini ve net terminini paylaşır.\n\n"
+            "Fiyat %5 yüksek olsa bile risk almak istemeyen satın almacı ikinci masaya oturur.\n"
+            "İhracatta rekabet artık yalnızca atölyede değil, teklif ve süreç yönetiminde kazanılıyor.\n\n"
+            "#İhracat #B2B #DışTicaret #TürkSanayisi #VelrixAI"
+        ),
+        (
+            "Şirketiniz büyüdükçe sizin telefonunuz daha çok çalıyorsa, ortada bir ekip problemi değil; sistem eksikliği vardır.\n\n"
+            "'Son revizyon hangisi?', 'Bu kalıp yetişiyor mu?', 'Sevkiyat cuma mı, pazartesi mi?'\n"
+            "Bu sorular gün içinde hâlâ size geliyorsa, yönetiminiz strateji ve yeni pazar geliştirmeye değil günlük koordinasyona hapsolmuş demektir.\n\n"
+            "Doğru kurgulanmış bir iş akışı, ekibin kendi işini şeffaf biçimde yürütmesini sağlar.\n\n"
+            "#Yönetim #KOBİ #ÜretimPlanlama #Kurumsallaşma #VelrixAI"
+        ),
+    ],
+    "image": [],
+    "video": [
+        {
+            "media_url": f"{BASE_MEDIA}/v1_satinalma_darbogazi.mp4",
+            "caption": (
+                "Satın alma sürecindeki asıl maliyet, birim fiyattaki birkaç kuruşluk fark değildir.\n"
+                "Teklif toplama, revizyon takibi ve onay beklerken kaybedilen günlerdir.\n\n"
+                "Acil bir siparişte süreç e-posta ve telefon trafiğinde beklediğinde, üretim hattı da aynı hızda yavaşlar.\n"
+                "Sizin ekibinizde satın alma onayları en çok hangi adımda tıkanıyor?\n\n"
+                "#SatınAlma #ÜretimYönetimi #KOBİ #TedarikZinciri #VelrixAI"
+            ),
+        },
+        {
+            "media_url": f"{BASE_MEDIA}/v2_irsaliye_fatura.mp4",
+            "caption": (
+                "Ay sonunda muhasebe ile üretim sahasını karşı karşıya getiren o klasik tablo:\n"
+                "Uyuşmayan irsaliye miktarı, eksik evrak ve 'bu sevkiyat hangi siparişe aitti?' sorusu.\n\n"
+                "Sorun ekip dikkatsizliği değil; sahanın gördüğü veri ile ofisin gördüğü verinin aynı anda güncellenmemesi.\n"
+                "Siparişten faturaya tek akış kurulduğunda ay sonu mutabakat süresi saatlerden dakikalara iner.\n\n"
+                "#Üretim #Lojistik #Finans #KOBİ #VelrixAI"
+            ),
+        },
+        {
+            "media_url": f"{BASE_MEDIA}/v3_kalite_kontrol_rag.mp4",
+            "caption": (
+                "Kalite kontrolde bir hata çıktığında ilk sorulan soru genellikle 'kim yaptı?' olur.\n"
+                "Oysa kârı koruyan asıl soru şudur: 'Bu teknik bilginin güncel hali sahaya neden zamanında ulaşmadı?'\n\n"
+                "Geçmiş raporlara ve revizyonlara saniyeler içinde erişilemeyen her işletmede benzer hatalar tekrar eder.\n\n"
+                "#KaliteKontrol #ÜretimTeknolojileri #Sanayi #VelrixAI"
+            ),
+        },
+        {
+            "media_url": f"{BASE_MEDIA}/v4_teknik_sartname.mp4",
+            "caption": (
+                "50 sayfalık bir teknik şartnameyi okuyup eksiksiz teklif hazırlamak kaç saatinizi alıyor?\n\n"
+                "İhracatta ve büyük B2B alımlarda işi sadece en ucuz fiyat değil; şartnameyi en hızlı ve hatasız yanıtlayan tedarikçi alır.\n"
+                "Gözden kaçan tek bir teknik madde, kârlı görünen bir siparişi zarara çevirebilir.\n\n"
+                "#İhracat #B2B #TeknikŞartname #Sanayi #VelrixAI"
+            ),
+        },
+        {
+            "media_url": f"{BASE_MEDIA}/v5_vardiya_raporu.mp4",
+            "caption": (
+                "Vardiya değişiminde 'her şey yolunda' demek yetmez; hangi işin yüzde kaçta kaldığı ve neyin beklediği net olmalıdır.\n\n"
+                "İlk vardiyanın sözlü notu ikinci vardiyaya eksik geçtiğinde, sabah yönetim masasında sürpriz gecikmeler birikir.\n"
+                "Şeffaf devir teslim disiplini, kesintisiz üretimin en sade şartıdır.\n\n"
+                "#VardiyaYönetimi #ÜretimPlanlama #KOBİ #VelrixAI"
+            ),
+        },
+    ],
+    "story": [],
+}
+
+def _load_state():
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"date": "", "done_slots": [], "indices": {"post": 0, "image": 0, "video": 0, "story": 0}}
+
+def _save_state(state):
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
 
 def publish_next_scheduled_post():
     webhook_url = os.environ.get("LINKEDIN_WEBHOOK_URL") or "https://hook.eu1.make.com/ym443ctabx3d4yw5c638ac3o85o9xeo4"
     org_urn = os.environ.get("LINKEDIN_ORG_URN") or "urn:li:organization:129154192"
 
-    # Güne ve saate göre sırayla farklı bir içerik seç (tekrarsız döngü)
-    now = datetime.datetime.utcnow()
-    slot_index = (now.timetuple().tm_yday * 2 + (1 if now.hour >= 12 else 0)) % len(AUTOPILOT_POSTS)
-    post = AUTOPILOT_POSTS[slot_index]
+    now_tr = datetime.datetime.utcnow() + TR_OFFSET
+    today_str = now_tr.strftime("%Y-%m-%d")
+    current_minutes = now_tr.hour * 60 + now_tr.minute
 
-    # Story türünü güvenlik amaçlı her zaman ele
-    if post.get("type", "").lower() == "story":
-        print("Story icerigi atlandi.")
+    state = _load_state()
+    if state.get("date") != today_str:
+        state["date"] = today_str
+        state["done_slots"] = []
+
+    due_slot = None
+    for slot in DAILY_SCHEDULE:
+        slot_minutes = slot["hour"] * 60 + slot["minute"]
+        if slot["id"] not in state["done_slots"] and 0 <= (current_minutes - slot_minutes) <= 45:
+            due_slot = slot
+            break
+
+    if not due_slot:
+        print(f"[ANALIZ] {now_tr.strftime('%H:%M')} TR - Su an paylasim yapilacak aktif bir slot yok.")
         return
 
+    content_type = due_slot["type"]
+    pool = CONTENT_POOL.get(content_type, [])
+
+    if not pool:
+        print(f"[BEKLEME] {due_slot['id']} ({content_type}) icin havuz bos.")
+        state["done_slots"].append(due_slot["id"])
+        _save_state(state)
+        return
+
+    idx = state["indices"].get(content_type, 0) % len(pool)
+    item = pool[idx]
+    caption = item if isinstance(item, str) else item.get("caption", "")
+    media_url = "" if isinstance(item, str) else item.get("media_url", "")
+
     payload = {
-        "caption": post["caption"],
-        "media_url": post.get("media_url", ""),
-        "type": post.get("type", "post"),
+        "caption": caption,
+        "media_url": media_url,
+        "type": content_type,
         "org_urn": org_urn,
+        "slot_id": due_slot["id"],
     }
 
-    print(f"Secilen slot: {post.get('slot', slot_index)}")
+    print(f"[PAYLASIM] {now_tr.strftime('%H:%M')} TR | Slot: {due_slot['id']} | Tur: {content_type}")
     req = urllib.request.Request(
         webhook_url,
         data=json.dumps(payload).encode("utf-8"),
@@ -312,4 +330,9 @@ def publish_next_scheduled_post():
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
-        print(f"Webhook yaniti: {resp.status} - {resp.read().decode('utf-8', errors='ignore')}")
+        body = resp.read().decode("utf-8", errors="ignore")
+        print(f"[SONUC] Webhook yaniti: {resp.status} - {body}")
+        if 200 <= resp.status < 300:
+            state["done_slots"].append(due_slot["id"])
+            state["indices"][content_type] = idx + 1
+            _save_state(state)
