@@ -257,6 +257,7 @@ CONTENT_POOL = {
             "id": "car_01_gizli_fire",
             "title": "Fabrikanızda Her Ay 1 Usta Maaşı Tek Bir Klasörde Yanıyor",
             "media_url": f"{BASE_MEDIA}/carousels/c01_v2_s01.png",
+            "pdf_url": f"{BASE_MEDIA}/carousels/c01_v2.pdf",
             "media_urls": [
                 {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_v2_s01.png"},
                 {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_v2_s02.png"},
@@ -277,6 +278,7 @@ CONTENT_POOL = {
             "id": "car_02_ihracat_hiz",
             "title": "Avrupa Alıcısı Aynı Ürünü Neden %10 Pahalıya Alır?",
             "media_url": f"{BASE_MEDIA}/carousels/c02_v2_s01.png",
+            "pdf_url": f"{BASE_MEDIA}/carousels/c02_v2.pdf",
             "media_urls": [
                 {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_v2_s01.png"},
                 {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_v2_s02.png"},
@@ -445,6 +447,7 @@ def publish_next_scheduled_post():
         "caption": item.get("caption", ""),
         "media_url": item.get("media_url", ""),
         "media_urls": item.get("media_urls", []),
+        "pdf_url": item.get("pdf_url", ""),
         "title": (item.get("title") or item.get("caption", "").splitlines()[0])[:95],
         "type": content_type,
         "org_urn": org_urn,
