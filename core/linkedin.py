@@ -458,6 +458,8 @@ def publish_next_scheduled_post():
     payload = {
         "caption": item.get("caption", ""),
         "media_url": item.get("media_url", ""),
+        "media_urls": item.get("media_urls", []),
+        "title": (item.get("title") or item.get("caption", "").splitlines()[0])[:95],
         "type": content_type,
         "org_urn": org_urn,
         "slot_id": due_slot["id"],
