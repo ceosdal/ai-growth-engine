@@ -2,102 +2,157 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-
+from typing import Any
 import requests
 
 
 def _env(name: str, default: str = "") -> str:
-    return (os.getenv(name, default) or "").strip()
+    return os.getenv(name, default).strip()
 
 
 class LinkedInPublisher:
-    name = "linkedin"
-
     def __init__(self) -> None:
         self.token = _env("LINKEDIN_ACCESS_TOKEN")
-        self.author_urn = _env("LINKEDIN_PERSON_URN")
-        self.api_version = _env("LINKEDIN_API_VERSION")
+        self.org_urn = _env("LINKEDIN_ORG_URN")  # urn:li:organization:XXXX
+        self.author_urn = self.org_urn or _env("LINKEDIN_AUTHOR_URN")
+        self.api_version = _env("LINKEDIN_API_VERSION", "202411")
 
     def _rest_headers(self) -> dict[str, str]:
         return {
             "Authorization": f"Bearer {self.token}",
             "Content-Type": "application/json",
-            "LinkedIn-Version": self.api_version,
             "X-Restli-Protocol-Version": "2.0.0",
+            "Linkedin-Version": self.api_version,
         }
 
-    def _upload_rest_image(self, image_path: Path) -> str | None:
-        if not self.api_version or not image_path.exists():
-            return None
-        try:
-            init_r = requests.post(
-                "https://api.linkedin.com/rest/images?action=initializeUpload",
-                headers=self._rest_headers(),
-                json={"initializeUploadRequest": {"owner": self.author_urn}},
-                timeout=30,
-            )
-            if not init_r.ok:
-                return None
-            val = (init_r.json().get("value") or {})
-            upload_url = val.get("uploadUrl")
-            img_urn = val.get("image")
-            if not (upload_url and img_urn):
-                return None
-            put_r = requests.put(
-                upload_url,
-                headers={"Authorization": f"Bearer {self.token}", "Content-Type": "image/png"},
-                data=image_path.read_bytes(),
-                timeout=90,
-            )
-            return str(img_urn) if put_r.ok else None
-        except Exception:
-            return None
-
-    def publish_post(self, caption: str, hashtags: list[str], image_path: Path | None = None) -> str:
-        body = f"{caption.strip()}\n\n{' '.join(hashtags[:5])}".strip()[:2900]
-
-        if self.api_version:
-            payload: dict = {
-                "author": self.author_urn,
-                "commentary": body,
-                "visibility": "PUBLIC",
-                "distribution": {
-                    "feedDistribution": "MAIN_FEED",
-                    "targetEntities": [],
-                    "thirdPartyDistributionChannels": [],
-                },
-                "lifecycleState": "PUBLISHED",
-                "isReshareDisabledByAuthor": False,
-            }
-            if image_path:
-                img_urn = self._upload_rest_image(image_path)
-                if img_urn:
-                    payload["content"] = {"media": {"id": img_urn}}
-            r = requests.post("https://api.linkedin.com/rest/posts", headers=self._rest_headers(), json=payload, timeout=45)
-            if r.ok:
-                return str(r.headers.get("x-restli-id") or "ok")
-
-        # Fallback: classic v2 ugcPosts
-        r2 = requests.post(
-            "https://api.linkedin.com/v2/ugcPosts",
-            headers={
-                "Authorization": f"Bearer {self.token}",
-                "X-Restli-Protocol-Version": "2.0.0",
-                "Content-Type": "application/json",
-            },
-            json={
-                "author": self.author_urn,
-                "lifecycleState": "PUBLISHED",
-                "specificContent": {
-                    "com.linkedin.ugc.ShareContent": {
-                        "shareCommentary": {"text": body},
-                        "shareMediaCategory": "NONE",
-                    }
-                },
-                "visibility": {"com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"},
-            },
-            timeout=45,
+    def _upload_image(self, image_path: Path) -> str:
+        init = requests.post(
+            "https://api.linkedin.com/rest/images?action=initializeUpload",
+            headers=self._rest_headers(),
+            json={"initializeUploadRequest": {"owner": self.author_urn}},
+            timeout=30,
         )
-        if not r2.ok:
-            raise RuntimeError(f"LinkedIn hatasi ({r2.status_code}): {r2.text[:240]}")
-        return str(r2.headers.get("x-restli-id") or "ok")
+        if not init.ok:
+            raise RuntimeError(f"LinkedIn image init failed ({init.status_code}): {init.text[:300]}")
+        val = init.json()["value"]
+        upload_url = val["uploadUrl"]
+        img_urn = val["image"]
+        ctype = "image/jpeg" if image_path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+        up = requests.put(
+            upload_url,
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": ctype},
+            data=image_path.read_bytes(),
+            timeout=60,
+        )
+        if not up.ok:
+            raise RuntimeError(f"LinkedIn image upload failed ({up.status_code}): {up.text[:300]}")
+        return img_urn
+
+    def _upload_video(self, video_path: Path) -> str:
+        file_size = video_path.stat().st_size
+        init = requests.post(
+            "https://api.linkedin.com/rest/videos?action=initializeUpload",
+            headers=self._rest_headers(),
+            json={
+                "initializeUploadRequest": {
+                    "owner": self.author_urn,
+                    "fileSizeBytes": file_size,
+                    "uploadCaptions": False,
+                    "uploadThumbnail": False,
+                }
+            },
+            timeout=30,
+        )
+        if not init.ok:
+            raise RuntimeError(f"LinkedIn video init failed ({init.status_code}): {init.text[:300]}")
+        val = init.json()["value"]
+        video_urn = val["video"]
+        upload_instructions = val.get("uploadInstructions", [])
+        upload_token = val.get("uploadToken", "")
+        etags: list[str] = []
+
+        with video_path.open("rb") as f:
+            for part in upload_instructions:
+                start = int(part["firstByte"])
+                end = int(part["lastByte"])
+                f.seek(start)
+                chunk = f.read(end - start + 1)
+                up = requests.put(
+                    part["uploadUrl"],
+                    headers={"Content-Type": "application/octet-stream"},
+                    data=chunk,
+                    timeout=180,
+                )
+                if not up.ok:
+                    raise RuntimeError(f"LinkedIn video part upload failed ({up.status_code}): {up.text[:300]}")
+                etag = up.headers.get("ETag") or up.headers.get("etag")
+                if etag:
+                    etags.append(etag)
+
+        fin = requests.post(
+            "https://api.linkedin.com/rest/videos?action=finalizeUpload",
+            headers=self._rest_headers(),
+            json={
+                "finalizeUploadRequest": {
+                    "video": video_urn,
+                    "uploadToken": upload_token,
+                    "uploadedPartIds": etags,
+                }
+            },
+            timeout=30,
+        )
+        if not fin.ok:
+            raise RuntimeError(f"LinkedIn video finalize failed ({fin.status_code}): {fin.text[:300]}")
+        return video_urn
+
+    def publish_post(self, caption: str, media_or_tags: Any = None, image_path: Path | None = None) -> str:
+        if not self.token:
+            raise RuntimeError("LINKEDIN_ACCESS_TOKEN eksik.")
+        if not self.author_urn:
+            raise RuntimeError("LINKEDIN_ORG_URN eksik (ornek: urn:li:organization:12345678).")
+
+        text = caption.strip()
+        media_path: Path | None = None
+
+        if isinstance(media_or_tags, list):
+            tags = " ".join(t if t.startswith("#") else f"#{t}" for t in media_or_tags if str(t).strip())
+            if tags:
+                text = (text + chr(10) + chr(10) + tags) if text else tags
+            if image_path:
+                media_path = Path(image_path)
+        elif media_or_tags:
+            media_path = Path(str(media_or_tags))
+        elif image_path:
+            media_path = Path(image_path)
+
+        payload: dict[str, Any] = {
+            "author": self.author_urn,
+            "commentary": text,
+            "visibility": "PUBLIC",
+            "distribution": {
+                "feedDistribution": "MAIN_FEED",
+                "targetEntities": [],
+                "thirdPartyDistributionChannels": [],
+            },
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": False,
+        }
+
+        if media_path and media_path.exists():
+            ext = media_path.suffix.lower()
+            if ext in {".mp4", ".mov", ".m4v", ".webm"}:
+                vid_urn = self._upload_video(media_path)
+                payload["content"] = {"media": {"title": media_path.stem[:80], "id": vid_urn}}
+            elif ext in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
+                img_urn = self._upload_image(media_path)
+                payload["content"] = {"media": {"id": img_urn}}
+
+        resp = requests.post(
+            "https://api.linkedin.com/rest/posts",
+            headers=self._rest_headers(),
+            json=payload,
+            timeout=60,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"LinkedIn post failed ({resp.status_code}): {resp.text[:400]}")
+        return resp.headers.get("x-restli-id") or "published"
