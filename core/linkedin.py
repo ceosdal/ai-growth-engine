@@ -163,64 +163,124 @@ import json
 import datetime
 import urllib.request
 
-# NOT: Komisyon oranlari (%5-%8), gelir modeli ve gizli ticari detaylar ASLA metinlerde yer almaz.
-# Gorsel/video icin kendi Remotion veya barindirma URL'lerini media_url alanina ekleyebilirsin.
+# KURAL: Komisyon oranlari, gelir modeli ve gizli ticari detaylar ASLA paylasilmaz.
+# Her icerik dogrudan uretim KOBI'lerinin gercek aci noktalarina dokunur.
+# Remotion video veya carousel gorseli hazir oldugunda "type" alanini "video" veya "image" yapip
+# "media_url" alanina herkese acik HTTPS linkini eklemek yeterlidir.
 AUTOPILOT_POSTS = [
     {
+        "slot": "Pazartesi-Sabah | Operasyon Gercegi",
         "type": "post",
         "media_url": "",
         "caption": (
-            "Bir üretim KOBİ’si yılda ortalama kaç saatini 'Bu sipariş nerede?' diye arayarak kaybediyor?\n\n"
-            "WhatsApp gruplarında kaybolan revizyonlar, birbirini tutmayan Excel tabloları ve kaçan terminler...\n"
-            "Sorun ekibinizin yavaş olması değil; üretim sahasıyla yönetimin aynı ekranı görmemesi.\n\n"
-            "Velrix AI ile siparişten sevkiyata her adımı tek merkezde toplayın, operasyonel kaosu bitirin.\n\n"
-            "Sizin fabrikanızda en çok zamanı hangi takip süreci alıyor? Yorumlarda konuşalım.\n\n"
-            "#ÜretimTeknolojileri #Sanayi40 #KOBİ #DijitalDönüşüm #VelrixAI"
+            "Pazartesi sabahı fabrikada en pahalı 15 dakika hangisidir?\n\n"
+            "Makinelerin ısınması değil.\n"
+            "'Geçen hafta revize edilen siparişin son hali kimdeydi?' sorusunun cevabını WhatsApp gruplarında aramak.\n\n"
+            "Bir üretim KOBİ’sinde sorun genellikle ekip ya da makine parkuru değildir.\n"
+            "Sorun; ustanın, planlamanın ve patronun aynı gerçeğe farklı ekranlardan bakmasıdır.\n\n"
+            "→ Excel bir yerde.\n"
+            "→ Teknik çizim mailde.\n"
+            "→ Termin bilgisi telefonda.\n\n"
+            "Velrix AI’ı bu dağınıklığı tek bir sade ekranda toplamak için kurduk. Siparişten sevkiyata her adım netleştiğinde, üretim hızı kendiliğinden artar.\n\n"
+            "Sizin fabrikanızda bilgi kopukluğu en çok hangi departmanda yaşanıyor?\n\n"
+            "#ÜretimTeknolojileri #Sanayi40 #KOBİ #OperasyonelVerimlilik #VelrixAI"
         ),
     },
     {
+        "slot": "Pazartesi-Ogle | Kaydirmali Akis (Carousel Metni)",
         "type": "post",
         "media_url": "",
         "caption": (
-            "Avrupa'daki alıcı Türkiye'de güvenilir üretici arıyor ama neden sizin kapınızı çalmıyor?\n\n"
-            "Çünkü çoğu KOBİ hâlâ sadece eski referanslarla ve yıllık fuar bütçeleriyle yeni pazarlara ulaşmaya çalışıyor.\n"
-            "Oysa doğru üreticiyle doğru global talebi buluşturmak bir şans değil, veri ve güven işi.\n\n"
-            "Velrix AI yalnızca içerideki üretim operasyonunuzu hızlandırmaz; global B2B eşleştirme ağıyla "
-            "üretiminizi dünya pazarındaki doğru alıcılarla buluşturur.\n\n"
-            "İhracatta önünüzdeki en büyük engel hangisi: doğru alıcıya ulaşmak mı, süreci yönetmek mi?\n\n"
+            "Bir üreticinin ihracat teklifini kaybetmesinin 3 sessiz sebebi (ve çoğu fiyatla ilgili bile değil):\n\n"
+            "1️⃣ Geç dönüş:\n"
+            "Avrupa’daki satın almacı 3 tedarikçiye yazar. İlk net ve teknik olarak tutarlı cevabı veren masada kalır.\n\n"
+            "2️⃣ Belirsiz termin:\n"
+            "'Tahminen 4 hafta' demek yerine üretim kapasitenize göre net tarih verememek güveni ilk günden zedeler.\n\n"
+            "3️⃣ Dağınık takip:\n"
+            "Numune, revizyon ve lojistik süreci tek merkezden yönetilmediğinde müşteri bir sonraki siparişte riske girmez.\n\n"
+            "İyi ürün üretmek artık yalnızca giriş bileti.\n"
+            "Siparişi kazandıran şey; hız, şeffaflık ve doğru alıcıyla zamanında eşleşmektir.\n\n"
+            "Bu 3 maddeden hangisi sizin sektörünüzde en sık karşılaşılan problem?\n\n"
             "#İhracat #B2B #Sanayi #Üretim #VelrixAI"
         ),
     },
     {
+        "slot": "Sali-Sabah | Global B2B Eslesme",
         "type": "post",
         "media_url": "",
         "caption": (
-            "Yurt dışına fuara gitmek için ciddi bütçeler harcıyorsunuz ama dönüşte elinizde aktif tek bir talep kalmıyor.\n\n"
-            "Kartvizit toplama devri kapandı. Artık global karar vericiler, teknik kapasitesi net ve "
-            "sürecini şeffaf yöneten üreticilerle doğrudan eşleşmek istiyor.\n\n"
-            "Velrix AI ile hem içerideki termin güvenilirliğinizi artırın hem de doğrudan ihracat taleplerine bağlanın.\n\n"
-            "Sizce bugün bir üretici için hangisi daha kritik: fuarlar mı, yoksa doğrudan B2B eşleşme mi?\n\n"
-            "#İhracat #DışTicaret #B2B #KOBİ #VelrixAI"
+            "Avrupa’daki bir fabrika tam sizin ürettiğiniz parçayı Türkiye’de arıyor.\n"
+            "Peki neden sizin kapınızı çalmıyor?\n\n"
+            "Cevap basit: Çünkü teknik kapasitenizi ve üretim disiplininizi dijitalde doğru alıcının önüne koyacak bir eşleşme ağına bağlı değilsiniz.\n\n"
+            "Yıllardır ihracat ya eski tanıdıklara ya da yılda bir kez gidilen fuarlara bırakıldı.\n"
+            "Bugünse satın alma kararları veriye, hıza ve doğrulanmış eşleşmelere göre alınıyor.\n\n"
+            "Velrix AI, hem fabrika içindeki üretim takibinizi düzenliyor hem de Türk üreticileri doğrudan yurt dışındaki aktif taleplerle buluşturuyor.\n\n"
+            "Yeni pazarlara açılırken en çok nerede tıkanıyorsunuz: doğru alıcıya ulaşmakta mı, yoksa süreci yönetmekte mi?\n\n"
+            "#DışTicaret #İhracat #B2B #TürkSanayisi #VelrixAI"
         ),
     },
     {
+        "slot": "Sali-Ogle | Patron Gozuyle",
         "type": "post",
         "media_url": "",
         "caption": (
-            "Üretimde hız tek başına yetmez; görünürlük ve güven yoksa en kaliteli ürün bile rafta bekler.\n\n"
-            "Hem fabrika içindeki iş akışlarını tek ekranda yönetmek hem de yurt dışından gelen doğrudan "
-            "üretim taleplerini zamanında karşılamak isteyen KOBİ’ler için yeni bir dönem başlıyor.\n\n"
-            "Üretim kapasitenizi büyütmeye ve global ağımıza katılmaya hazır mısınız? "
-            "DM'den veya yorumdan sektörünüzü yazabilirsiniz.\n\n"
-            "#Üretim #Sanayi40 #İhracat #B2B #VelrixAI"
+            "Bir fabrika patronunun en çok yorulduğu an, üretimin yoğun olduğu an değildir.\n"
+            "Her şeyin kendisine sorulmak zorunda olduğu andır.\n\n"
+            "• 'Bu müşteri özel iskonto istemişti, ne oldu?'\n"
+            "• 'Bu işin kalıbı yetişiyor mu?'\n"
+            "• 'Sevkiyat cuma mı, pazartesi mi?'\n\n"
+            "Sistem yoksa, şirket büyüdükçe patronun yükü de aynı oranda büyür.\n"
+            "Oysa doğru bir iş akışı (üretim için sadeleştirilmiş Yerli Jira mantığı) kurulduğunda, ekip kendi işini yönetir; patron ise büyümeye ve yeni müşteri bağlamaya odaklanır.\n\n"
+            "Büyümek için daha çok çalışmak değil, daha net bir sistem kurmak gerekiyor.\n\n"
+            "#Yönetim #KOBİ #Üretim #DijitalDönüşüm #VelrixAI"
         ),
     },
-    # Kaydırmalı (Image) veya Video paylaşımları için hazır şablonlar:
-    # {
-    #     "type": "image",  # veya "video"
-    #     "media_url": "https://SENIN-HERKESE-ACIK-GORSEL-VEYA-VIDEO-LINKIN.mp4",
-    #     "caption": "WhatsApp -> Excel -> Velrix AI: Üretimde kaosu bitiren 3 adım. #Sanayi40 #VelrixAI"
-    # },
+    {
+        "slot": "Carsamba-Sabah | Sert Gercek",
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "Fuar standına harcanan bütçeyi düşünün.\n"
+            "Uçuşlar, konaklama, kataloglar, 4 günlük yorgunluk...\n\n"
+            "Dönüşte masada ne kalıyor?\n"
+            "Genellikle yarısı artık aktif olmayan bir yığın kartvizit ve 'dönüş yapacağız' mailleri.\n\n"
+            "Kartvizit toplama dönemi bitiyor.\n"
+            "Artık kazanan üreticiler, 'kim alıcı olabilir?' diye arayanlar değil; aktif talebi olan global firmalarla doğrudan masaya oturanlar.\n\n"
+            "Sizce 2027’de ihracat büyütmek için hangisi daha etkili: geleneksel fuarlar mı, yoksa veri odaklı B2B eşleşme mi?\n\n"
+            "#İhracat #B2B #Fuar #DışTicaret #VelrixAI"
+        ),
+    },
+    {
+        "slot": "Persembe-Sabah | Remotion Video Kancasi (Metin Destekli)",
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "WhatsApp’tan gelen bir sesli mesajla üretim planı değiştiğinde ne olur?\n\n"
+            "1. İlk vardiya haberdar olur.\n"
+            "2. İkinci vardiya eski talimatla üretime devam eder.\n"
+            "3. Cuma günü sevkiyatta sürpriz çıkar.\n\n"
+            "Hatanın faturası sadece fire değil; kaybedilen müşteri güvenidir.\n\n"
+            "Velrix AI, üretim sahasındaki tüm revizyonları, terminleri ve görevleri tek bir merkezde toplar.\n"
+            "Kim neyi, ne zaman, hangi versiyonla üretecek? Tek bakışta net.\n\n"
+            "Üretimde sıfır sürpriz isteyen ekipler için tasarlandı.\n\n"
+            "#ÜretimYönetimi #KaliteKontrol #Sanayi40 #KOBİ #VelrixAI"
+        ),
+    },
+    {
+        "slot": "Cuma-Sabah | Haftalik Kontrol",
+        "type": "post",
+        "media_url": "",
+        "caption": (
+            "Haftayı kapatırken kendinize şu 3 soruyu sorun:\n\n"
+            "1. Bu hafta kaç saatimiz iş üretmeye değil, bilgi aramaya gitti?\n"
+            "2. Kapasitemiz boş kalmasın diye hangi yeni pazarlara veya alıcılara ulaştık?\n"
+            "3. Önümüzdeki hafta hangi siparişin gecikme riski olduğunu bugünden görebiliyor muyuz?\n\n"
+            "Bu üç soruya net cevap verebilen KOBİ’ler krizde de büyüyor.\n"
+            "Veremeyenler ise her hafta aynı yangını söndürmek zorunda kalıyor.\n\n"
+            "Üretim kapasitenizi daha verimli yönetmek ve global B2B eşleştirme ağıyla yeni fırsatlara açılmak için yorumdan ya da mesajdan sektörünüzü yazabilirsiniz.\n\n"
+            "#KOBİ #Üretim #İhracat #Strateji #VelrixAI"
+        ),
+    },
 ]
 
 def publish_next_scheduled_post():
@@ -244,6 +304,7 @@ def publish_next_scheduled_post():
         "org_urn": org_urn,
     }
 
+    print(f"Secilen slot: {post.get('slot', slot_index)}")
     req = urllib.request.Request(
         webhook_url,
         data=json.dumps(payload).encode("utf-8"),
