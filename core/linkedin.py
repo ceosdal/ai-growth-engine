@@ -181,81 +181,133 @@ DAILY_SCHEDULE = [
 
 CONTENT_POOL = {
     "post": [
-        (
-            "Bir üretim KOBİ’sinde makine parkuru ne kadar iyi olursa olsun, kârı asıl eriten şey çoğu zaman görünmeyen 3 kopukluktur:\n\n"
-            "1. Revizyonun sahaya geç inmesi (eski çizimle basılan parçalar)\n"
-            "2. Teklif hazırlarken geçen süre (alıcının başka tedarikçiye dönmesi)\n"
-            "3. Sevkiyat ile muhasebe arasındaki veri farkı (ay sonunda kaybolan zaman)\n\n"
-            "Bu üçü genelde 'çalışan hatası' sanılır. Oysa mesele, aynı işin bilgisinin Excel, e-posta ve WhatsApp arasında bölünmesidir.\n\n"
-            "İş akışı tek ekranda toplandığında üretim hızı ve teklif dönüş süresi kendiliğinden iyileşir.\n"
-            "Sizin işletmenizde en çok zaman kaybı teklif aşamasında mı, yoksa üretim takibinde mi yaşanıyor?\n\n"
-            "#ÜretimYönetimi #Sanayi #KOBİ #OperasyonelVerimlilik #VelrixAI"
-        ),
-        (
-            "Avrupa’daki bir satın almacının Türkiye’den tedarikçi seçerken baktığı ilk şey çoğu zaman en düşük fiyat değildir.\n"
-            "İstikrarlı termin ve hızlı teknik dönüş kapasitesidir.\n\n"
-            "Aynı teknik şartname 3 fabrikaya gider:\n"
-            "• Biri 4 gün sonra eksik bir fiyat tablosuyla döner.\n"
-            "• Diğeri 2 saat içinde geçmiş benzer işleri, kapasitesini ve net terminini paylaşır.\n\n"
-            "Fiyat %5 yüksek olsa bile risk almak istemeyen satın almacı ikinci masaya oturur.\n"
-            "İhracatta rekabet artık yalnızca atölyede değil, teklif ve süreç yönetiminde kazanılıyor.\n\n"
-            "#İhracat #B2B #DışTicaret #TürkSanayisi #VelrixAI"
-        ),
-        (
-            "Şirketiniz büyüdükçe sizin telefonunuz daha çok çalıyorsa, ortada bir ekip problemi değil; sistem eksikliği vardır.\n\n"
-            "'Son revizyon hangisi?', 'Bu kalıp yetişiyor mu?', 'Sevkiyat cuma mı, pazartesi mi?'\n"
-            "Bu sorular gün içinde hâlâ size geliyorsa, yönetiminiz strateji ve yeni pazar geliştirmeye değil günlük koordinasyona hapsolmuş demektir.\n\n"
-            "Doğru kurgulanmış bir iş akışı, ekibin kendi işini şeffaf biçimde yürütmesini sağlar.\n\n"
-            "#Yönetim #KOBİ #ÜretimPlanlama #Kurumsallaşma #VelrixAI"
-        ),
+        {
+            "id": "post_01_excel_erp_korlugu",
+            "caption": (
+                "Fabrikan?zda Excel, WhatsApp ve ERP zaten var.\n"
+                "Peki ay sonunda k?r?n?z neden h?l? g?r?nmeyen bir yerde eriyor?\n\n"
+                "??nk? klasik yaz?l?mlar d?n olan? kaydeder.\n"
+                "Ay?n 30?unda size 'ge?en ay ?u kadar fire verdik' raporunu g?sterir.\n\n"
+                "Oysa para raporda de?il, ?? arac?n birbiriyle konu?mad??? o sessiz bo?lukta kaybolur:\n"
+                "? Revize ?izim mailde kal?r, tezg?h eski ?izimle ?al???r.\n"
+                "? Sat?n alma onay? WhatsApp?ta bekler, hat durur.\n"
+                "? Sevkiyat ??kar, muhasebe 3 g?n sonra ??renir.\n\n"
+                "Kay?t tutan sistemle k?r? koruyan sistem ayn? ?ey de?ildir.\n"
+                "Sizin fabrikada bilgi en ?ok hangi iki birim aras?nda kopuyor?\n\n"
+                "#?retimY?netimi #Sanayi #KOB? #OperasyonelVerimlilik #VelrixAI"
+            ),
+        },
+        {
+            "id": "post_02_ihracat_ilk_2_saat",
+            "caption": (
+                "Avrupa?daki bir sat?n almac? size teknik ?artname g?nderdi?inde\n"
+                "ilk test etti?i ?ey fiyat?n?z de?il, h?z?n?z ve netli?inizdir.\n\n"
+                "Ayn? g?n 3 tedarik?iye dosya gider:\n"
+                "1. Tedarik?i: 'Ustaya sorup haftaya d?neyim' der.\n"
+                "2. Tedarik?i: 4 g?n sonra eksik bir Excel tablosu atar.\n"
+                "3. Tedarik?i: Ge?mi? benzer i?lerini, kapasitesini ve net terminini 2 saatte masaya koyar.\n\n"
+                "Fiyat? %10 y?ksek olsa bile risk almak istemeyen al?c? 3. fabrikayla masaya oturur.\n"
+                "?hracatta k?r marj?n? art?k sadece makine parkuru de?il, teklif h?z? belirliyor.\n\n"
+                "#?hracat #B2B #D??Ticaret #T?rkSanayisi #VelrixAI"
+            ),
+        },
+        {
+            "id": "post_03_patronun_telefonu",
+            "caption": (
+                "?irketiniz b?y?d?k?e sizin telefonunuz daha ?ok ?al?yorsa\n"
+                "b?y?m?yorsunuz; darbo?aza giriyorsunuz.\n\n"
+                "'Son revizyon hangisiydi?'\n"
+                "'Bu sipari? cuma yeti?iyor mu?'\n"
+                "'Hangi m??teriye hangi fiyat verildi?'\n\n"
+                "Bu sorular g?n i?inde h?l? size geliyorsa ortada bir ekip problemi yoktur.\n"
+                "Ekibin kendi karar?n? g?venle verebilece?i tek bir ?effaf ak?? eksiktir.\n\n"
+                "Patron g?nl?k yang?n s?nd?rmeyi b?rakt??? g?n ger?ek b?y?me ba?lar.\n\n"
+                "#Y?netim #KOB? #?retimPlanlama #Kurumsalla?ma #VelrixAI"
+            ),
+        },
+        {
+            "id": "post_04_gizli_revizyon_maliyeti",
+            "caption": (
+                "Bir ?retim i?letmesinde y?lda bir makine paras?n? sessizce eriten tek sahne:\n\n"
+                "Sal? sabah? m??teri mailden ?l?? revizyonu atar.\n"
+                "Ofis bunu not al?r, ak?am WhatsApp grubuna yazar.\n"
+                "Gece vardiyas? eski ?izimle 400 par?a ?retir.\n"
+                "Cuma sevkiyatta fark edilir.\n\n"
+                "Hata ne ustada ne planc?da.\n"
+                "Hata, ayn? sipari?in 3 farkl? ekranda birbirinden habersiz ya?amas?.\n\n"
+                "Sizde teknik revizyonlar ?retim sahas?na ka? dakikada ve hangi kanaldan iniyor?\n\n"
+                "#?retim #KaliteY?netimi #Fabrika #Sanayi #VelrixAI"
+            ),
+        },
+        {
+            "id": "post_05_fuar_bagimliligi",
+            "caption": (
+                "T?rkiye?de d?nya standard?nda par?a ?reten y?zlerce fabrika\n"
+                "h?l? y?lda bir gidilen fuara ve eski tan?d?klara ba?l? ihracat yap?yor.\n\n"
+                "Oysa bug?n Avrupa?da aktif tedarik?i arayan al?c?lar?n ?o?u\n"
+                "fuar beklemiyor; teknik kapasitesini net g?steren ve h?zl? yan?t veren ?reticiyi se?iyor.\n\n"
+                "?yi ?r?n ?retmek art?k sadece masaya oturma bileti.\n"
+                "As?l fark?, i?erideki ?retim disiplinini d??ar?da g?r?n?r ve h?zl? k?lanlar yarat?yor.\n\n"
+                "#?hracat #?retim #B2BSat?? #Sanayi #VelrixAI"
+            ),
+        },
     ],
     "image": [],
     "video": [
         {
+            "id": "vid_01_satinalma_darbogazi",
             "media_url": f"{BASE_MEDIA}/v1_satinalma_darbogazi.mp4",
             "caption": (
-                "Satın alma sürecindeki asıl maliyet, birim fiyattaki birkaç kuruşluk fark değildir.\n"
-                "Teklif toplama, revizyon takibi ve onay beklerken kaybedilen günlerdir.\n\n"
-                "Acil bir siparişte süreç e-posta ve telefon trafiğinde beklediğinde, üretim hattı da aynı hızda yavaşlar.\n"
-                "Sizin ekibinizde satın alma onayları en çok hangi adımda tıkanıyor?\n\n"
-                "#SatınAlma #ÜretimYönetimi #KOBİ #TedarikZinciri #VelrixAI"
+                "Sat?n almadaki en b?y?k kay?p birim fiyattaki birka? kuru? de?ildir.\n"
+                "Teklif toplarken, revizyon ararken ve onay beklerken kaybedilen g?nlerdir.\n\n"
+                "Sipari? s?reci mail ve telefon aras?nda bekledi?inde, ?retim hatt? da ayn? h?zda para yakar.\n"
+                "K?r? koruyan ?ey daha ?ok ?al??mak de?il, onay ve tedarik ak???n? tek ekranda netle?tirmektir.\n\n"
+                "Sizin ekibinizde sat?n alma en ?ok hangi ad?mda bekliyor?\n\n"
+                "#Sat?nAlma #TedarikZinciri #?retimY?netimi #KOB? #VelrixAI"
             ),
         },
         {
+            "id": "vid_02_irsaliye_fatura",
             "media_url": f"{BASE_MEDIA}/v2_irsaliye_fatura.mp4",
             "caption": (
-                "Ay sonunda muhasebe ile üretim sahasını karşı karşıya getiren o klasik tablo:\n"
-                "Uyuşmayan irsaliye miktarı, eksik evrak ve 'bu sevkiyat hangi siparişe aitti?' sorusu.\n\n"
-                "Sorun ekip dikkatsizliği değil; sahanın gördüğü veri ile ofisin gördüğü verinin aynı anda güncellenmemesi.\n"
-                "Siparişten faturaya tek akış kurulduğunda ay sonu mutabakat süresi saatlerden dakikalara iner.\n\n"
-                "#Üretim #Lojistik #Finans #KOBİ #VelrixAI"
+                "Ay sonunda muhasebe ile ?retim sahas?n? kar?? kar??ya getiren o klasik tablo:\n"
+                "Uyu?mayan irsaliye, eksik evrak ve 'bu sevkiyat hangi sipari?e aitti?' krizi.\n\n"
+                "Sorun ekip hatas? de?il; sahan?n g?rd??? veri ile ofisin g?rd??? verinin ayn? anda g?ncellenmemesi.\n"
+                "Sipari?ten faturaya tek ak?? kuruldu?unda, g?nler s?ren mutabakat dakikalara iner.\n\n"
+                "#Lojistik #Finans #?retim #KOB? #VelrixAI"
             ),
         },
         {
+            "id": "vid_03_kalite_kontrol_rag",
             "media_url": f"{BASE_MEDIA}/v3_kalite_kontrol_rag.mp4",
             "caption": (
-                "Kalite kontrolde bir hata çıktığında ilk sorulan soru genellikle 'kim yaptı?' olur.\n"
-                "Oysa kârı koruyan asıl soru şudur: 'Bu teknik bilginin güncel hali sahaya neden zamanında ulaşmadı?'\n\n"
-                "Geçmiş raporlara ve revizyonlara saniyeler içinde erişilemeyen her işletmede benzer hatalar tekrar eder.\n\n"
-                "#KaliteKontrol #ÜretimTeknolojileri #Sanayi #VelrixAI"
+                "Kalite kontrolde bir hata ??kt???nda ilk soru genelde 'kim yapt??' olur.\n"
+                "Oysa k?r? kurtaran soru ?udur: 'Bu bilginin g?ncel hali sahaya neden ula?mad??'\n\n"
+                "Ge?mi? raporlara, toleranslara ve revizyonlara saniyeler i?inde ula??lamayan her fabrikada ayn? fire tekrar eder.\n"
+                "Kurumsal haf?za ki?ilerin telefonunda de?il, sistemde durmal?d?r.\n\n"
+                "#KaliteKontrol #?retimTeknolojileri #Sanayi #VelrixAI"
             ),
         },
         {
+            "id": "vid_04_teknik_sartname",
             "media_url": f"{BASE_MEDIA}/v4_teknik_sartname.mp4",
             "caption": (
-                "50 sayfalık bir teknik şartnameyi okuyup eksiksiz teklif hazırlamak kaç saatinizi alıyor?\n\n"
-                "İhracatta ve büyük B2B alımlarda işi sadece en ucuz fiyat değil; şartnameyi en hızlı ve hatasız yanıtlayan tedarikçi alır.\n"
-                "Gözden kaçan tek bir teknik madde, kârlı görünen bir siparişi zarara çevirebilir.\n\n"
-                "#İhracat #B2B #TeknikŞartname #Sanayi #VelrixAI"
+                "50 sayfal?k bir teknik ?artnameyi okuyup hatas?z teklif ??karmak ka? saatinizi al?yor?\n\n"
+                "B?y?k B2B ihalelerde ve ihracatta sipari?i sadece en ucuz fiyat de?il;\n"
+                "?artnameyi en h?zl? ve tek bir maddeyi bile atlamadan yan?tlayan ?retici kazan?r.\n\n"
+                "G?zden ka?an tek bir teknik detay, k?rl? g?r?nen i?i zarara ?evirebilir.\n\n"
+                "#?hracat #Teknik?artname #B2B #Sanayi #VelrixAI"
             ),
         },
         {
+            "id": "vid_05_vardiya_raporu",
             "media_url": f"{BASE_MEDIA}/v5_vardiya_raporu.mp4",
             "caption": (
-                "Vardiya değişiminde 'her şey yolunda' demek yetmez; hangi işin yüzde kaçta kaldığı ve neyin beklediği net olmalıdır.\n\n"
-                "İlk vardiyanın sözlü notu ikinci vardiyaya eksik geçtiğinde, sabah yönetim masasında sürpriz gecikmeler birikir.\n"
-                "Şeffaf devir teslim disiplini, kesintisiz üretimin en sade şartıdır.\n\n"
-                "#VardiyaYönetimi #ÜretimPlanlama #KOBİ #VelrixAI"
+                "Vardiya de?i?iminde 'her ?ey yolunda' demek yetmez.\n"
+                "Hangi i?in y?zde ka?ta kald??? ve neyin bekledi?i net olmal?d?r.\n\n"
+                "?lk vardiyan?n s?zl? notu ikinci vardiyaya eksik ge?ti?inde, sabah masan?zda s?rpriz gecikmeler birikir.\n"
+                "Kesintisiz ?retimin s?rr? uzun toplant?lar de?il, net ve ?effaf devir teslimdir.\n\n"
+                "#VardiyaY?netimi #?retimPlanlama #Fabrika #KOB? #VelrixAI"
             ),
         },
     ],
@@ -266,10 +318,13 @@ def _load_state():
     if os.path.exists(STATE_FILE):
         try:
             with open(STATE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
+                data = json.load(f)
+                data.setdefault("published_ids", [])
+                data.setdefault("done_slots", [])
+                return data
         except Exception:
             pass
-    return {"date": "", "done_slots": [], "indices": {"post": 0, "image": 0, "video": 0, "story": 0}}
+    return {"date": "", "done_slots": [], "published_ids": []}
 
 def _save_state(state):
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
@@ -302,27 +357,26 @@ def publish_next_scheduled_post():
 
     content_type = due_slot["type"]
     pool = CONTENT_POOL.get(content_type, [])
+    published_ids = set(state.get("published_ids", []))
+    remaining = [item for item in pool if item["id"] not in published_ids]
 
-    if not pool:
-        print(f"[BEKLEME] {due_slot['id']} ({content_type}) icin havuz bos.")
+    if not remaining:
+        print(f"[HAVUZ DOLDU] {due_slot['id']} ({content_type}) icin yayinlanmamis yeni icerik kalmadi. Tekrar yapilmayacak.")
         state["done_slots"].append(due_slot["id"])
         _save_state(state)
         return
 
-    idx = state["indices"].get(content_type, 0) % len(pool)
-    item = pool[idx]
-    caption = item if isinstance(item, str) else item.get("caption", "")
-    media_url = "" if isinstance(item, str) else item.get("media_url", "")
-
+    item = remaining[0]
     payload = {
-        "caption": caption,
-        "media_url": media_url,
+        "caption": item.get("caption", ""),
+        "media_url": item.get("media_url", ""),
         "type": content_type,
         "org_urn": org_urn,
         "slot_id": due_slot["id"],
+        "content_id": item["id"],
     }
 
-    print(f"[PAYLASIM] {now_tr.strftime('%H:%M')} TR | Slot: {due_slot['id']} | Tur: {content_type}")
+    print(f"[PAYLASIM] {now_tr.strftime('%H:%M')} TR | Slot: {due_slot['id']} | ID: {item['id']}")
     req = urllib.request.Request(
         webhook_url,
         data=json.dumps(payload).encode("utf-8"),
@@ -334,5 +388,5 @@ def publish_next_scheduled_post():
         print(f"[SONUC] Webhook yaniti: {resp.status} - {body}")
         if 200 <= resp.status < 300:
             state["done_slots"].append(due_slot["id"])
-            state["indices"][content_type] = idx + 1
+            state["published_ids"].append(item["id"])
             _save_state(state)
