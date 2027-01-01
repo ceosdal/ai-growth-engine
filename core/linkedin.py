@@ -165,7 +165,7 @@ import urllib.request
 
 STATE_FILE = "data/autopilot_daily_state.json"
 TR_OFFSET = datetime.timedelta(hours=3)
-BASE_MEDIA = "https://raw.githubusercontent.com/ceosdal/ai-growth-engine/main/media"
+BASE_MEDIA = "https://cdn.jsdelivr.net/gh/ceosdal/ai-growth-engine@main/media"
 
 DAILY_SCHEDULE = [
     {"id": "p1_0915", "hour": 9,  "minute": 15, "type": "post"},
