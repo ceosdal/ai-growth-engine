@@ -1,0 +1,32 @@
+﻿name: Velrix AI LinkedIn Autopilot
+
+on:
+  schedule:
+    # Her gün Türkiye saatiyle 09:30 (UTC 06:30) ve 16:00 (UTC 13:00)
+    - cron: '30 6 * * *'
+    - cron: '0 13 * * *'
+  workflow_dispatch: # İstediğinde tek tıkla manuel tetiklemek için
+
+jobs:
+  publish-content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu Cek
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Bagimliliklari Yukle
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Icerik Uret ve LinkedIn'e Gonder
+        env:
+          LINKEDIN_WEBHOOK_URL: ${{ secrets.LINKEDIN_WEBHOOK_URL }}
+          LINKEDIN_ORG_URN: "urn:li:organization:129154192"
+        run: |
+          python -c "from core.linkedin import publish_next_scheduled_post; publish_next_scheduled_post()"

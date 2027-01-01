@@ -1,5 +1,5 @@
 ﻿from __future__ import annotations
-import argparse, hashlib, json, os, random, sys, time
+import argparse, hashlib, inspect, json, os, random, sys, time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -7,6 +7,16 @@ from urllib.parse import urlparse
 
 from .config import TZ_TR
 from .memory_store import ApexMemory
+
+try:
+    from .linkedin import LinkedInPublisher
+except Exception:
+    LinkedInPublisher = None
+
+try:
+    from .tiktok import TikTokPublisher
+except Exception:
+    TikTokPublisher = None
 
 try:
     import requests
@@ -99,16 +109,80 @@ def _upload_public_media(file_path: Path, item_type: str) -> str:
                     f"https://api.cloudinary.com/v1_1/{cloud_name}/{res_type}/upload",
                     data={"api_key": api_key, "timestamp": ts, "signature": sig},
                     files={"file": f},
-                    timeout=180,
+                    timeout=120,
                 )
             r.raise_for_status()
             return str(r.json()["secure_url"])
 
+    # Fallback: tmpfiles.org
     with open(file_path, "rb") as f:
-        r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=180)
+        r = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=120)
     r.raise_for_status()
     url = str(r.json()["data"]["url"])
     return url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
+
+def _wait_ig_container(base_url: str, cid: str, token: str, timeout_sec: int = 120) -> None:
+    assert requests is not None
+    deadline = time.time() + timeout_sec
+    last_status = {}
+    while time.time() < deadline:
+        r = requests.get(
+            f"{base_url}/{cid}",
+            params={"fields": "status_code,status", "access_token": token},
+            timeout=30,
+        )
+        if r.ok:
+            last_status = r.json()
+            code = str(last_status.get("status_code", "")).upper()
+            if code == "FINISHED":
+                return
+            if code in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"IG media error: {last_status}")
+        time.sleep(5)
+    raise RuntimeError(f"IG media timeout ({timeout_sec}s): {last_status}")
+
+def _publish_ig(media_path: Path, item_type: str, caption: str) -> str | None:
+    ig_id = os.getenv("IG_BUSINESS_ID", "").strip() or os.getenv("IG_USER_ID", "").strip()
+    token = os.getenv("META_ACCESS_TOKEN", "").strip() or os.getenv("FB_PAGE_ACCESS_TOKEN", "").strip()
+    version = os.getenv("META_GRAPH_VERSION", "v21.0").strip()
+    if not (ig_id and token and requests):
+        return None
+    public_url = _upload_public_media(media_path, item_type)
+    base_url = f"https://graph.facebook.com/{version}"
+    api = f"{base_url}/{ig_id}"
+    payload: dict[str, Any] = {"access_token": token}
+    if item_type == "video":
+        payload.update({"media_type": "REELS", "video_url": public_url, "caption": caption})
+    elif item_type == "story":
+        payload.update({"media_type": "STORIES", "image_url": public_url})
+    else:
+        payload.update({"image_url": public_url, "caption": caption})
+
+    r1 = requests.post(f"{api}/media", data=payload, timeout=60)
+    if not r1.ok:
+        raise RuntimeError(f"IG create failed ({r1.status_code}): {r1.text}")
+    cid = r1.json()["id"]
+
+    if item_type == "video":
+        _wait_ig_container(base_url, cid, token, timeout_sec=120)
+    else:
+        time.sleep(4)
+
+    r2 = requests.post(f"{api}/media_publish", data={"creation_id": cid, "access_token": token}, timeout=60)
+    if not r2.ok:
+        raise RuntimeError(f"IG publish failed ({r2.status_code}): {r2.text}")
+    return str(r2.json().get("id"))
+
+def _publish_tiktok(media_path: Path, caption: str) -> str:
+    tt = TikTokPublisher()
+    title = (caption.splitlines()[0] if caption else media_path.stem)[:90]
+    tags = ["#yapayzeka", "#otomasyon", "#üretim", "#sanayi", "#velrixai"]
+    params = list(inspect.signature(tt.publish_video).parameters.values())
+    if len(params) >= 4:
+        return str(tt.publish_video(str(media_path), title, caption, tags))
+    if len(params) == 3:
+        return str(tt.publish_video(str(media_path), caption, tags))
+    return str(tt.publish_video(str(media_path), caption))
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -141,14 +215,15 @@ def main() -> int:
         return 0
 
     nxt = _find_next_remotion_item(published_keys, used_titles, ready_types)
-    if not nxt and "video" in ready_types:
-        from .remotion_auto_render import render_new_remotion_video
-        gen = render_new_remotion_video(used_titles)
-        if gen:
-            g_path, g_item, g_sig = gen
-            g_key = f"remotion_auto_{_now().strftime('%Y-%m-%d_%H%M')}_{g_path.name}"
-            nxt = (g_path, g_item, g_key, g_sig)
-            result["source"] = "remotion_cloud_render"
+    if not nxt:
+        if "video" in ready_types:
+            from .remotion_auto_render import render_new_remotion_video
+            gen = render_new_remotion_video(used_titles)
+            if gen:
+                g_path, g_item, g_sig = gen
+                g_key = f"remotion_auto_{_now().strftime('%Y-%m-%d_%H%M')}_{g_path.name}"
+                nxt = (g_path, g_item, g_key, g_sig)
+                result["source"] = "remotion_cloud_render"
 
     if not nxt:
         result["status"] = "no_remotion_content"
@@ -158,33 +233,31 @@ def main() -> int:
     media_path, item, key, title_sig = nxt
     item_type = str(item.get("type", "post")).lower().strip()
     caption = _build_caption(str(item.get("caption", "")), media_path, item_type)
-    title = (caption.splitlines()[0] if caption else media_path.stem)[:90]
-    result.update({"item": str(media_path), "type": item_type})
+    result.update({"item": str(media_path), "type": item_type, "platforms": {}})
 
     if args.dry_run or not args.publish:
         result["status"] = "dry_run_ready"
         print(json.dumps(result, ensure_ascii=False))
         return 0
 
-    webhook_url = os.getenv("MAKE_WEBHOOK_URL", "").strip()
-    if not (webhook_url and requests):
-        result["status"] = "missing_make_webhook_url"
-        print(json.dumps(result, ensure_ascii=False))
-        return 0
+    try:
+        ig_res = _publish_ig(media_path, item_type, caption)
+        result["platforms"]["instagram"] = ig_res or "skipped_missing_token"
+    except Exception as e:
+        result["platforms"]["instagram"] = f"error: {e}"
 
-    public_url = _upload_public_media(media_path, item_type)
-    payload = {
-        "type": item_type,
-        "title": title,
-        "caption": caption,
-        "media_url": public_url,
-        "video_url": public_url if item_type == "video" else "",
-        "image_url": public_url if item_type != "video" else "",
-        "filename": media_path.name,
-        "created_at": _now().isoformat(),
-    }
-    resp = requests.post(webhook_url, json=payload, timeout=30)
-    resp.raise_for_status()
+    if item_type == "video" and TikTokPublisher and os.getenv("TIKTOK_ACCESS_TOKEN", "").strip():
+        try:
+            result["platforms"]["tiktok"] = _publish_tiktok(media_path, caption)
+        except Exception as e:
+            result["platforms"]["tiktok"] = f"error: {e}"
+
+    if item_type in ("post", "video") and LinkedInPublisher and os.getenv("LINKEDIN_ACCESS_TOKEN", "").strip():
+        try:
+            li = LinkedInPublisher()
+            result["platforms"]["linkedin"] = str(li.publish_post(caption, str(media_path)))
+        except Exception as e:
+            result["platforms"]["linkedin"] = f"error: {e}"
 
     now_iso = _now().isoformat()
     published_keys.add(key)
@@ -197,7 +270,7 @@ def main() -> int:
     if hasattr(mem, "save"):
         mem.save()
 
-    result.update({"status": "sent_to_make", "media_url": public_url, "make_status": resp.status_code})
+    result["status"] = "published"
     print(json.dumps(result, ensure_ascii=False))
     return 0
 
