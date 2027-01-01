@@ -255,7 +255,7 @@ CONTENT_POOL = {
     "image": [
         {
             "id": "car_01_gizli_fire",
-            "title": "Fabrikan?zda Her Ay 1 Usta Maa?? Tek Bir Klas?rde Yan?yor",
+            "title": "Fabrikanızda Her Ay 1 Usta Maaşı Tek Bir Klasörde Yanıyor",
             "media_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png",
             "media_urls": [
                 {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png"},
@@ -266,23 +266,16 @@ CONTENT_POOL = {
                 {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s06.png"},
             ],
             "caption": (
-                "Fabrikan?zda her ay 1 usta maa??, kimsenin g?rmedi?i tek bir klas?rde yan?yor.
-
-"
-                "Sal? 14:20'de gelen ?l?? revizyonu mailde kal?p gece vardiyas?na ge? indi?inde 400 par?a sabah ??pe gider.
-"
-                "Sorun usta de?il; mail, WhatsApp ve ERP aras?nda kopan bilgi ak???d?r.
-
-"
-                "6 slaytl?k analizi kayd?r?n, ?retim m?d?r?n?zle payla??n.
-
-"
-                "#?retimY?netimi #Fabrika #KOB? #Sanayi #VelrixAI"
+                "Fabrikanızda her ay 1 usta maaşı, kimsenin görmediği tek bir klasörde yanıyor.\n\n"
+                "Salı 14:20'de gelen ölçü revizyonu mailde kalıp gece vardiyasına geç indiğinde 400 parça sabah çöpe gider.\n"
+                "Sorun usta değil; mail, WhatsApp ve ERP arasında kopan bilgi akışıdır.\n\n"
+                "6 slaytlık analizi kaydırın, üretim müdürünüzle paylaşın.\n\n"
+                "#ÜretimYönetimi #Fabrika #KOBİ #Sanayi #VelrixAI"
             ),
         },
         {
             "id": "car_02_ihracat_hiz",
-            "title": "Avrupa Al?c?s? Ayn? ?r?n? Neden %10 Pahal?ya Al?r?",
+            "title": "Avrupa Alıcısı Aynı Ürünü Neden %10 Pahalıya Alır?",
             "media_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png",
             "media_urls": [
                 {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png"},
@@ -293,18 +286,11 @@ CONTENT_POOL = {
                 {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s06.png"},
             ],
             "caption": (
-                "Avrupa al?c?s? ayn? ?r?n? neden %10 pahal?ya al?r?
-
-"
-                "Kalite fark?ndan de?il. 40 sayfal?k ?artnameye 4 g?nde d?nen de?il, 2 saatte net fiyat ve kesin termin veren ?retici masay? kapat?r.
-"
-                "?hracatta h?z, do?rudan fiyat belirleme g?c?d?r.
-
-"
-                "6 slaytl?k kural? kayd?r?n, ihracat ekibinizle payla??n.
-
-"
-                "#?hracat #B2B #D??Ticaret #T?rkSanayisi #VelrixAI"
+                "Avrupa alıcısı aynı ürünü neden %10 pahalıya alır?\n\n"
+                "Kalite farkından değil. 40 sayfalık şartnameye 4 günde dönen değil, 2 saatte net fiyat ve kesin termin veren üretici masayı kapatır.\n"
+                "İhracatta hız, doğrudan fiyat belirleme gücüdür.\n\n"
+                "6 slaytlık kuralı kaydırın, ihracat ekibinizle paylaşın.\n\n"
+                "#İhracat #B2B #DışTicaret #TürkSanayisi #VelrixAI"
             ),
         },
     ],
