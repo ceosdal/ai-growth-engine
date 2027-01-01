@@ -254,36 +254,57 @@ CONTENT_POOL = {
     ],
     "image": [
         {
-            "id": "img_01_excel_vs_sistem",
-            "media_url": f"{BASE_MEDIA}/images/card_01_excel_vs_sistem.png",
+            "id": "car_01_gizli_fire",
+            "title": "Fabrikan?zda Her Ay 1 Usta Maa?? Tek Bir Klas?rde Yan?yor",
+            "media_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png",
+            "media_urls": [
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s02.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s03.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s04.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s05.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s06.png"},
+            ],
             "caption": (
-                "Bir?ok fabrika sahibinin hakl? sorusu ?udur:\n"
-                "'Bizde zaten Excel, WhatsApp ve ERP var. Neden yeni bir sisteme bakal?m?'\n\n"
-                "Cevap basit: Klasik ara?lar paray? kaybettikten sonra kayd?n? tutar.\n"
-                "K?r? koruyan ?ey ise revizyonu, onay? ve sevkiyat? tek ak??ta toplay?p ka?a?? olu?madan durdurmakt?r.\n\n"
-                "Sizin i?letmenizde veriler ?u an ka? farkl? ara? aras?nda b?l?n?yor?\n\n"
-                "#?retimY?netimi #ERP #KOB? #Sanayi #VelrixAI"
+                "Fabrikan?zda her ay 1 usta maa??, kimsenin g?rmedi?i tek bir klas?rde yan?yor.
+
+"
+                "Sal? 14:20'de gelen ?l?? revizyonu mailde kal?p gece vardiyas?na ge? indi?inde 400 par?a sabah ??pe gider.
+"
+                "Sorun usta de?il; mail, WhatsApp ve ERP aras?nda kopan bilgi ak???d?r.
+
+"
+                "6 slaytl?k analizi kayd?r?n, ?retim m?d?r?n?zle payla??n.
+
+"
+                "#?retimY?netimi #Fabrika #KOB? #Sanayi #VelrixAI"
             ),
         },
         {
-            "id": "img_02_ihracat_2_saat",
-            "media_url": f"{BASE_MEDIA}/images/card_02_ihracat_2_saat.png",
+            "id": "car_02_ihracat_hiz",
+            "title": "Avrupa Al?c?s? Ayn? ?r?n? Neden %10 Pahal?ya Al?r?",
+            "media_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png",
+            "media_urls": [
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s02.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s03.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s04.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s05.png"},
+                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s06.png"},
+            ],
             "caption": (
-                "?hracatta sipari?i her zaman en ucuz fiyat veren fabrika kazanmaz.\n"
-                "?o?u zaman teknik ?artnameye en h?zl?, en eksiksiz ve net terminle d?nen ?retici kazan?r.\n\n"
-                "Teklif haz?rlamak 3-4 g?n s?rd???nde, al?c? masadan ?oktan kalkm?? olur.\n"
-                "Ge?mi? maliyet ve ?retim kapasitesi tek ekranda haz?r oldu?unda h?z?n?z do?rudan k?r marj?n?za d?n???r.\n\n"
+                "Avrupa al?c?s? ayn? ?r?n? neden %10 pahal?ya al?r?
+
+"
+                "Kalite fark?ndan de?il. 40 sayfal?k ?artnameye 4 g?nde d?nen de?il, 2 saatte net fiyat ve kesin termin veren ?retici masay? kapat?r.
+"
+                "?hracatta h?z, do?rudan fiyat belirleme g?c?d?r.
+
+"
+                "6 slaytl?k kural? kayd?r?n, ihracat ekibinizle payla??n.
+
+"
                 "#?hracat #B2B #D??Ticaret #T?rkSanayisi #VelrixAI"
-            ),
-        },
-        {
-            "id": "img_03_revizyon_kacagi",
-            "media_url": f"{BASE_MEDIA}/images/card_03_revizyon_kacagi.png",
-            "caption": (
-                "Fabrikada en pahal? hata, kimsenin fark etmedi?i k???k ileti?im kopukluklar?d?r.\n"
-                "Mailde kalan bir revizyon veya s?zl? aktar?lan bir vardiya notu, ay sonunda ciddi fire ve gecikme olarak geri d?ner.\n\n"
-                "?yi ekip, ?effaf sistemle birle?ti?inde patronun telefonu susar; ?retim kendi disiplininde akar.\n\n"
-                "#?retimPlanlama #KaliteKontrol #Fabrika #KOB? #VelrixAI"
             ),
         },
     ],
