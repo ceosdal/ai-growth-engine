@@ -344,6 +344,39 @@ CONTENT_POOL = {
                 "#VardiyaY?netimi #?retimPlanlama #Fabrika #KOB? #VelrixAI"
             ),
         },
+        {
+            "id": "vid_06_excel_erp_korlugu",
+            "media_url": f"{BASE_MEDIA}/v6_excel_erp_korlugu.mp4",
+            "caption": (
+                "Fabrikan?zda Excel, WhatsApp ve ERP zaten var. Peki ay sonunda k?r?n?z neden h?l? eriyor?\n\n"
+                "??nk? klasik yaz?l?mlar sadece ge?mi?i kaydeder.\n"
+                "Revizyon mailde, onay WhatsApp?ta, irsaliye ERP?de kald???nda arada her ay ciddi zaman ve fire kaybolur.\n\n"
+                "Kay?t tutan sistemle k?r? koruyan sistem ayn? ?ey de?ildir.\n\n"
+                "#?retimY?netimi #ERP #KOB? #Sanayi #VelrixAI"
+            ),
+        },
+        {
+            "id": "vid_07_ihracat_2_saat",
+            "media_url": f"{BASE_MEDIA}/v7_ihracat_2_saat.mp4",
+            "caption": (
+                "Ayn? ?r?n? ?reten iki fabrikadan biri neden Avrupa?ya %10 daha pahal?ya satabiliyor?\n\n"
+                "Kalite fark?ndan de?il. Al?c? 40 sayfal?k teknik ?artnameyi att???nda biri 4 g?n elle maliyet ??kar?r;\n"
+                "di?eri ge?mi? verisi ve kapasitesi tek ekranda oldu?u i?in 2 saatte net, hatas?z teklifle masaya oturur.\n\n"
+                "?hracatta h?zl? ve net olan, fiyat? belirler.\n\n"
+                "#?hracat #B2B #D??Ticaret #T?rkSanayisi #VelrixAI"
+            ),
+        },
+        {
+            "id": "vid_08_patronun_telefonu",
+            "media_url": f"{BASE_MEDIA}/v8_patronun_telefonu.mp4",
+            "caption": (
+                "?irketiniz b?y?d?k?e sizin telefonunuz daha ?ok ?al?yorsa, ortada bir ekip problemi de?il sistem eksikli?i vard?r.\n\n"
+                "?Son revizyon hangisi??, ?Bu sipari? cuma yeti?iyor mu?? sorular? h?l? size geliyorsa\n"
+                "y?netiminiz yeni pazar geli?tirmeye de?il g?nl?k yang?n s?nd?rmeye hapsolmu? demektir.\n\n"
+                "?effaf bir i? ak??? kuruldu?unda patron stratejiye, ekip ?retime odaklan?r.\n\n"
+                "#Y?netim #KOB? #?retimPlanlama #Kurumsalla?ma #VelrixAI"
+            ),
+        },
     ],
     "story": [],
 }
