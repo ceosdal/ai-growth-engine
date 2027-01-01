@@ -258,12 +258,12 @@ CONTENT_POOL = {
             "title": "Fabrikanızda Her Ay 1 Usta Maaşı Tek Bir Klasörde Yanıyor",
             "media_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png",
             "media_urls": [
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s02.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s03.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s04.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s05.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s06.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s01.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s02.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s03.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s04.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s05.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c01_gizli_fire_s06.png"},
             ],
             "caption": (
                 "Fabrikanızda her ay 1 usta maaşı, kimsenin görmediği tek bir klasörde yanıyor.\n\n"
@@ -278,12 +278,12 @@ CONTENT_POOL = {
             "title": "Avrupa Alıcısı Aynı Ürünü Neden %10 Pahalıya Alır?",
             "media_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png",
             "media_urls": [
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s02.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s03.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s04.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s05.png"},
-                {"type": "IMAGE", "url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s06.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s01.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s02.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s03.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s04.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s05.png"},
+                {"media_type": "IMAGE", "image_url": f"{BASE_MEDIA}/carousels/c02_ihracat_hiz_s06.png"},
             ],
             "caption": (
                 "Avrupa alıcısı aynı ürünü neden %10 pahalıya alır?\n\n"
