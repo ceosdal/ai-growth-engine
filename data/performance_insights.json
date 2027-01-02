@@ -1,24 +1,24 @@
 {
-  "updated_at": "2027-01-01T22:34:42.367797+03:00",
-  "analyzed_count": 15,
+  "updated_at": "2027-01-02T04:07:33.283042+03:00",
+  "analyzed_count": 13,
   "top_hooks": [
     "P1 Carousel 1",
+    "Sat?n almadaki en b?y?k kay?p birim fiyattaki birka? kuru? de?ildir.",
     "P1 Carousel 1",
-    "Malzeme kabul ile fatura tutarları arasındaki farkları manuel yakalamak imkansızlaşabilir. Velrix AI farkları anında raporlar. #Depo #Lojist",
-    "Yönetici onaylarında yaşanan gecikmeler tedarikçilerle ilişkileri zedeler. Velrix AI kural tabanlı çok adımlı onay akışlarıyla süreci hızlan",
-    "Tedarikçi sözleşmelerindeki tazminat ve fesih maddelerini manuel incelemek büyük risk taşır. Velrix AI ile tüm sözleşmeleri tarayın, riskler"
+    "P1 Carousel 1",
+    "Satın almadaki en büyük kayıp birim fiyattaki birkaç kuruş değildir."
   ],
   "weak_hooks": [
-    "İzin talebi mesajlarda kayboluyor.",
-    "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!",
-    "Orlando'dan gelen SRC kurye belgesi kayıp, depo kilitlendi!"
+    "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.",
+    "Müşteri sözleşmeyi bekliyor, dosya içeride kalmış.",
+    "Aynı fatura iki kez sisteme düştü."
   ],
   "top_items": [
     {
-      "id": "18141590911659741",
+      "id": "17896653099471204",
       "hook": "P1 Carousel 1",
       "media_type": "IMAGE",
-      "timestamp": "2027-01-01T19:02:34+0000",
+      "timestamp": "2027-01-01T21:54:15+0000",
       "reach": 0,
       "saved": 0,
       "shares": 0,
@@ -27,10 +27,22 @@
       "score": 0.0
     },
     {
-      "id": "18217456045368370",
+      "id": "18124884595992636",
+      "hook": "Sat?n almadaki en b?y?k kay?p birim fiyattaki birka? kuru? de?ildir.",
+      "media_type": "VIDEO",
+      "timestamp": "2027-01-01T21:52:19+0000",
+      "reach": 0,
+      "saved": 0,
+      "shares": 0,
+      "comments": 0,
+      "likes": 0,
+      "score": 0.0
+    },
+    {
+      "id": "17987121339136904",
       "hook": "P1 Carousel 1",
       "media_type": "IMAGE",
-      "timestamp": "2026-12-31T14:37:01+0000",
+      "timestamp": "2027-01-01T21:09:15+0000",
       "reach": 0,
       "saved": 0,
       "shares": 0,
@@ -39,10 +51,10 @@
       "score": 0.0
     },
     {
-      "id": "18352800889261962",
-      "hook": "Malzeme kabul ile fatura tutarları arasındaki farkları manuel yakalamak imkansızlaşabilir. Velrix AI farkları anında raporlar. #Depo #Lojist",
+      "id": "18089439404368800",
+      "hook": "P1 Carousel 1",
       "media_type": "IMAGE",
-      "timestamp": "2026-12-30T19:34:17+0000",
+      "timestamp": "2027-01-01T20:39:23+0000",
       "reach": 0,
       "saved": 0,
       "shares": 0,
@@ -51,22 +63,10 @@
       "score": 0.0
     },
     {
-      "id": "18049159331837788",
-      "hook": "Yönetici onaylarında yaşanan gecikmeler tedarikçilerle ilişkileri zedeler. Velrix AI kural tabanlı çok adımlı onay akışlarıyla süreci hızlan",
-      "media_type": "IMAGE",
-      "timestamp": "2026-12-30T19:34:00+0000",
-      "reach": 0,
-      "saved": 0,
-      "shares": 0,
-      "comments": 0,
-      "likes": 0,
-      "score": 0.0
-    },
-    {
-      "id": "18028654364947093",
-      "hook": "Tedarikçi sözleşmelerindeki tazminat ve fesih maddelerini manuel incelemek büyük risk taşır. Velrix AI ile tüm sözleşmeleri tarayın, riskler",
-      "media_type": "IMAGE",
-      "timestamp": "2026-12-30T19:32:09+0000",
+      "id": "17962270170305884",
+      "hook": "Satın almadaki en büyük kayıp birim fiyattaki birkaç kuruş değildir.",
+      "media_type": "VIDEO",
+      "timestamp": "2027-01-01T20:37:00+0000",
       "reach": 0,
       "saved": 0,
       "shares": 0,
